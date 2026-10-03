@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Auth;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
+use Tests\TestCase;
+
+final class LogoutTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_authenticated_user_can_logout(): void
+    {
+        JWTAuth::shouldReceive('logout')->once();
+
+        $response = $this->withoutMiddleware()->postJson('/api/v1/auth/logout');
+
+        $response
+            ->assertOk()
+            ->assertJson(['message' => 'Successfully logged out']);
+    }
+}
