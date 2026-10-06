@@ -14,44 +14,44 @@ class QuizSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::query()->where('userName', 'admin')->firstOrFail();
+        $user = User::query()->where('user_name', 'admin')->firstOrFail();
 
         $quiz = Quiz::updateOrCreate(
             ['slug' => 'toeic-vocabulary-demo'],
             [
-                'hostId' => $user->id,
+                'host_id' => $user->id,
                 'title' => 'TOEIC Vocabulary Demo',
-                'metaTitle' => 'TOEIC Vocabulary Demo',
+                'meta_title' => 'TOEIC Vocabulary Demo',
                 'summary' => 'Demo quiz for learner API',
                 'type' => 1,
                 'score' => 10,
                 'published' => true,
-                'createdAt' => now(),
-                'publishedAt' => now(),
+                'created_at' => now(),
+                'published_at' => now(),
                 'content' => 'Vocabulary practice',
             ]
         );
 
         $question = QuizQuestion::updateOrCreate(
-            ['quizId' => $quiz->id, 'content' => 'What does "purchase" mean?'],
+            ['quiz_id' => $quiz->id, 'content' => 'What does "purchase" mean?'],
             [
                 'type' => 'vocabulary',
                 'active' => true,
                 'level' => 1,
                 'score' => 10,
-                'createdAt' => now(),
+                'created_at' => now(),
                 'content' => 'What does "purchase" mean?',
             ]
         );
 
         QuizAnswer::updateOrCreate(
-            ['quizId' => $quiz->id, 'questionId' => $question->id, 'content' => 'Mua hàng'],
-            ['active' => true, 'correct' => true, 'createdAt' => now(), 'content' => 'Mua hàng']
+            ['quiz_id' => $quiz->id, 'question_id' => $question->id, 'content' => 'Mua hàng'],
+            ['active' => true, 'correct' => true, 'created_at' => now(), 'content' => 'Mua hàng']
         );
 
         QuizAnswer::updateOrCreate(
-            ['quizId' => $quiz->id, 'questionId' => $question->id, 'content' => 'Bán hàng'],
-            ['active' => true, 'correct' => false, 'createdAt' => now(), 'content' => 'Bán hàng']
+            ['quiz_id' => $quiz->id, 'question_id' => $question->id, 'content' => 'Bán hàng'],
+            ['active' => true, 'correct' => false, 'created_at' => now(), 'content' => 'Bán hàng']
         );
     }
 }

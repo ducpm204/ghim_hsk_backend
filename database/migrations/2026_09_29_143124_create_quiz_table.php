@@ -12,23 +12,23 @@ return new class extends Migration
     {
         Schema::create('quiz', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('hostId')->constrained('users')->onDelete('cascade');
+            $table->foreignId('host_id')->constrained('users')->onDelete('cascade');
             $table->string('title', 75);
-            $table->string('metaTitle', 100)->nullable();
+            $table->string('meta_title', 100)->nullable();
             $table->string('slug', 100);
             $table->tinyText('summary')->nullable();
             $table->smallInteger('type')->default(0);
             $table->smallInteger('score')->default(0);
             $table->boolean('published')->default(false);
-            $table->dateTime('createdAt');
-            $table->dateTime('updatedAt')->nullable();
-            $table->dateTime('publishedAt')->nullable();
-            $table->dateTime('startsAt')->nullable();
-            $table->dateTime('endsAt')->nullable();
+            $table->dateTime('created_at');
+            $table->dateTime('updated_at')->nullable();
+            $table->dateTime('published_at')->nullable();
+            $table->dateTime('starts_at')->nullable();
+            $table->dateTime('ends_at')->nullable();
             $table->text('content')->nullable();
 
             $table->unique('slug', 'uq_slug');
-            $table->index('hostId', 'idx_quiz_host');
+            $table->index('host_id', 'idx_quiz_host');
         });
     }
 

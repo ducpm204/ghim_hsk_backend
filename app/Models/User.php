@@ -18,25 +18,25 @@ class User extends Authenticatable implements JWTSubject
     public $timestamps = false;
 
     protected $fillable = [
-        'userName',
-        'firstName',
-        'middleName',
-        'lastName',
+        'user_name',
+        'first_name',
+        'middle_name',
+        'last_name',
         'mobile',
         'email',
-        'passwordHash',
+        'password_hash',
         'host',
-        'registeredAt',
-        'lastLogin',
+        'registered_at',
+        'last_login',
         'intro',
         'profile',
     ];
 
     protected $hidden = [
-        'passwordHash',
+        'password_hash',
     ];
 
-    protected $authPasswordName = 'passwordHash';
+    protected $authPasswordName = 'password_hash';
 
     protected $rememberTokenName = '';
 
@@ -44,8 +44,8 @@ class User extends Authenticatable implements JWTSubject
     {
         return [
             'host' => 'boolean',
-            'registeredAt' => 'datetime:d/m/Y H:i:s',
-            'lastLogin' => 'datetime:d/m/Y H:i:s',
+            'registered_at' => 'datetime:d/m/Y H:i:s',
+            'last_login' => 'datetime:d/m/Y H:i:s',
         ];
     }
 

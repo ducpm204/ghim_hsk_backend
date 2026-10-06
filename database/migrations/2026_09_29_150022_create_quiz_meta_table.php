@@ -13,12 +13,12 @@ return new class extends Migration
         Schema::create('quiz_meta', function (Blueprint $table): void {
             $table->engine = 'InnoDB';
             $table->id();
-            $table->foreignId('quizId')->constrained('quiz')->onDelete('cascade');
+            $table->foreignId('quiz_id')->constrained('quiz')->onDelete('cascade');
             $table->string('key', 50);
             $table->text('content')->nullable();
 
-            $table->index('quizId', 'idx_meta_quiz');
-            $table->unique(['quizId', 'key'], 'uq_quiz_meta');
+            $table->index('quiz_id', 'idx_meta_quiz');
+            $table->unique(['quiz_id', 'key'], 'uq_quiz_meta');
         });
     }
 

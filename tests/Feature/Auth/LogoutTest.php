@@ -14,9 +14,10 @@ final class LogoutTest extends TestCase
 
     public function test_authenticated_user_can_logout(): void
     {
-        JWTAuth::shouldReceive('logout')->once();
+        JWTAuth::shouldReceive('parseToken')->once()->andReturnSelf();
+        JWTAuth::shouldReceive('invalidate')->once()->with(true);
 
-        $response = $this->withoutMiddleware()->postJson('/api/v1/auth/logout');
+        $response = $this->withoutMiddleware()->postJson('/api/auth/logout');
 
         $response
             ->assertOk()

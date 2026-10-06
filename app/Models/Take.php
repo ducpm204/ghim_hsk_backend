@@ -15,20 +15,20 @@ class Take extends Model
 
     protected $table = 'take';
 
-    public const CREATED_AT = 'createdAt';
+    public const CREATED_AT = 'created_at';
 
-    public const UPDATED_AT = 'updatedAt';
+    public const UPDATED_AT = 'updated_at';
 
     protected $fillable = [
-        'userId',
-        'quizId',
+        'user_id',
+        'quiz_id',
         'status',
         'score',
         'published',
-        'createdAt',
-        'updatedAt',
-        'startedAt',
-        'finishedAt',
+        'created_at',
+        'updated_at',
+        'started_at',
+        'finished_at',
         'content',
     ];
 
@@ -38,25 +38,25 @@ class Take extends Model
             'status' => 'integer',
             'score' => 'integer',
             'published' => 'boolean',
-            'createdAt' => 'datetime',
-            'updatedAt' => 'datetime',
-            'startedAt' => 'datetime',
-            'finishedAt' => 'datetime',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+            'started_at' => 'datetime',
+            'finished_at' => 'datetime',
         ];
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'userId');
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function quiz(): BelongsTo
     {
-        return $this->belongsTo(Quiz::class, 'quizId');
+        return $this->belongsTo(Quiz::class, 'quiz_id');
     }
 
     public function answers(): HasMany
     {
-        return $this->hasMany(TakeAnswer::class, 'takeId');
+        return $this->hasMany(TakeAnswer::class, 'take_id');
     }
 }

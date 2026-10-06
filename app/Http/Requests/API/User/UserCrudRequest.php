@@ -15,10 +15,10 @@ final class UserCrudRequest extends ApiFormRequest
         $isCreate = $this->isMethod('POST');
 
         return [
-            'userName' => [$isCreate ? 'required' : 'sometimes', 'string', 'min:3', 'max:255', Rule::unique('users', 'userName')->ignore($userId)],
-            'firstName' => ['sometimes', 'nullable', 'string', 'max:50'],
-            'middleName' => ['sometimes', 'nullable', 'string', 'max:50'],
-            'lastName' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'user_name' => [$isCreate ? 'required' : 'sometimes', 'string', 'min:3', 'max:255', Rule::unique('users', 'user_name')->ignore($userId)],
+            'first_name' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'middle_name' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'last_name' => ['sometimes', 'nullable', 'string', 'max:50'],
             'mobile' => ['sometimes', 'nullable', 'string', 'max:15', Rule::unique('users', 'mobile')->ignore($userId)],
             'email' => [$isCreate ? 'required' : 'sometimes', 'nullable', 'email', 'max:50', Rule::unique('users', 'email')->ignore($userId)],
             'host' => ['sometimes', 'boolean'],

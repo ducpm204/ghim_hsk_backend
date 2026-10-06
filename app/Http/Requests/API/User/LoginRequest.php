@@ -11,7 +11,7 @@ class LoginRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'userName' => 'required|string',
+            'user_name' => 'required|string',
             'password' => 'required|string|min:6|max:255',
         ];
     }
@@ -19,7 +19,7 @@ class LoginRequest extends ApiFormRequest
     public function messages(): array
     {
         return [
-            'userName.required' => 'Please enter your username.',
+            'user_name.required' => 'Please enter your username.',
             'password.required' => 'Please enter your password.',
             'password.min' => 'Password must be at least 6 characters.',
             'password.max' => 'Password must not exceed 255 characters.',

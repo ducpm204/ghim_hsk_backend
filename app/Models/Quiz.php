@@ -15,24 +15,24 @@ class Quiz extends Model
 
     protected $table = 'quiz';
 
-    public const CREATED_AT = 'createdAt';
+    public const CREATED_AT = 'created_at';
 
-    public const UPDATED_AT = 'updatedAt';
+    public const UPDATED_AT = 'updated_at';
 
     protected $fillable = [
-        'hostId',
+        'host_id',
         'title',
-        'metaTitle',
+        'meta_title',
         'slug',
         'summary',
         'type',
         'score',
         'published',
-        'createdAt',
-        'updatedAt',
-        'publishedAt',
-        'startsAt',
-        'endsAt',
+        'created_at',
+        'updated_at',
+        'published_at',
+        'starts_at',
+        'ends_at',
         'content',
     ];
 
@@ -42,36 +42,36 @@ class Quiz extends Model
             'type' => 'integer',
             'score' => 'integer',
             'published' => 'boolean',
-            'createdAt' => 'datetime',
-            'updatedAt' => 'datetime',
-            'publishedAt' => 'datetime',
-            'startsAt' => 'datetime',
-            'endsAt' => 'datetime',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+            'published_at' => 'datetime',
+            'starts_at' => 'datetime',
+            'ends_at' => 'datetime',
         ];
     }
 
     public function host(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'hostId');
+        return $this->belongsTo(User::class, 'host_id');
     }
 
     public function metas(): HasMany
     {
-        return $this->hasMany(QuizMeta::class, 'quizId');
+        return $this->hasMany(QuizMeta::class, 'quiz_id');
     }
 
     public function questions(): HasMany
     {
-        return $this->hasMany(QuizQuestion::class, 'quizId');
+        return $this->hasMany(QuizQuestion::class, 'quiz_id');
     }
 
     public function answers(): HasMany
     {
-        return $this->hasMany(QuizAnswer::class, 'quizId');
+        return $this->hasMany(QuizAnswer::class, 'quiz_id');
     }
 
     public function takes(): HasMany
     {
-        return $this->hasMany(Take::class, 'quizId');
+        return $this->hasMany(Take::class, 'quiz_id');
     }
 }

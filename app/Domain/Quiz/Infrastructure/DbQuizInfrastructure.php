@@ -20,21 +20,23 @@ final class DbQuizInfrastructure implements QuizRepository
     {
         $quiz = Quiz::query()->whereKey($quizId)->where('published', true)->first();
 
-        if (! $quiz || ($quiz->startsAt && now()->lt($quiz->startsAt)) || ($quiz->endsAt && now()->gt($quiz->endsAt))) {
+        if (! $quiz || ($quiz->starts_at && now()->lt($quiz->starts_at)) || ($quiz->ends_at && now()->gt($quiz->ends_at))) {
             throw (new ModelNotFoundException)->setModel(Quiz::class, [$quizId]);
         }
 
         $userId = JWTAuth::user()->getKey();
 
-        return Take::create([
-            'userId' => $userId,
-            'quizId' => $quiz->getKey(),
-            'status' => 1,
-            'score' => 0,
-            'published' => false,
-            'createdAt' => now(),
-            'startedAt' => now(),
-        ]);
+        $take = new Take();
+        $take->user_id = $userId;
+        $take->quiz_id = $quiz->getKey();
+        $take->status = 1;
+        $take->score = 0;
+        $take->published = false;
+        $take->created_at = now();
+        $take->started_at = now();
+        $take->save();
+
+        return $take;
     }
 
     public function submitTakeAnswer(int $takeId, int $questionId, int $answerId): TakeAnswer
@@ -44,43 +46,43 @@ final class DbQuizInfrastructure implements QuizRepository
         return DB::transaction(function () use ($takeId, $questionId, $answerId, $userId): TakeAnswer {
             $take = Take::query()
                 ->whereKey($takeId)
-                ->where('userId', $userId)
+                ->where('user_id', $userId)
                 ->lockForUpdate()
                 ->first();
 
             $question = QuizQuestion::query()
                 ->whereKey($questionId)
-                ->where('quizId', $take?->quizId)
+                ->where('quiz_id', $take?->quiz_id)
                 ->where('active', true)
                 ->first();
             $answer = QuizAnswer::query()
                 ->whereKey($answerId)
-                ->where('questionId', $question?->getKey())
+                ->where('question_id', $question?->getKey())
                 ->where('active', true)
                 ->first();
 
-            if (! $take || $take->finishedAt || ! $question || ! $answer) {
+            if (! $take || $take->finished_at || ! $question || ! $answer) {
                 throw (new ModelNotFoundException)->setModel(Take::class, [$takeId]);
             }
 
             $takeAnswer = [
-                'takeId' => $take->getKey(),
-                'questionId' => $question->getKey(),
-                'answerId' => $answer->getKey(),
+                'take_id' => $take->getKey(),
+                'question_id' => $question->getKey(),
+                'answer_id' => $answer->getKey(),
                 'active' => true,
-                'createdAt' => now(),
-                'updatedAt' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ];
 
             TakeAnswer::query()->upsert(
                 [$takeAnswer],
-                ['takeId', 'questionId'],
-                ['answerId', 'active', 'updatedAt'],
+                ['take_id', 'question_id'],
+                ['answer_id', 'active', 'updated_at'],
             );
 
             return TakeAnswer::query()
-                ->where('takeId', $takeAnswer['takeId'])
-                ->where('questionId', $takeAnswer['questionId'])
+                ->where('take_id', $takeAnswer['take_id'])
+                ->where('question_id', $takeAnswer['question_id'])
                 ->firstOrFail();
         });
     }
@@ -92,11 +94,11 @@ final class DbQuizInfrastructure implements QuizRepository
         return DB::transaction(function () use ($takeId, $userId): Take {
             $take = Take::query()
                 ->whereKey($takeId)
-                ->where('userId', $userId)
+                ->where('user_id', $userId)
                 ->lockForUpdate()
                 ->first();
 
-            if (! $take || $take->finishedAt) {
+            if (! $take || $take->finished_at) {
                 throw (new ModelNotFoundException)->setModel(Take::class, [$takeId]);
             }
 
@@ -110,8 +112,8 @@ final class DbQuizInfrastructure implements QuizRepository
             $take->status = 2;
             $take->score = $score;
             $take->published = true;
-            $take->finishedAt = now();
-            $take->updatedAt = now();
+            $take->finished_at = now();
+            $take->updated_at = now();
             $take->save();
 
             return $take->refresh();

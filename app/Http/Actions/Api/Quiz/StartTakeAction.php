@@ -6,8 +6,8 @@ namespace App\Http\Actions\Api\Quiz;
 
 use App\Domain\Quiz\UseCase\StartTakeUseCase;
 use App\Http\Controllers\BaseController;
-use App\Http\Resources\Api\Quiz\TakeResource;
 use App\Http\Requests\API\Quiz\StartTakeRequest;
+use App\Http\Resources\Api\Quiz\TakeResource;
 
 final class StartTakeAction extends BaseController
 {

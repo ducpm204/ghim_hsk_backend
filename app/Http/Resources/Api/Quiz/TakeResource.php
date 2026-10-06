@@ -12,13 +12,13 @@ final class TakeResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'userId' => $this->userId,
-            'quizId' => $this->quizId,
+            'user_id' => $this->user_id,
+            'quiz_id' => $this->quiz_id,
             'status' => $this->status,
             'score' => $this->score,
             'published' => $this->published,
-            'startedAt' => $this->startedAt,
-            'finishedAt' => $this->finishedAt,
+            'started_at' => $this->started_at,
+            'finished_at' => $this->finished_at,
         ];
     }
 }

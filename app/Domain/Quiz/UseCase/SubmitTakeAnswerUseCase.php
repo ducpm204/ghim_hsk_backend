@@ -16,8 +16,8 @@ final class SubmitTakeAnswerUseCase
     {
         return $this->repository->submitTakeAnswer(
             $takeId,
-            $request->integer('questionId'),
-            $request->integer('answerId'),
+            $request->integer('question_id'),
+            $request->integer('answer_id'),
         );
     }
 }

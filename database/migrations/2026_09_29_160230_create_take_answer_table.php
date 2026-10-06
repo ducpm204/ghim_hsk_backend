@@ -13,18 +13,18 @@ return new class extends Migration
         Schema::create('take_answer', function (Blueprint $table): void {
             $table->engine = 'InnoDB';
             $table->id();
-            $table->foreignId('takeId')->constrained('take')->onDelete('cascade');
-            $table->foreignId('questionId')->constrained('quiz_question')->onDelete('cascade');
-            $table->foreignId('answerId')->constrained('quiz_answer')->onDelete('cascade');
+            $table->foreignId('take_id')->constrained('take')->onDelete('cascade');
+            $table->foreignId('question_id')->constrained('quiz_question')->onDelete('cascade');
+            $table->foreignId('answer_id')->constrained('quiz_answer')->onDelete('cascade');
             $table->boolean('active')->default(false);
-            $table->dateTime('createdAt');
-            $table->dateTime('updatedAt')->nullable();
+            $table->dateTime('created_at');
+            $table->dateTime('updated_at')->nullable();
             $table->text('content')->nullable();
 
-            $table->index('takeId', 'idx_answer_take');
-            $table->index('questionId', 'idx_tanswer_question');
-            $table->index('answerId', 'idx_tanswer_answer');
-            $table->unique(['takeId', 'questionId'], 'uq_take_answer_take_question');
+            $table->index('take_id', 'idx_answer_take');
+            $table->index('question_id', 'idx_tanswer_question');
+            $table->index('answer_id', 'idx_tanswer_answer');
+            $table->unique(['take_id', 'question_id'], 'uq_take_answer_take_question');
         });
     }
 

@@ -12,9 +12,9 @@ final class TakeAnswerResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'takeId' => $this->takeId,
-            'questionId' => $this->questionId,
-            'answerId' => $this->answerId,
+            'take_id' => $this->take_id,
+            'question_id' => $this->question_id,
+            'answer_id' => $this->answer_id,
             'active' => $this->active,
         ];
     }

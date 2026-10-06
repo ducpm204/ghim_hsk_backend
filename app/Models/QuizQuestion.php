@@ -15,18 +15,18 @@ class QuizQuestion extends Model
 
     protected $table = 'quiz_question';
 
-    public const CREATED_AT = 'createdAt';
+    public const CREATED_AT = 'created_at';
 
-    public const UPDATED_AT = 'updatedAt';
+    public const UPDATED_AT = 'updated_at';
 
     protected $fillable = [
-        'quizId',
+        'quiz_id',
         'type',
         'active',
         'level',
         'score',
-        'createdAt',
-        'updatedAt',
+        'created_at',
+        'updated_at',
         'content',
     ];
 
@@ -36,23 +36,23 @@ class QuizQuestion extends Model
             'active' => 'boolean',
             'level' => 'integer',
             'score' => 'integer',
-            'createdAt' => 'datetime',
-            'updatedAt' => 'datetime',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
         ];
     }
 
     public function quiz(): BelongsTo
     {
-        return $this->belongsTo(Quiz::class, 'quizId');
+        return $this->belongsTo(Quiz::class, 'quiz_id');
     }
 
     public function answers(): HasMany
     {
-        return $this->hasMany(QuizAnswer::class, 'questionId');
+        return $this->hasMany(QuizAnswer::class, 'question_id');
     }
 
     public function takeAnswers(): HasMany
     {
-        return $this->hasMany(TakeAnswer::class, 'questionId');
+        return $this->hasMany(TakeAnswer::class, 'question_id');
     }
 }

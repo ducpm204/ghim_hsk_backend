@@ -11,8 +11,8 @@ final class SubmitTakeAnswerRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'questionId' => ['required', 'integer', 'exists:quiz_question,id'],
-            'answerId' => ['required', 'integer', 'exists:quiz_answer,id'],
+            'question_id' => ['required', 'integer', 'exists:quiz_question,id'],
+            'answer_id' => ['required', 'integer', 'exists:quiz_answer,id'],
         ];
     }
 }

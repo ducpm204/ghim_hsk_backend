@@ -21,29 +21,29 @@ class RegisterUserRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'userName' => [
+            'user_name' => [
                 'required',
                 'string',
                 'min:3',
                 'max:255',
-                Rule::unique('users', 'userName'),
+                Rule::unique('users', 'user_name'),
             ],
 
-            'firstName' => [
+            'first_name' => [
                 'sometimes',
                 'nullable',
                 'string',
                 'max:50',
             ],
 
-            'middleName' => [
+            'middle_name' => [
                 'sometimes',
                 'nullable',
                 'string',
                 'max:50',
             ],
 
-            'lastName' => [
+            'last_name' => [
                 'sometimes',
                 'nullable',
                 'string',

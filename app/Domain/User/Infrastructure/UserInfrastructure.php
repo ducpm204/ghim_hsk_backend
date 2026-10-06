@@ -13,14 +13,17 @@ use Illuminate\Support\Facades\Hash;
 
 class UserInfrastructure implements UserRepository
 {
-    #[\Override] public function find(int $id): User
+    #[\Override]
+    public function find(int $id): User
     {
         return User::where('id', $id)->firstOrFail();
     }
 
-    #[\Override] public function saveLastLogin(User $user): bool
+    #[\Override]
+    public function saveLastLogin(User $user): bool
     {
-        $user->last_login_at = Carbon::now();
+        $user->last_login = Carbon::now();
+
         return $user->save();
     }
 
@@ -30,13 +33,13 @@ class UserInfrastructure implements UserRepository
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $search = $request->string('search')->toString();
                 $query->where(function ($query) use ($search): void {
-                    $query->where('userName', 'like', "%{$search}%")
+                    $query->where('user_name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%")
-                        ->orWhere('firstName', 'like', "%{$search}%")
-                        ->orWhere('lastName', 'like', "%{$search}%");
+                        ->orWhere('first_name', 'like', "%{$search}%")
+                        ->orWhere('last_name', 'like', "%{$search}%");
                 });
             })
-            ->latest('registeredAt')
+            ->latest('registered_at')
             ->get();
     }
 
@@ -47,16 +50,16 @@ class UserInfrastructure implements UserRepository
 
     public function store(Request $request): ?User
     {
-        $user = new User();
-        $user->userName = $request->input('userName');
-        $user->firstName = $request->input('firstName');
-        $user->middleName = $request->input('middleName');
-        $user->lastName = $request->input('lastName');
+        $user = new User;
+        $user->user_name = $request->input('user_name');
+        $user->first_name = $request->input('first_name');
+        $user->middle_name = $request->input('middle_name');
+        $user->last_name = $request->input('last_name');
         $user->mobile = $request->input('mobile');
         $user->email = $request->input('email');
-        $user->passwordHash = Hash::make($request->input('password'));
+        $user->password_hash = Hash::make($request->input('password'));
         $user->host = $request->boolean('host');
-        $user->registeredAt = now();
+        $user->registered_at = now();
         $user->intro = $request->input('intro');
         $user->profile = $request->input('profile');
 
@@ -66,14 +69,14 @@ class UserInfrastructure implements UserRepository
     public function update(Request $request, int $id): ?User
     {
         $user = $this->findById($id);
-        if (!$user) {
+        if (! $user) {
             return null;
         }
 
-        $user->userName = $request->input('userName', $user->userName);
-        $user->firstName = $request->input('firstName', $user->firstName);
-        $user->middleName = $request->input('middleName', $user->middleName);
-        $user->lastName = $request->input('lastName', $user->lastName);
+        $user->user_name = $request->input('user_name', $user->user_name);
+        $user->first_name = $request->input('first_name', $user->first_name);
+        $user->middle_name = $request->input('middle_name', $user->middle_name);
+        $user->last_name = $request->input('last_name', $user->last_name);
         $user->mobile = $request->input('mobile', $user->mobile);
         $user->email = $request->input('email', $user->email);
         $user->host = $request->has('host') ? $request->boolean('host') : $user->host;
@@ -81,7 +84,7 @@ class UserInfrastructure implements UserRepository
         $user->profile = $request->input('profile', $user->profile);
 
         if ($request->filled('password')) {
-            $user->passwordHash = Hash::make($request->input('password'));
+            $user->password_hash = Hash::make($request->input('password'));
         }
 
         return $user->save() ? $user->refresh() : null;
@@ -90,6 +93,7 @@ class UserInfrastructure implements UserRepository
     public function destroy(int $id): bool
     {
         $user = $this->findById($id);
+
         return $user ? (bool) $user->delete() : false;
     }
 }

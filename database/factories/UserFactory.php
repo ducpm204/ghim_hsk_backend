@@ -18,12 +18,12 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'userName' => fake()->unique()->userName(),
-            'firstName' => fake()->firstName(),
-            'lastName' => fake()->lastName(),
+            'user_name' => fake()->unique()->userName(),
+            'first_name' => fake()->firstName(),
+            'last_name' => fake()->lastName(),
             'email' => fake()->unique()->safeEmail(),
-            'passwordHash' => static::$password ??= Hash::make('password'),
-            'registeredAt' => now(),
+            'password_hash' => static::$password ??= Hash::make('password'),
+            'registered_at' => now(),
         ];
     }
 }

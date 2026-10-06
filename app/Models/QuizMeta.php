@@ -17,13 +17,13 @@ class QuizMeta extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'quizId',
+        'quiz_id',
         'key',
         'content',
     ];
 
     public function quiz(): BelongsTo
     {
-        return $this->belongsTo(Quiz::class, 'quizId');
+        return $this->belongsTo(Quiz::class, 'quiz_id');
     }
 }

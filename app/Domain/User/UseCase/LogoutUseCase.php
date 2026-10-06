@@ -16,10 +16,12 @@ final class LogoutUseCase
     {
         $this->userRepository = $userRepository;
     }
+
     public function __invoke(): AuthEntity
     {
         JWTAuth::parseToken()->invalidate(true);
         \Session::flush();
+
         return new AuthEntity(
             message: 'Successfully logged out',
         );
