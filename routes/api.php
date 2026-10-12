@@ -20,23 +20,15 @@ Route::prefix('auth')->group(function (): void {
 
 Route::group(['middleware' => ['jwt.verify', 'auth.jwt']], function (): void {
     Route::post('auth/logout', LogoutAction::class);
-    Route::post('quizzes/{quizId}/takes', StartTakeAction::class)->whereNumber('quizId');
-    Route::post('takes/{takeId}/answers', SubmitTakeAnswerAction::class)->whereNumber('takeId');
-    Route::put('takes/{takeId}/finish', FinishTakeAction::class)->whereNumber('takeId');
+    Route::post('quizzes/{quizId}/takes', StartTakeAction::class);
+    Route::post('takes/{takeId}/answers', SubmitTakeAnswerAction::class);
+    Route::put('takes/{takeId}/finish', FinishTakeAction::class);
 
     Route::prefix('users')->group(function (): void {
         Route::get('', GetUserAction::class);
         Route::post('', CreateUserAction::class);
-        Route::get('{id}', GetUserByIdAction::class)->where('id', '[0-9]+');
-        Route::put('{id}', UpdateUserAction::class)->where('id', '[0-9]+')->name('api.update_user');
-        Route::delete('{id}', DeleteUserAction::class)->where('id', '[0-9]+');
+        Route::get('{id}', GetUserByIdAction::class);
+        Route::put('{id}', UpdateUserAction::class);
+        Route::delete('{id}', DeleteUserAction::class);
     });
-});
-
-Route::prefix('users')->group(function (): void {
-    Route::get('', GetUserAction::class);
-    Route::post('', CreateUserAction::class);
-    Route::get('{id}', GetUserByIdAction::class)->where('id', '[0-9]+');
-    Route::put('{id}', UpdateUserAction::class)->where('id', '[0-9]+')->name('api.update_user');
-    Route::delete('{id}', DeleteUserAction::class)->where('id', '[0-9]+');
 });

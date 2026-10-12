@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quiz\Infrastructure;
 
 use App\Domain\Quiz\Repository\QuizRepository;
+use App\Enums\TakeStatus;
 use App\Models\Quiz;
 use App\Models\QuizAnswer;
 use App\Models\QuizQuestion;
@@ -26,10 +27,10 @@ final class DbQuizInfrastructure implements QuizRepository
 
         $userId = JWTAuth::user()->getKey();
 
-        $take = new Take();
+        $take = new Take;
         $take->user_id = $userId;
         $take->quiz_id = $quiz->getKey();
-        $take->status = 1;
+        $take->status = TakeStatus::IN_PROGRESS;
         $take->score = 0;
         $take->published = false;
         $take->created_at = now();

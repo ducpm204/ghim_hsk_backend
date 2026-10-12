@@ -18,9 +18,8 @@ return new class extends Migration
             $table->boolean('active')->default(false);
             $table->smallInteger('level')->default(0);
             $table->smallInteger('score')->default(0);
-            $table->dateTime('created_at');
-            $table->dateTime('updated_at')->nullable();
             $table->text('content')->nullable();
+            $table->timestamps();
 
             $table->index('quiz_id', 'idx_question_quiz');
         });

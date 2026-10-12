@@ -20,12 +20,11 @@ return new class extends Migration
             $table->smallInteger('type')->default(0);
             $table->smallInteger('score')->default(0);
             $table->boolean('published')->default(false);
-            $table->dateTime('created_at');
-            $table->dateTime('updated_at')->nullable();
             $table->dateTime('published_at')->nullable();
             $table->dateTime('starts_at')->nullable();
             $table->dateTime('ends_at')->nullable();
             $table->text('content')->nullable();
+            $table->timestamps();
 
             $table->unique('slug', 'uq_slug');
             $table->index('host_id', 'idx_quiz_host');

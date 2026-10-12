@@ -17,8 +17,7 @@ return new class extends Migration
             $table->foreignId('question_id')->constrained('quiz_question')->onDelete('cascade');
             $table->boolean('active')->default(false);
             $table->boolean('correct')->default(false);
-            $table->dateTime('created_at');
-            $table->dateTime('updated_at')->nullable();
+            $table->timestamps();
             $table->text('content')->nullable();
 
             $table->index('quiz_id', 'idx_answer_quiz');

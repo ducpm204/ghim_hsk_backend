@@ -1,23 +1,50 @@
 <?php
 
 use App\Http\Middleware\Admin;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+use App\Http\Middleware\AdminHandleInertiaRequests;
 use App\Http\Middleware\AssignGuard;
+use App\Http\Middleware\CustomRateLimit;
 use App\Http\Middleware\JwtVerify;
+use App\Http\Middleware\SiteAdmin;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        using: function () {
+            Route::middleware('siteAdmin')
+                ->prefix('admin')
+                ->group(base_path('routes/admin.php'));
+
+            Route::middleware('web')
+                ->group(base_path('routes/web.php'));
+
+            Route::middleware('apiMiddleware')
+                ->prefix('api/v1')
+                ->group(base_path('routes/api.php'));
+        },
     )
-    ->withMiddleware(function (Middleware $middleware): void {
+    ->withMiddleware(function (Middleware $middleware) {
+        $middleware->appendToGroup('siteAdmin', [
+            SiteAdmin::class,
+            AdminHandleInertiaRequests::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            ShareErrorsFromSession::class,
+            SubstituteBindings::class,
+        ]);
+
         $middleware->appendToGroup('apiMiddleware', [
             'assign.guard:api',
             SubstituteBindings::class,
@@ -28,9 +55,23 @@ return Application::configure(basePath: dirname(__DIR__))
             'throttle' => ThrottleRequests::class,
             'jwt.verify' => JwtVerify::class,
             'auth.jwt' => Authenticate::class,
-            // 'custom.rate-limit' => CustomRateLimit::class,
+            'custom.rate-limit' => CustomRateLimit::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
+        $exceptions->render(function (Exception $e, Request $request) {
+            if ($request->is('api/*')) {
+                $statusCode = 500;
+                try {
+                    $statusCode = $e->getStatusCode();
+                } catch (Throwable $th) {
+                }
+
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'status_code' => $statusCode,
+                ]);
+            }
+        });
     })->create();

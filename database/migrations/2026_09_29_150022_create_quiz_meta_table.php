@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('quiz_id')->constrained('quiz')->onDelete('cascade');
             $table->string('key', 50);
             $table->text('content')->nullable();
+            $table->timestamps();
 
             $table->index('quiz_id', 'idx_meta_quiz');
             $table->unique(['quiz_id', 'key'], 'uq_quiz_meta');
