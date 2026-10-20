@@ -74,7 +74,7 @@ export default function Files({ company, files }: FilesProps) {
   const handleDeleteSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedFileRecord) {
-      router.delete(companyFilesRoutes.destroy.url(company.id, selectedFileRecord.id), {
+      router.delete(companyFilesRoutes.destroy.url([company.id, selectedFileRecord.id]), {
         onSuccess: () => {
           setIsDeleteModalOpen(false);
           setSelectedFileRecord(null);

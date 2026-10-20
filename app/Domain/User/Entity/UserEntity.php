@@ -6,7 +6,7 @@ namespace App\Domain\User\Entity;
 
 use App\Models\User;
 
-final class UserCrudEntity
+final class UserEntity
 {
     public function __construct(
         private readonly ?User $user,

@@ -24,9 +24,9 @@ class ApiResponseServiceProvider extends ServiceProvider
             return response()->json([
                 'message' => 'Validation failed.',
                 'errors' => $errors,
-                'status_code' => \Illuminate\Http\Response::HTTP_UNPROCESSABLE_ENTITY
+                'status_code' => \Illuminate\Http\Response::HTTP_UNPROCESSABLE_ENTITY,
             ],
-            \Illuminate\Http\Response::HTTP_OK);
+                \Illuminate\Http\Response::HTTP_UNPROCESSABLE_ENTITY);
         });
     }
 }

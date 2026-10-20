@@ -6,7 +6,7 @@ namespace App\Http\Resources\Api\User;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
-final class UserCrudResource extends JsonResource
+final class UserResource extends JsonResource
 {
     public function toArray($request): array
     {

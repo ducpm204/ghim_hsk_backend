@@ -35,7 +35,7 @@ class Take extends Model
     protected function casts(): array
     {
         return [
-            'status' => 'integer',
+            'status' => 'string',
             'score' => 'integer',
             'published' => 'boolean',
             'created_at' => 'datetime',

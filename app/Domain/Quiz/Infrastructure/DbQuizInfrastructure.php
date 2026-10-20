@@ -11,15 +11,97 @@ use App\Models\QuizAnswer;
 use App\Models\QuizQuestion;
 use App\Models\Take;
 use App\Models\TakeAnswer;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 
 final class DbQuizInfrastructure implements QuizRepository
 {
+    private function availableQuizzes(): Builder
+    {
+        return Quiz::query()->where('published', true)
+            ->where(fn (Builder|Relation $q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
+            ->where(fn (Builder|Relation $q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', now()))
+            ->whereHas('questions', fn (Builder|Relation $q) => $q->where('active', true))
+            ->whereDoesntHave('questions', fn (Builder $q) => $q->where('active', true)->where(fn (Builder $invalid) => $invalid
+                ->where('score', '<=', 0)
+                ->orWhereHas('answers', fn (Builder $a) => $a->where('active', true), '<', 2)
+                ->orWhereHas('answers', fn (Builder $a) => $a->where('active', true), '>', 4)
+                ->orWhereHas('answers', fn (Builder $a) => $a->where('active', true)->where('correct', true), '!=', 1)));
+    }
+
+    public function listQuizzes(array $filters): LengthAwarePaginator
+    {
+        return $this->availableQuizzes()->with(['host:id,user_name', 'metas'])
+            ->withCount(['questions' => fn (Builder|Relation $q) => $q->where('active', true)])
+            ->when($filters['q'] ?? null, fn (Builder $q, string $term) => $q->whereLike('title', '%'.addcslashes($term, '%_\\').'%'))
+            ->when($filters['level'] ?? null, fn (Builder $q, string $level) => $q->whereHas('metas', fn (Builder $m) => $m->where('key', 'level')->where('content', $level)))
+            ->when($filters['mine'] ?? false, fn (Builder|Relation $q) => $q->where('host_id', JWTAuth::user()->getKey()))
+            ->orderByDesc('id')->paginate(20, ['*'], 'page', $filters['page'] ?? 1);
+    }
+
+    public function getQuiz(int $quizId): Quiz
+    {
+        return $this->availableQuizzes()->with([
+            'host:id,user_name', 'metas',
+            'questions' => fn (Builder|Relation $q) => $q->where('active', true)->orderBy('id'),
+            'questions.answers' => fn (Builder|Relation $q) => $q->where('active', true)->orderBy('id'),
+        ])->withCount(['questions' => fn (Builder|Relation $q) => $q->where('active', true)])->findOrFail($quizId);
+    }
+
+    public function createQuiz(array $data): Quiz
+    {
+        return DB::transaction(function () use ($data): Quiz {
+            $quiz = Quiz::create([
+                'host_id' => JWTAuth::user()->getKey(), 'title' => $data['title'],
+                'summary' => $data['summary'] ?? null, 'slug' => (string) Str::uuid(),
+                'type' => 1, 'score' => count($data['questions']), 'published' => true, 'published_at' => now(),
+            ]);
+            if (isset($data['level'])) {
+                $quiz->metas()->create(['key' => 'level', 'content' => $data['level']]);
+            }
+            foreach ($data['questions'] as $item) {
+                $question = $quiz->questions()->create(['type' => 'single_choice', 'active' => true, 'score' => 1, 'content' => $item['content']]);
+                foreach ($item['answers'] as $index => $answer) {
+                    $question->answers()->create([
+                        'quiz_id' => $quiz->id, 'active' => true, 'content' => $answer['content'],
+                        'correct' => $index === (int) $item['correct_answer_index'],
+                    ]);
+                }
+            }
+
+            return $this->getQuiz($quiz->id);
+        });
+    }
+
+    private function takeRelations(): array
+    {
+        return [
+            'quiz:id,title',
+            'quiz.questions' => fn (Builder|Relation $q) => $q->where('active', true)->orderBy('id'),
+            'quiz.questions.answers' => fn (Builder|Relation $q) => $q->where('active', true)->orderBy('id'),
+            'answers' => fn (Builder|Relation $q) => $q->where('active', true),
+        ];
+    }
+
+    public function listTakes(int $page): LengthAwarePaginator
+    {
+        return Take::query()->where('user_id', JWTAuth::user()->getKey())
+            ->with($this->takeRelations())->orderByDesc('id')->paginate(20, ['*'], 'page', $page);
+    }
+
+    public function getTake(int $takeId): Take
+    {
+        return Take::query()->where('user_id', JWTAuth::user()->getKey())->with($this->takeRelations())->findOrFail($takeId);
+    }
+
     public function startTake(int $quizId): Take
     {
-        $quiz = Quiz::query()->whereKey($quizId)->where('published', true)->first();
+        $quiz = $this->availableQuizzes()->whereKey($quizId)->first();
 
         if (! $quiz || ($quiz->starts_at && now()->lt($quiz->starts_at)) || ($quiz->ends_at && now()->gt($quiz->ends_at))) {
             throw (new ModelNotFoundException)->setModel(Quiz::class, [$quizId]);
@@ -99,25 +181,29 @@ final class DbQuizInfrastructure implements QuizRepository
                 ->lockForUpdate()
                 ->first();
 
-            if (! $take || $take->finished_at) {
+            if (! $take) {
                 throw (new ModelNotFoundException)->setModel(Take::class, [$takeId]);
+            }
+
+            if ($take->finished_at) {
+                return $take->load($this->takeRelations());
             }
 
             $take->load(['answers.answer', 'answers.question']);
             $score = $take->answers->sum(
-                fn (TakeAnswer $takeAnswer): int => $takeAnswer->answer?->correct
+                fn (TakeAnswer $takeAnswer): int => $takeAnswer->active && $takeAnswer->answer?->active && $takeAnswer->question?->active && $takeAnswer->answer?->correct
                     ? $takeAnswer->question?->score ?? 0
                     : 0
             );
 
-            $take->status = 2;
+            $take->status = TakeStatus::COMPLETED;
             $take->score = $score;
             $take->published = true;
             $take->finished_at = now();
             $take->updated_at = now();
             $take->save();
 
-            return $take->refresh();
+            return $take->load($this->takeRelations());
         });
     }
 }

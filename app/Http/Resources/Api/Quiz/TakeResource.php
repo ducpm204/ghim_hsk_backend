@@ -6,7 +6,7 @@ namespace App\Http\Resources\Api\Quiz;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
-final class TakeResource extends JsonResource
+class TakeResource extends JsonResource
 {
     public function toArray($request): array
     {

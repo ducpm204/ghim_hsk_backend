@@ -60,27 +60,23 @@ class RegisterUserRequest extends ApiFormRequest
 
             'email' => [
                 'required',
-                'nullable',
                 'email',
                 'max:50',
                 Rule::unique('users', 'email'),
-            ],
-
-            'host' => [
-                'sometimes',
-                'boolean',
             ],
 
             'intro' => [
                 'sometimes',
                 'nullable',
                 'string',
+                'max:255',
             ],
 
             'profile' => [
                 'sometimes',
                 'nullable',
                 'string',
+                'max:65535',
             ],
 
             'password' => [
