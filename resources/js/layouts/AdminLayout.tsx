@@ -1,10 +1,7 @@
 import { usePage, router } from '@inertiajs/react';
 import React, { useState, useEffect } from 'react';
-import Chatbot from '@/components/Chatbot';
 import admin from '@/routes/admin';
 import usersRoutes from '@/routes/admin/users/index';
-import companiesRoutes from '@/routes/admin/companies/index';
-import companyChatbotRoutes from '@/routes/admin/company-chatbot/index';
 import { useTranslation } from '@/utils/i18n';
 import Header from './Admin/Header';
 import MobileMenu from './Admin/MobileMenu';
@@ -194,43 +191,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         </svg>
       ),
     },
-    {
-      name: t('companies.title'),
-      href: companiesRoutes.index.url(),
-      icon: (active: boolean) => (
-        <svg
-          className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400 group-hover:text-zinc-200'}`}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
-          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-        </svg>
-      ),
-    },
-    {
-      name: t('companyChatbot.title'),
-      href: companyChatbotRoutes.index.url(),
-      icon: (active: boolean) => (
-        <svg
-          className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400 group-hover:text-zinc-200'}`}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          <path d="M12 7v6" />
-          <path d="M9 10h6" />
-        </svg>
-      ),
-    },
   ];
 
   const authUser = (props.auth as any)?.user;
@@ -294,8 +254,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         onClose={() => setIsToastVisible(false)}
       />
 
-      {/* Floating Chatbot Widget */}
-      <Chatbot />
 
       {/* Page Loading Transition Overlay */}
       {isProcessing && (

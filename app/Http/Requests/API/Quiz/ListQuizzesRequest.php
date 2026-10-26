@@ -12,7 +12,8 @@ final class ListQuizzesRequest extends ApiFormRequest
     {
         return [
             'q' => ['nullable', 'string', 'max:100'],
-            'level' => ['nullable', 'in:HSK1,HSK2,HSK3,HSK4,HSK5,HSK6'],
+            'level' => ['nullable', 'in:HSK1,HSK2,HSK3,HSK4,HSK5,HSK6,HSK7-9'],
+            'hsk_version' => ['sometimes', 'in:2.0,2026'],
             'mine' => ['sometimes', 'boolean'],
             'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
         ];

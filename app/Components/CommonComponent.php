@@ -2,7 +2,9 @@
 
 namespace App\Components;
 
+use Closure;
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 
 class CommonComponent
@@ -249,30 +251,21 @@ class CommonComponent
         return false;
     }
 
-    /**
-     * [escapeLikeSentence description]
-     *
-     * @param  [type]  $str    :search conditions
-     * @param  bool  $before  : add % before
-     * @param  bool  $after  : add % after
-     * @return [type]          [description]
-     */
-    public static function escapeLikeSentence($column, $str, $before = true, $after = true)
+    public static function escapeLikeSentence(string $column, string $str, bool $before = true, bool $after = true): Closure
     {
-        $result = str_replace('\\', '[\]', self::mbTrim($str)); // \ -> \\
-        $result = str_replace('%', '\%', $result); // % -> \%
-        $result = str_replace('_', '\_', $result); // _ -> \_
+        $pattern = self::handleSearchQuery($str, $before, $after);
 
-        return [[$column, 'LIKE', (($before) ? '%' : '').$result.(($after) ? '%' : '')]];
+        return static function (Builder $query) use ($column, $pattern): void {
+            $column = $query->getQuery()->getGrammar()->wrap($column);
+            $query->whereRaw("$column LIKE ? ESCAPE '!'", [$pattern]);
+        };
     }
 
-    public static function handleSearchQuery($str, $before = true, $after = true)
+    public static function handleSearchQuery(string $str, bool $before = true, bool $after = true): string
     {
-        $result = str_replace('\\', '[\]', self::mbTrim($str)); // \ -> \\
-        $result = str_replace('%', '\%', $result); // % -> \%
-        $result = str_replace('_', '\_', $result); // _ -> \_
+        $result = strtr(self::mbTrim($str), ['!' => '!!', '%' => '!%', '_' => '!_']);
 
-        return (($before) ? '%' : '').$result.(($after) ? '%' : '');
+        return ($before ? '%' : '').$result.($after ? '%' : '');
     }
 
     public static function mbTrim($string)

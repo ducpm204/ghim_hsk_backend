@@ -22,8 +22,8 @@ return new class extends Migration
             $table->boolean('host')->default(false);
             $table->dateTime('registered_at');
             $table->dateTime('last_login')->nullable();
-            $table->tinyText('intro')->nullable();
-            $table->text('profile')->nullable();
+            $table->text('intro')->nullable();
+            $table->mediumText('profile')->nullable();
 
             $table->unique('mobile', 'uq_mobile');
             $table->unique('email', 'uq_email');

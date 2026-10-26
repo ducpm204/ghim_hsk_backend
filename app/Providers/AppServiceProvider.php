@@ -4,24 +4,16 @@ namespace App\Providers;
 
 use App\Repositories\Admin\AdminInterface;
 use App\Repositories\Admin\AdminRepository;
-use App\Repositories\Company\CompanyRepository;
-use App\Repositories\Company\CompanyRepositoryInterface;
-use App\Repositories\CompanyChatbot\CompanyChatbotRepository;
-use App\Repositories\CompanyChatbot\CompanyChatbotRepositoryInterface;
-use App\Repositories\CompanyFile\CompanyFileRepository;
-use App\Repositories\CompanyFile\CompanyFileRepositoryInterface;
 use App\Repositories\User\UserInterface;
 use App\Repositories\User\UserRepository;
-use Illuminate\Support\ServiceProvider;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use Carbon\CarbonImmutable;
+use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-
 
 class AppServiceProvider extends ServiceProvider
 {
-
     public function register(): void
     {
         $this->app->bind(
@@ -32,18 +24,6 @@ class AppServiceProvider extends ServiceProvider
             AdminInterface::class,
             AdminRepository::class
         );
-        $this->app->bind(
-            CompanyRepositoryInterface::class,
-            CompanyRepository::class
-        );
-        $this->app->bind(
-            CompanyFileRepositoryInterface::class,
-            CompanyFileRepository::class
-        );
-        $this->app->bind(
-            CompanyChatbotRepositoryInterface::class,
-            CompanyChatbotRepository::class
-        );
 
     }
 
@@ -51,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
     }
+
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);

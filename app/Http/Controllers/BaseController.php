@@ -136,14 +136,6 @@ class BaseController extends Controller
         return $ret;
     }
 
-    /**
-     * マルチバイト対応のtrim
-     *
-     * 文字列先頭および最後の空白文字を取り除く
-     *
-     * @param  string  空白文字を取り除く文字列
-     * @return  string
-     */
     public function checkRfidCode($rfidCode)
     {
         return preg_match('/^[a-zA-Z0-9][a-zA-Z0-9]*$/i', $rfidCode);
@@ -153,9 +145,9 @@ class BaseController extends Controller
     {
         $ret = 0;
         if ($column == '') {
-            $ret = 1; // Blank OR NULL
+            $ret = 1;
         } elseif (! $this->checkRfidCode($column)) {
-            $ret = 2; // Error formart
+            $ret = 2;
         }
 
         return $ret;

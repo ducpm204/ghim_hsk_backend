@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Quiz\Infrastructure;
 
+use App\Components\CommonComponent;
 use App\Domain\Quiz\Repository\QuizRepository;
 use App\Enums\TakeStatus;
 use App\Models\Quiz;
@@ -37,8 +38,15 @@ final class DbQuizInfrastructure implements QuizRepository
     public function listQuizzes(array $filters): LengthAwarePaginator
     {
         return $this->availableQuizzes()->with(['host:id,user_name', 'metas'])
+            ->where(function (Builder $query) use ($filters): void {
+                $version = $filters['hsk_version'] ?? '2.0';
+                $query->whereHas('metas', fn (Builder $meta) => $meta->where('key', 'hsk_version')->where('content', $version));
+                if ($version === '2.0') {
+                    $query->orWhereDoesntHave('metas', fn (Builder $meta) => $meta->where('key', 'hsk_version'));
+                }
+            })
             ->withCount(['questions' => fn (Builder|Relation $q) => $q->where('active', true)])
-            ->when($filters['q'] ?? null, fn (Builder $q, string $term) => $q->whereLike('title', '%'.addcslashes($term, '%_\\').'%'))
+            ->when(isset($filters['q']) && $filters['q'] !== '', fn (Builder $q) => $q->where(CommonComponent::escapeLikeSentence('title', $filters['q'])))
             ->when($filters['level'] ?? null, fn (Builder $q, string $level) => $q->whereHas('metas', fn (Builder $m) => $m->where('key', 'level')->where('content', $level)))
             ->when($filters['mine'] ?? false, fn (Builder|Relation $q) => $q->where('host_id', JWTAuth::user()->getKey()))
             ->orderByDesc('id')->paginate(20, ['*'], 'page', $filters['page'] ?? 1);
