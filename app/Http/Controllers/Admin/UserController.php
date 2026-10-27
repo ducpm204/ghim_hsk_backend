@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\BaseController;
-use App\Models\User;
 use App\Http\Requests\Admin\UserRequest;
+use App\Models\AdminActivity;
+use App\Models\User;
 use App\Repositories\User\UserInterface;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -30,10 +31,9 @@ class UserController extends BaseController
             'users' => $users,
             'filters' => [
                 'search' => $request->input('free_word') ?? $request->input('search'),
-                'role' => $request->input('role'),
-                'status' => $request->input('status'),
-                'per_page' => (int) $request->input('per_page', 10),
-                'sort' => $request->input('sort', 'updated_at'),
+                'host' => $request->input('host'),
+                'per_page' => $users->perPage(),
+                'sort' => $request->input('sort', 'registered_at'),
                 'direction' => $request->input('direction', 'desc'),
             ],
         ]);
@@ -55,10 +55,12 @@ class UserController extends BaseController
         $user = $this->user->create($request->validated());
 
         if ($user) {
-            return redirect()->route('admin.users.index')->with('success', __('messages.user_create_success'));
+            AdminActivity::record('created', $user);
+
+            return redirect()->route('admin.users.index')->with('success', 'users.createSuccess');
         }
 
-        return redirect()->back()->withInput()->with('error', __('messages.user_create_failed'));
+        return redirect()->back()->withInput()->with('error', 'users.createFailed');
     }
 
     /**
@@ -89,10 +91,12 @@ class UserController extends BaseController
         $updated = $this->user->update($user, $request->validated());
 
         if ($updated) {
-            return redirect()->route('admin.users.show', $user)->with('success', __('messages.user_edit_success'));
+            AdminActivity::record('updated', $user);
+
+            return redirect()->route('admin.users.show', $user)->with('success', 'users.updateSuccess');
         }
 
-        return redirect()->back()->withInput()->with('error', __('messages.user_edit_failed'));
+        return redirect()->back()->withInput()->with('error', 'users.updateFailed');
     }
 
     /**
@@ -101,9 +105,12 @@ class UserController extends BaseController
     public function destroy(User $user)
     {
         if ($this->user->delete($user)) {
-            return redirect()->route('admin.users.index')->with('success', __('messages.user_delete_success'));
+            AdminActivity::record('deleted', $user);
+
+            return redirect()->route('admin.users.index')->with('success', 'users.deleteSuccess');
         }
-        return redirect()->back()->withInput()->with('error', __('messages.user_delete_failed'));
+
+        return redirect()->back()->withInput()->with('error', 'users.deleteInUse');
 
     }
 
@@ -115,7 +122,7 @@ class UserController extends BaseController
         $email = $request->input('email');
         $excludeId = $request->input('id');
 
-        $exists = $this->user->emailExists($email, $excludeId ? (int)$excludeId : null);
+        $exists = $this->user->emailExists($email, $excludeId ? (int) $excludeId : null);
 
         return response()->json([
             'exists' => $exists,

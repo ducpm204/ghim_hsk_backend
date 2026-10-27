@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
@@ -12,7 +13,7 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return auth('admin')->check();
     }
 
     /**
@@ -23,7 +24,11 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('admins')->ignore(auth('admin')->id())],
+            'avatar' => ['nullable', 'image', 'max:2048'],
+            'old_password' => ['nullable', 'required_with:password', 'string', 'current_password:admin'],
+            'password' => ['nullable', 'string', 'min:8', 'max:255', 'confirmed'],
         ];
     }
 }

@@ -7,12 +7,18 @@ import { useTranslation } from '@/utils/i18n';
 
 interface User {
   id: number;
-  name: string;
+  user_name: string;
+  host: boolean;
+  first_name: string | null;
+  middle_name: string | null;
+  last_name: string | null;
+  mobile: string | null;
+  intro: string | null;
+  profile: string | null;
+
   email: string;
-  role: 'admin' | 'editor' | 'user';
-  status: 'active' | 'suspended' | 'pending';
-  created_at: string;
-  updated_at: string;
+  registered_at: string;
+  last_login: string | null;
 }
 
 interface ShowProps {
@@ -125,7 +131,7 @@ export default function Show({ user }: ShowProps) {
                 {t('users.username')}
               </span>
               <span className="w-full text-sm font-semibold text-zinc-900 sm:w-2/3 dark:text-white">
-                {user.name}
+                {user.user_name}
               </span>
             </div>
 
@@ -139,62 +145,16 @@ export default function Show({ user }: ShowProps) {
               </span>
             </div>
 
-            {/* Row 3: Role */}
-            <div className="flex flex-col border-b border-zinc-100 pb-4 sm:flex-row dark:border-zinc-800">
-              <span className="w-full text-sm font-bold text-zinc-500 sm:w-1/3 dark:text-zinc-400">
-                {t('users.roleLabel')}
-              </span>
-              <span className="w-full text-sm sm:w-2/3">
-                <span
-                  className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold ${
-                    user.role === 'admin'
-                      ? 'bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400'
-                      : user.role === 'editor'
-                        ? 'bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
-                        : 'bg-zinc-500/10 text-zinc-700 dark:bg-zinc-500/10 dark:text-zinc-400'
-                  }`}
-                >
-                  {user.role === 'admin'
-                    ? t('users.roleAdminFull')
-                    : user.role === 'editor'
-                      ? t('users.roleEditorFull')
-                      : t('users.roleUserFull')}
-                </span>
-              </span>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <span className="w-full text-sm font-bold text-zinc-500 sm:w-1/3">{t('users.host')}</span>
+              <span>{user.host ? t('users.quizHost') : t('users.learner')}</span>
             </div>
-
-            {/* Row 4: Status */}
-            <div className="flex flex-col border-b border-zinc-100 pb-4 sm:flex-row dark:border-zinc-800">
-              <span className="w-full text-sm font-bold text-zinc-500 sm:w-1/3 dark:text-zinc-400">
-                {t('users.statusLabel')}
-              </span>
-              <span className="w-full text-sm sm:w-2/3">
-                <span
-                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                    user.status === 'active'
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
-                      : user.status === 'suspended'
-                        ? 'bg-red-500/15 text-red-700 dark:bg-red-500/15 dark:text-red-400'
-                        : 'bg-amber-500/15 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400'
-                  }`}
-                >
-                  <span
-                    className={`mr-1.5 h-1.5 w-1.5 rounded-full ${
-                      user.status === 'active'
-                        ? 'bg-emerald-500'
-                        : user.status === 'suspended'
-                          ? 'bg-red-500'
-                          : 'bg-amber-500'
-                    }`}
-                  />
-                  {user.status === 'active'
-                    ? t('users.statusActiveForm')
-                    : user.status === 'suspended'
-                      ? t('users.statusSuspendedForm')
-                      : t('users.statusPendingForm')}
-                </span>
-              </span>
-            </div>
+            {(['first_name', 'middle_name', 'last_name', 'mobile', 'intro', 'profile'] as const).map((field) => (
+              <div key={field} className="flex flex-col gap-2 sm:flex-row">
+                <span className="w-full text-sm font-bold text-zinc-500 sm:w-1/3">{t(`users.${field}`)}</span>
+                <span className="whitespace-pre-wrap break-words sm:w-2/3">{user[field] || '—'}</span>
+              </div>
+            ))}
 
             {/* Row 5: Registration Date */}
             <div className="flex flex-col border-b border-zinc-100 pb-4 sm:flex-row dark:border-zinc-800">
@@ -202,7 +162,7 @@ export default function Show({ user }: ShowProps) {
                 {t('common.createdAt')}
               </span>
               <span className="w-full text-sm font-semibold text-zinc-900 sm:w-2/3 dark:text-white">
-                {new Date(user.created_at).toLocaleString('ja-JP', {
+                {new Date(user.registered_at).toLocaleString('ja-JP', {
                   year: 'numeric',
                   month: '2-digit',
                   day: '2-digit',
@@ -217,10 +177,10 @@ export default function Show({ user }: ShowProps) {
             {/* Row 6: Update Date */}
             <div className="flex flex-col sm:flex-row">
               <span className="w-full text-sm font-bold text-zinc-500 sm:w-1/3 dark:text-zinc-400">
-                {t('common.updatedAt')}
+                {t('users.last_login')}
               </span>
               <span className="w-full text-sm font-semibold text-zinc-900 sm:w-2/3 dark:text-white">
-                {new Date(user.updated_at).toLocaleString('ja-JP', {
+                {user.last_login ? new Date(user.last_login).toLocaleString('ja-JP', {
                   year: 'numeric',
                   month: '2-digit',
                   day: '2-digit',
@@ -228,7 +188,7 @@ export default function Show({ user }: ShowProps) {
                   minute: '2-digit',
                   second: '2-digit',
                   hour12: false,
-                })}
+                }) : '—'}
               </span>
             </div>
           </div>
@@ -241,7 +201,7 @@ export default function Show({ user }: ShowProps) {
         onConfirm={handleDeleteSubmit}
         title={t('users.deleteTitle')}
         message={t('users.deleteConfirm', {
-          name: user.name,
+          name: user.user_name,
           email: user.email,
         })}
         processing={processing}

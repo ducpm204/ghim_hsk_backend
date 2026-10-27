@@ -1,6 +1,9 @@
 import { usePage, router } from '@inertiajs/react';
 import React, { useState, useEffect } from 'react';
 import admin from '@/routes/admin';
+import activitiesRoutes from '@/routes/admin/activities';
+import quizzesRoutes from '@/routes/admin/quizzes';
+import takesRoutes from '@/routes/admin/takes';
 import usersRoutes from '@/routes/admin/users/index';
 import { useTranslation } from '@/utils/i18n';
 import Header from './Admin/Header';
@@ -124,7 +127,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   }, []);
 
   useEffect(() => {
-    if (flash?.success) {
+    if (flash?.success || flash?.error) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsToastVisible(true);
       const timer = setTimeout(() => {
@@ -151,6 +154,23 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   })) || [{ label: t('common.home'), href: admin.dashboard.index.url() }];
 
   const navigation = [
+    {
+      name: t('quizzes.title'),
+      href: quizzesRoutes.index.url(),
+      icon: (active: boolean) => (
+        <svg
+          className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400'}`}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <rect x="5" y="3" width="14" height="18" rx="2" />
+          <path d="M9 8h6M9 12h6M9 16h4" />
+        </svg>
+      ),
+    },
     {
       name: t('common.home'),
       href: admin.dashboard.index.url(),
@@ -191,6 +211,38 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         </svg>
       ),
     },
+    {
+      name: t('takes.title'),
+      href: takesRoutes.index.url(),
+      icon: (active: boolean) => (
+        <svg
+          className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400'}`}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+        </svg>
+      ),
+    },
+    {
+      name: t('activity.title'),
+      href: activitiesRoutes.index.url(),
+      icon: (active: boolean) => (
+        <svg
+          className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400'}`}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+        </svg>
+      ),
+    },
   ];
 
   const authUser = (props.auth as any)?.user;
@@ -198,7 +250,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     name: authUser?.name || 'Admin User',
     email: authUser?.email || 'admin@example.com',
     avatarUrl: authUser?.avatar
-      ? authUser.avatar.startsWith('http') ? authUser.avatar : `/storage/${authUser.avatar}`
+      ? authUser.avatar.startsWith('http')
+        ? authUser.avatar
+        : `/storage/${authUser.avatar}`
       : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=256&h=256',
   };
 
@@ -249,11 +303,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
       {/* Success Toast Notification */}
       <Toast
-        message={flash?.success || ''}
-        visible={!!(flash?.success && isToastVisible)}
+        message={t(flash?.success || flash?.error || '')}
+        visible={!!((flash?.success || flash?.error) && isToastVisible)}
+        type={flash?.error ? 'error' : 'success'}
         onClose={() => setIsToastVisible(false)}
       />
-
 
       {/* Page Loading Transition Overlay */}
       {isProcessing && (

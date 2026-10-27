@@ -5,7 +5,10 @@ import PasswordField from '@/components/Form/PasswordField';
 import AuthLayout from '@/layouts/AuthLayout';
 import { update as passwordUpdate } from '@/routes/admin/password';
 import { useTranslation } from '@/utils/i18n';
-import { validate as valEngine, focusAndScrollToFirstError } from '@/utils/validation';
+import {
+  validate as valEngine,
+  focusAndScrollToFirstError,
+} from '@/utils/validation';
 
 interface ResetPasswordProps {
   token: string;
@@ -22,12 +25,18 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
   });
 
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
-  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
+  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>(
+    {},
+  );
   const formRef = useRef<HTMLFormElement>(null);
   const prevProcessing = useRef(processing);
 
   useEffect(() => {
-    if (prevProcessing.current && !processing && Object.keys(errors).length > 0) {
+    if (
+      prevProcessing.current &&
+      !processing &&
+      Object.keys(errors).length > 0
+    ) {
       if (formRef.current) {
         focusAndScrollToFirstError(formRef.current, errors);
       }
@@ -84,11 +93,19 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
   };
 
   const getPasswordError = () => {
-    return clientErrors.password || (!touchedFields.password && errors.password) || '';
+    return (
+      clientErrors.password ||
+      (!touchedFields.password && errors.password) ||
+      ''
+    );
   };
 
   const getPasswordConfirmationError = () => {
-    return clientErrors.password_confirmation || (!touchedFields.password_confirmation && errors.password_confirmation) || '';
+    return (
+      clientErrors.password_confirmation ||
+      (!touchedFields.password_confirmation && errors.password_confirmation) ||
+      ''
+    );
   };
 
   return (
@@ -99,7 +116,13 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
       <div className="mb-8 text-center flex flex-col items-center">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-brand to-amber-500 shadow-lg relative group">
           <span className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-brand to-amber-500 opacity-20 blur-md animate-pulse" />
-          <svg className="h-9 w-9 text-white relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+          <svg
+            className="h-9 w-9 text-white relative z-10"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          >
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
           </svg>
         </div>
@@ -155,7 +178,9 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
             required
             rules="required|password_rule"
             value={data.password_confirmation}
-            onChange={(e) => handleFieldChange('password_confirmation', e.target.value)}
+            onChange={(e) =>
+              handleFieldChange('password_confirmation', e.target.value)
+            }
             placeholder={t('auth.confirmPasswordPlaceholder')}
             error={getPasswordConfirmationError()}
             layout="vertical"
@@ -175,4 +200,6 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
   );
 }
 
-ResetPassword.layout = (page: React.ReactNode) => <AuthLayout>{page}</AuthLayout>;
+ResetPassword.layout = (page: React.ReactNode) => (
+  <AuthLayout>{page}</AuthLayout>
+);

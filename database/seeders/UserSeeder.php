@@ -13,13 +13,13 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['user_name' => 'admin'],
+            ['user_name' => 'user'],
             [
-                'first_name' => 'Admin',
-                'last_name' => 'User',
-                'email' => 'admin@example.com',
+                'first_name' => 'User1',
+                'last_name' => 'User1',
+                'email' => 'user1@example.com',
                 'password_hash' => Hash::make('password'),
-                'host' => true,
+                'host' => false,
                 'registered_at' => now(),
             ]
         );

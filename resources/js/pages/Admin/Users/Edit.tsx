@@ -7,11 +7,15 @@ import { useTranslation } from '@/utils/i18n';
 
 interface User {
   id: number;
-  name: string;
+  user_name: string;
   email: string;
-  role: 'admin' | 'editor' | 'user';
-  status: 'active' | 'suspended' | 'pending';
-  created_at: string;
+  first_name: string | null;
+  middle_name: string | null;
+  last_name: string | null;
+  mobile: string | null;
+  intro: string | null;
+  profile: string | null;
+  host: boolean;
 }
 
 interface EditProps {
@@ -21,11 +25,16 @@ interface EditProps {
 export default function Edit({ user }: EditProps) {
   const { t } = useTranslation();
   const { data, setData, put, errors, processing } = useForm({
-    name: user.name,
+    user_name: user.user_name,
     email: user.email,
     password: '',
-    role: user.role,
-    status: user.status,
+    first_name: user.first_name || '',
+    middle_name: user.middle_name || '',
+    last_name: user.last_name || '',
+    mobile: user.mobile || '',
+    intro: user.intro || '',
+    profile: user.profile || '',
+    host: user.host,
   });
 
   const handleSubmit = (e: React.FormEvent) => {

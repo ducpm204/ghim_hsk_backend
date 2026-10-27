@@ -13,27 +13,20 @@ use Inertia\Response;
 
 class LoginController extends Controller
 {
-    private $admin;
-    public function __construct(AdminInterface $admin)
-    {
-        $this->admin = $admin;
-    }
+    public function __construct(private AdminInterface $admin) {}
+
     /**
      * Display a listing of the resource.
      *
-     * @return \Inertia\Response
+     * @return Response
      */
     public function index(Request $request): Response|RedirectResponse
     {
         if (Auth::guard('admin')->check()) {
             return redirect(route('admin.dashboard.index'));
         }
-        return Inertia::render('Auth/Login', [
-            'data' => [
-                'title' => 'Sign in',
-                'request' => $request->all(),
-            ],
-        ]);
+
+        return Inertia::render('Auth/Login');
     }
 
     /**
@@ -47,23 +40,24 @@ class LoginController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(AdminLoginRequest $request)
+    public function store(AdminLoginRequest $request): RedirectResponse
     {
         $credentials = $request->only('email', 'password');
-        if (Auth::guard('admin')->attempt($credentials, $request->remember_me ?? false)) {
-            if (!$this->admin->saveLoginHistory()) {
+        $credentials['status'] = 'active';
+        if (Auth::guard('admin')->attempt($credentials, $request->boolean('remember'))) {
+            $request->session()->regenerate();
+            if (! $this->admin->saveLoginHistory()) {
                 Auth::guard('admin')->logout();
-                return redirect('/');
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('admin.login.index')->withErrors(['email' => __('auth.failed')]);
             }
-            return redirect($request->url_redirect ? $request->url_redirect : route('admin.dashboard.index'));
+
+            return redirect()->intended(route('admin.dashboard.index'));
         }
-        return Inertia::render('Auth/Login', [
-            'data' => [
-                'title' => 'Sign in',
-                'message' => 'Login ID and password do not match.',
-                'request' => $request->all(),
-            ],
-        ]);
+
+        return back()->withErrors(['email' => __('auth.failed')])->withInput($request->only('email'));
     }
 
     /**
@@ -98,9 +92,12 @@ class LoginController extends Controller
         //
     }
 
-    public function logout()
+    public function logout(Request $request): RedirectResponse
     {
         Auth::guard('admin')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
         return redirect(route('admin.login.index'));
     }
 }

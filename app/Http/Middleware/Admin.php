@@ -22,7 +22,15 @@ class Admin
                 abort(401, 'This operation is not permitted.');
             }
 
-            return redirect(route('admin.login.index', ['url_redirect' => url()->full()]));
+            return redirect()->guest(route('admin.login.index'));
+        }
+
+        if (Auth::guard('admin')->user()->status !== 'active') {
+            Auth::guard('admin')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('admin.login.index')->withErrors(['email' => __('auth.status_blocked')]);
         }
 
         return $next($request);

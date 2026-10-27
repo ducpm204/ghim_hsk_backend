@@ -34,6 +34,7 @@ class Quiz extends Model
         'starts_at',
         'ends_at',
         'content',
+        'archived_at',
     ];
 
     protected function casts(): array
@@ -47,6 +48,7 @@ class Quiz extends Model
             'published_at' => 'datetime',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
+            'archived_at' => 'datetime',
         ];
     }
 

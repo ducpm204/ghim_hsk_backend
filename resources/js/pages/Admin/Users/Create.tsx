@@ -8,11 +8,16 @@ import { useTranslation } from '@/utils/i18n';
 export default function Create() {
   const { t } = useTranslation();
   const { data, setData, post, errors, processing } = useForm({
-    name: '',
+    user_name: '',
     email: '',
     password: '',
-    role: 'user' as 'admin' | 'editor' | 'user',
-    status: 'active' as 'active' | 'suspended' | 'pending',
+    first_name: '',
+    middle_name: '',
+    last_name: '',
+    mobile: '',
+    intro: '',
+    profile: '',
+    host: false,
   });
 
   const { props } = usePage();

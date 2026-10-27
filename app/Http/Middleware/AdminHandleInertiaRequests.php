@@ -35,6 +35,10 @@ class AdminHandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $locale = $request->cookie('locale');
+        if (in_array($locale, ['en', 'ja', 'vi'], true)) {
+            app()->setLocale($locale);
+        }
         $routeName = \Route::currentRouteName();
         $dataSession = '';
         if (session()->get('Message.flash')) {
@@ -44,6 +48,12 @@ class AdminHandleInertiaRequests extends Middleware
 
         return array_merge(parent::share($request), [
             'routeName' => $routeName,
+            'auth' => fn () => ['user' => $request->user('admin')?->only(['id', 'name', 'email', 'avatar'])],
+            'users_index_url' => fn () => session('admin_users_index_url'),
+            'flash' => fn () => [
+                'success' => session('success'),
+                'error' => session('error'),
+            ],
             'dataSession' => $dataSession,
             'menuDashboardActive' => in_array($routeName, ['admin.dashboard.index']),
             'menuUserActive' => in_array($routeName, ['admin.user.index', 'admin.user.create', 'admin.user.edit', 'admin.user.store', 'admin.user.update']),

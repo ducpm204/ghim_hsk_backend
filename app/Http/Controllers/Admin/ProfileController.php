@@ -3,61 +3,68 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Repositories\User\UserInterface;
 use App\Http\Requests\Admin\ProfileUpdateRequest;
-use App\Components\CommonComponent;
+use App\Models\AdminActivity;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Inertia\Response;
+use RuntimeException;
+use Throwable;
 
 class ProfileController extends Controller
 {
-    protected UserInterface $userRepository;
-
-    public function __construct(UserInterface $userRepository)
-    {
-        $this->userRepository = $userRepository;
-    }
-
-    public function edit()
+    public function edit(): Response
     {
         $user = Auth::guard('admin')->user();
-        
+
         return Inertia::render('Admin/Profile/Settings', [
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'avatar' => $user->avatar ? CommonComponent::getFullUrl($user->avatar) : null,
-            ]
+                'avatar' => $user->avatar ? Storage::disk('public')->url($user->avatar) : null,
+            ],
         ]);
     }
 
-    public function update(ProfileUpdateRequest $request)
+    public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $user = Auth::guard('admin')->user();
-        $data = [
-            'name' => $request->input('name'),
-            'email' => $request->input('email'),
-        ];
-
+        $data = $request->safe()->only(['name', 'email', 'password']);
+        if (! $request->filled('password')) {
+            unset($data['password']);
+        }
+        $oldAvatar = $user->avatar;
+        $newAvatar = null;
         if ($request->hasFile('avatar')) {
-            if ($user->avatar) {
-                CommonComponent::deleteFile(dirname($user->avatar), basename($user->avatar));
+            $newAvatar = $request->file('avatar')->store('avatars', 'public');
+            if (! $newAvatar) {
+                throw ValidationException::withMessages(['avatar' => __('validation.uploaded', ['attribute' => 'avatar'])]);
             }
-            $file = $request->file('avatar');
-            $fileName = CommonComponent::uploadFileName($file->getClientOriginalExtension());
-            $path = CommonComponent::uploadFile('avatars', $file, $fileName);
-            if ($path) {
-                $data['avatar'] = $path;
-            }
+            $data['avatar'] = $newAvatar;
         }
 
-        if ($request->filled('password')) {
-            $data['password'] = $request->input('password');
+        try {
+            DB::transaction(function () use ($user, $data): void {
+                if (! $user->fill($data)->saveOrFail()) {
+                    throw new RuntimeException('Unable to save admin profile.');
+                }
+                AdminActivity::record('updated', $user);
+            });
+        } catch (Throwable $exception) {
+            if ($newAvatar) {
+                Storage::disk('public')->delete($newAvatar);
+            }
+            throw $exception;
+        }
+        if ($newAvatar && $oldAvatar) {
+            Storage::disk('public')->delete($oldAvatar);
         }
 
-        $this->userRepository->update($user, $data);
-
-        return redirect()->back()->with('success', __('messages.profile_update_success'));
+        return redirect()->back()->with('success', 'profile.updateSuccess');
     }
 }

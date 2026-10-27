@@ -5,7 +5,10 @@ import PasswordField from '@/components/Form/PasswordField';
 import AdminLayout from '@/layouts/AdminLayout';
 import admin from '@/routes/admin';
 import { useTranslation } from '@/utils/i18n';
-import { validate as valEngine, focusAndScrollToFirstError } from '@/utils/validation';
+import {
+  validate as valEngine,
+  focusAndScrollToFirstError,
+} from '@/utils/validation';
 
 interface UserProfile {
   id: number;
@@ -21,8 +24,12 @@ interface SettingsProps {
 export default function Settings({ user }: SettingsProps) {
   const { t } = useTranslation();
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
-  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(user.avatar);
+  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>(
+    {},
+  );
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(
+    user.avatar,
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -44,7 +51,11 @@ export default function Settings({ user }: SettingsProps) {
 
   const prevProcessing = useRef(processing);
   useEffect(() => {
-    if (prevProcessing.current && !processing && Object.keys(errors).length > 0) {
+    if (
+      prevProcessing.current &&
+      !processing &&
+      Object.keys(errors).length > 0
+    ) {
       if (formRef.current) {
         focusAndScrollToFirstError(formRef.current, errors);
       }
@@ -54,7 +65,13 @@ export default function Settings({ user }: SettingsProps) {
   }, [processing, errors]);
 
   const handleFieldChange = (
-    field: 'name' | 'email' | 'avatar' | 'old_password' | 'password' | 'password_confirmation',
+    field:
+      | 'name'
+      | 'email'
+      | 'avatar'
+      | 'old_password'
+      | 'password'
+      | 'password_confirmation',
     value: any,
   ) => {
     setData(field, value);
@@ -77,7 +94,7 @@ export default function Settings({ user }: SettingsProps) {
       setData('avatar', file);
       setAvatarPreview(URL.createObjectURL(file));
       setTouchedFields((prev) => ({ ...prev, avatar: true }));
-      
+
       if (clientErrors.avatar) {
         setClientErrors((prev) => {
           const copy = { ...prev };
@@ -98,65 +115,6 @@ export default function Settings({ user }: SettingsProps) {
     }
   };
 
-  const checkEmailUnique = async (email: string) => {
-    if (!email || email === user.email) {
-      return;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailRegex.test(email)) {
-      return;
-    }
-
-    try {
-      const xsrfCookie = document.cookie
-        .split('; ')
-        .find((row) => row.startsWith('XSRF-TOKEN='))
-        ?.split('=')[1];
-      const csrfToken = xsrfCookie ? decodeURIComponent(xsrfCookie) : '';
-
-      const response = await fetch('/admin/users/check-email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          'X-XSRF-TOKEN': csrfToken,
-        },
-        body: JSON.stringify({
-          email,
-          id: user.id,
-        }),
-      });
-
-      if (response.ok) {
-        const result = await response.json();
-
-        if (result.exists) {
-          setClientErrors((prev) => ({
-            ...prev,
-            email: t('validation.user.email.unique_custom') || t('validation.fields.email.unique_custom'),
-          }));
-        } else {
-          setClientErrors((prev) => {
-            const key = t('validation.user.email.unique_custom') || t('validation.fields.email.unique_custom');
-
-            if (prev.email === key) {
-              const copy = { ...prev };
-              delete copy.email;
-
-              return copy;
-            }
-
-            return prev;
-          });
-        }
-      }
-    } catch (error) {
-      console.error('Failed to check email uniqueness:', error);
-    }
-  };
-
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setTouchedFields({});
@@ -168,11 +126,11 @@ export default function Settings({ user }: SettingsProps) {
 
     if (data.old_password || data.password || data.password_confirmation) {
       rules.old_password = 'required';
-      rules.password = 'required|min:8|max:16|password_rule|confirmed';
+      rules.password = 'required|min:8|max:255|confirmed';
     }
 
     const errorsList = valEngine(data, rules);
-    
+
     // Custom file size validation for avatar
     if (data.avatar && data.avatar.size > 2048 * 1024) {
       errorsList.avatar = t('profile.avatar_help');
@@ -201,15 +159,25 @@ export default function Settings({ user }: SettingsProps) {
   };
 
   const getAvatarError = () => {
-    return clientErrors.avatar || (!touchedFields.avatar && errors.avatar) || '';
+    return (
+      clientErrors.avatar || (!touchedFields.avatar && errors.avatar) || ''
+    );
   };
 
   const getOldPasswordError = () => {
-    return clientErrors.old_password || (!touchedFields.old_password && errors.old_password) || '';
+    return (
+      clientErrors.old_password ||
+      (!touchedFields.old_password && errors.old_password) ||
+      ''
+    );
   };
 
   const getPasswordError = () => {
-    return clientErrors.password || (!touchedFields.password && errors.password) || '';
+    return (
+      clientErrors.password ||
+      (!touchedFields.password && errors.password) ||
+      ''
+    );
   };
 
   return (
@@ -227,20 +195,40 @@ export default function Settings({ user }: SettingsProps) {
           <form ref={formRef} onSubmit={handleSubmit} className="space-y-8">
             {/* Avatar Upload Section */}
             <div className="flex flex-col items-center sm:flex-row sm:items-start gap-6 border-b border-zinc-150 pb-6 dark:border-zinc-800">
-              <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+              <div
+                className="relative group cursor-pointer"
+                onClick={() => fileInputRef.current?.click()}
+              >
                 <img
-                  src={avatarPreview || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=256&h=256'}
+                  src={
+                    avatarPreview ||
+                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=256&h=256'
+                  }
                   alt={data.name}
                   className="h-28 w-28 rounded-full object-cover border-4 border-zinc-100 dark:border-zinc-800 shadow-md ring-2 ring-brand/10 transition-transform duration-300 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-zinc-950/40 rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-300">
-                  <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <svg
+                    className="h-6 w-6 text-white"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+                    />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
                   </svg>
                 </div>
               </div>
-              
+
               <div className="flex-1 flex flex-col justify-center items-center sm:items-start text-center sm:text-left space-y-3">
                 <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">
                   {t('profile.avatar')}
@@ -303,7 +291,6 @@ export default function Settings({ user }: SettingsProps) {
                 required
                 value={data.email}
                 onChange={(e) => handleFieldChange('email', e.target.value)}
-                onBlur={(e) => checkEmailUnique(e.target.value)}
                 error={getEmailError()}
               />
 
@@ -313,7 +300,9 @@ export default function Settings({ user }: SettingsProps) {
                 name="old_password"
                 label={t('profile.old_password')}
                 value={data.old_password || ''}
-                onChange={(e) => handleFieldChange('old_password', e.target.value)}
+                onChange={(e) =>
+                  handleFieldChange('old_password', e.target.value)
+                }
                 placeholder={t('profile.old_password')}
                 error={getOldPasswordError()}
               />
@@ -342,9 +331,15 @@ export default function Settings({ user }: SettingsProps) {
                 name="password_confirmation"
                 label={t('profile.password_confirmation')}
                 value={data.password_confirmation || ''}
-                onChange={(e) => handleFieldChange('password_confirmation', e.target.value)}
+                onChange={(e) =>
+                  handleFieldChange('password_confirmation', e.target.value)
+                }
                 placeholder={t('profile.password_confirmation')}
-                error={clientErrors.password_confirmation || errors.password_confirmation || ''}
+                error={
+                  clientErrors.password_confirmation ||
+                  errors.password_confirmation ||
+                  ''
+                }
               />
             </div>
 

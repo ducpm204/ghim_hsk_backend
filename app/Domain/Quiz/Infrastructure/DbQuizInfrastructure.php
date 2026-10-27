@@ -24,7 +24,7 @@ final class DbQuizInfrastructure implements QuizRepository
 {
     private function availableQuizzes(): Builder
     {
-        return Quiz::query()->where('published', true)
+        return Quiz::query()->where('published', true)->whereNull('archived_at')
             ->where(fn (Builder|Relation $q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
             ->where(fn (Builder|Relation $q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', now()))
             ->whereHas('questions', fn (Builder|Relation $q) => $q->where('active', true))
@@ -109,25 +109,27 @@ final class DbQuizInfrastructure implements QuizRepository
 
     public function startTake(int $quizId): Take
     {
-        $quiz = $this->availableQuizzes()->whereKey($quizId)->first();
+        return DB::transaction(function () use ($quizId): Take {
+            $quiz = $this->availableQuizzes()->whereKey($quizId)->lockForUpdate()->first();
 
-        if (! $quiz || ($quiz->starts_at && now()->lt($quiz->starts_at)) || ($quiz->ends_at && now()->gt($quiz->ends_at))) {
-            throw (new ModelNotFoundException)->setModel(Quiz::class, [$quizId]);
-        }
+            if (! $quiz || ($quiz->starts_at && now()->lt($quiz->starts_at)) || ($quiz->ends_at && now()->gt($quiz->ends_at))) {
+                throw (new ModelNotFoundException)->setModel(Quiz::class, [$quizId]);
+            }
 
-        $userId = JWTAuth::user()->getKey();
+            $userId = JWTAuth::user()->getKey();
 
-        $take = new Take;
-        $take->user_id = $userId;
-        $take->quiz_id = $quiz->getKey();
-        $take->status = TakeStatus::IN_PROGRESS;
-        $take->score = 0;
-        $take->published = false;
-        $take->created_at = now();
-        $take->started_at = now();
-        $take->save();
+            $take = new Take;
+            $take->user_id = $userId;
+            $take->quiz_id = $quiz->getKey();
+            $take->status = TakeStatus::IN_PROGRESS;
+            $take->score = 0;
+            $take->published = false;
+            $take->created_at = now();
+            $take->started_at = now();
+            $take->save();
 
-        return $take;
+            return $take;
+        });
     }
 
     public function submitTakeAnswer(int $takeId, int $questionId, int $answerId): TakeAnswer

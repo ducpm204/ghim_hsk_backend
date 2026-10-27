@@ -11,12 +11,12 @@ import { useTranslation } from '@/utils/i18n';
 
 interface User {
   id: number;
-  name: string;
+  user_name: string;
+  mobile: string | null;
+  host: boolean;
   email: string;
-  role: 'admin' | 'editor' | 'user';
-  status: 'active' | 'suspended' | 'pending';
-  created_at: string;
-  updated_at: string;
+  registered_at: string;
+  last_login: string | null;
 }
 
 interface PaginationLink {
@@ -38,8 +38,6 @@ interface PaginatedUsers {
 
 interface Filters {
   search: string | null;
-  role: string | null;
-  status: string | null;
   per_page: number;
   sort: string | null;
   direction: string | null;
@@ -67,14 +65,6 @@ export default function Index({ users, filters }: UsersProps) {
 
     if (filters.search) {
       params.set('search', filters.search);
-    }
-
-    if (filters.role) {
-      params.set('role', filters.role);
-    }
-
-    if (filters.status) {
-      params.set('status', filters.status);
     }
 
     if (filters.per_page) {
@@ -271,12 +261,12 @@ export default function Index({ users, filters }: UsersProps) {
                 <tr className="border-b border-zinc-200/80 bg-zinc-50/50 text-xs font-semibold text-zinc-800 dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:text-zinc-300">
                   <SortableHeaders
                     columns={[
-                      { label: t('users.username'), field: 'name' },
+                      { label: t('users.username'), field: 'user_name' },
                       { label: t('users.email'), field: 'email' },
-                      { label: t('common.role'), field: 'role' },
-                      { label: t('common.status'), field: 'status' },
-                      { label: t('common.createdAt'), field: 'created_at' },
-                      { label: t('common.updatedAt'), field: 'updated_at' },
+                      { label: t('users.mobile'), field: 'mobile' },
+                      { label: t('users.host'), field: 'host' },
+                      { label: t('common.createdAt'), field: 'registered_at' },
+                      { label: t('users.last_login'), field: 'last_login' },
                     ]}
                     currentSort={filters.sort}
                     currentDirection={filters.direction}
@@ -305,56 +295,15 @@ export default function Index({ users, filters }: UsersProps) {
                         className="hover:bg-zinc-50/40 dark:hover:bg-zinc-800/30"
                       >
                         <td className="px-3 font-semibold text-zinc-900 dark:text-zinc-200">
-                          {user.name}
+                          {user.user_name}
                         </td>
                         <td className="px-3 text-zinc-600 dark:text-zinc-400">
                           {user.email}
                         </td>
-                        <td className="px-3">
-                          <span
-                            className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ${
-                              user.role === 'admin'
-                                ? 'bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400'
-                                : user.role === 'editor'
-                                  ? 'bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
-                                  : 'bg-zinc-500/10 text-zinc-700 dark:bg-zinc-500/10 dark:text-zinc-400'
-                            }`}
-                          >
-                            {user.role === 'admin'
-                              ? t('common.roleAdmin')
-                              : user.role === 'editor'
-                                ? t('common.roleEditor')
-                                : t('common.roleUser')}
-                          </span>
-                        </td>
-                        <td className="px-3">
-                          <span
-                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
-                              user.status === 'active'
-                                ? 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
-                                : user.status === 'suspended'
-                                  ? 'bg-red-500/15 text-red-700 dark:bg-red-500/15 dark:text-red-400'
-                                  : 'bg-amber-500/15 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400'
-                            }`}
-                          >
-                            <span
-                              className={`mr-1.5 h-1.5 w-1.5 rounded-full ${
-                                user.status === 'active'
-                                  ? 'bg-emerald-500'
-                                  : user.status === 'suspended'
-                                    ? 'bg-red-500'
-                                    : 'bg-amber-500'
-                              }`}
-                            />
-                            {user.status === 'active'
-                              ? t('common.active')
-                              : user.status === 'suspended'
-                                ? t('common.suspended')
-                                : t('common.pending')}
-                          </span>
-                        </td>
+                        <td className="px-3">{user.mobile || '—'}</td>
+                        <td className="px-3">{user.host ? t('users.quizHost') : t('users.learner')}</td>
                         <td className="px-3 text-zinc-500 dark:text-zinc-500">
-                          {new Date(user.created_at).toLocaleString('ja-JP', {
+                          {new Date(user.registered_at).toLocaleString('ja-JP', {
                             year: 'numeric',
                             month: '2-digit',
                             day: '2-digit',
@@ -365,7 +314,7 @@ export default function Index({ users, filters }: UsersProps) {
                           })}
                         </td>
                         <td className="px-3 text-zinc-500 dark:text-zinc-500">
-                          {new Date(user.updated_at).toLocaleString('ja-JP', {
+                          {user.last_login ? new Date(user.last_login).toLocaleString('ja-JP', {
                             year: 'numeric',
                             month: '2-digit',
                             day: '2-digit',
@@ -373,7 +322,7 @@ export default function Index({ users, filters }: UsersProps) {
                             minute: '2-digit',
                             second: '2-digit',
                             hour12: false,
-                          })}
+                          }) : '—'}
                         </td>
                         <td className="relative px-3 py-1 text-right">
                           {/* Action Selector */}
@@ -508,7 +457,7 @@ export default function Index({ users, filters }: UsersProps) {
         onConfirm={handleDeleteSubmit}
         title={t('users.deleteTitle')}
         message={t('users.deleteConfirm', {
-          name: selectedUser?.name || '',
+          name: selectedUser?.user_name || '',
           email: selectedUser?.email || '',
         })}
         processing={processing}

@@ -23,6 +23,7 @@ return new class extends Migration
             $table->dateTime('published_at')->nullable();
             $table->dateTime('starts_at')->nullable();
             $table->dateTime('ends_at')->nullable();
+            $table->timestamp('archived_at')->nullable()->index();
             $table->text('content')->nullable();
             $table->timestamps();
 

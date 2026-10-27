@@ -1,0 +1,49 @@
+export interface Quiz {
+  id: number;
+  host_id: number;
+  title: string;
+  meta_title: string | null;
+  slug: string;
+  summary: string | null;
+  type: number;
+  score: number;
+  published: boolean;
+  content: string | null;
+  created_at: string;
+  published_at: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  archived_at: string | null;
+  host?: { id: number; user_name: string };
+  questions_count?: number;
+  takes_count: number;
+  metas?: { id: number; key: string; content: string | null }[];
+  questions?: {
+    id: number;
+    content: string | null;
+    active: boolean;
+    score: number;
+    answers: {
+      id: number;
+      content: string | null;
+      active: boolean;
+      correct: boolean;
+    }[];
+  }[];
+}
+
+export interface QuizFormProps {
+  quiz?: Quiz;
+  hosts: { id: number; user_name: string }[];
+  timezone: string;
+  indexUrl: string;
+  questionsLocked?: boolean;
+}
+
+export interface QuizQuestionForm {
+  id?: number;
+  content: string;
+  active: boolean;
+  score: number;
+  answers: { id?: number; content: string; correct: boolean }[];
+}

@@ -11,7 +11,7 @@ class AdminRepository implements AdminInterface
     {
         $user = Auth::guard('admin')->user();
         $user->last_login = Carbon::now();
-        return $user->save();
-    }
 
+        return $user->saveOrFail();
+    }
 }

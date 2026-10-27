@@ -8,11 +8,16 @@ import { validate as valEngine, focusAndScrollToFirstError } from '@/utils/valid
 
 interface UserFormProps {
   data: {
-    name: string;
+    user_name: string;
+    first_name: string;
+    middle_name: string;
+    last_name: string;
+    mobile: string;
+    intro: string;
+    profile: string;
+    host: boolean;
     email: string;
     password?: string;
-    role: 'admin' | 'editor' | 'user';
-    status: 'active' | 'suspended' | 'pending';
   };
   setData: (key: any, value: any) => void;
   onSubmit: (e: React.FormEvent) => void;
@@ -50,18 +55,6 @@ export default function UserForm({
 
     prevProcessing.current = processing;
   }, [processing, errors]);
-
-  const roleOptions = [
-    { label: t('users.roleUserForm'), value: 'user' },
-    { label: t('users.roleEditorForm'), value: 'editor' },
-    { label: t('users.roleAdminForm'), value: 'admin' },
-  ];
-
-  const statusOptions = [
-    { label: t('users.statusActiveForm'), value: 'active' },
-    { label: t('users.statusSuspendedForm'), value: 'suspended' },
-    { label: t('users.statusPendingForm'), value: 'pending' },
-  ];
 
   const handleFieldChange = (field: string, value: any) => {
     setData(field, value);
@@ -141,14 +134,14 @@ export default function UserForm({
     setTouchedFields({});
 
     const rules: Record<string, string> = {
-      name: 'required|max:255',
-      email: 'required|email|max:255',
+      user_name: 'required|min:3|max:255',
+      email: 'required|email|max:50',
     };
 
     if (!isEdit) {
-      rules.password = 'required|min:8|max:16|password_rule';
+      rules.password = 'required|min:8|max:255';
     } else if (data.password) {
-      rules.password = 'min:8|max:16|password_rule';
+      rules.password = 'min:8|max:255';
     }
 
     const errorsList = valEngine(data, rules);
@@ -162,7 +155,7 @@ export default function UserForm({
   };
 
   const getNameError = () => {
-    return clientErrors.name || (!touchedFields.name && errors.name) || '';
+    return clientErrors.user_name || (!touchedFields.user_name && errors.user_name) || '';
   };
 
   const getEmailError = () => {
@@ -183,13 +176,13 @@ export default function UserForm({
         <div className="space-y-4">
           {/* Username */}
           <InputField
-            id="name"
-            name="name"
+            id="user_name"
+            name="user_name"
             label={t('users.username')}
             required
-            rules="required|max:255"
-            value={data.name}
-            onChange={(e) => handleFieldChange('name', e.target.value)}
+            rules="required|min:3|max:255"
+            value={data.user_name}
+            onChange={(e) => handleFieldChange('user_name', e.target.value)}
             error={getNameError()}
           />
 
@@ -200,7 +193,7 @@ export default function UserForm({
             name="email"
             label={t('users.email')}
             required
-            rules="required|email|max:255"
+            rules="required|email|max:50"
             value={data.email}
             onChange={(e) => handleFieldChange('email', e.target.value)}
             onBlur={(e) => checkEmailUnique(e.target.value)}
@@ -224,9 +217,9 @@ export default function UserForm({
             required={!isEdit}
             rules={
               !isEdit
-                ? 'required|min:8|max:16|password_rule'
+                ? 'required|min:8|max:255'
                 : data.password
-                  ? 'min:8|max:16|password_rule'
+                  ? 'min:8|max:255'
                   : undefined
             }
             value={data.password || ''}
@@ -235,31 +228,32 @@ export default function UserForm({
             error={getPasswordError()}
           />
 
-          {/* Role */}
           <SelectField
-            id="role"
-            name="role"
-            label={t('users.roleLabel')}
-            required
-            rules="required"
-            value={data.role}
-            onChange={(e) => setData('role', e.target.value)}
-            options={roleOptions}
-            error={errors.role}
+            id="host"
+            name="host"
+            label={t('users.host')}
+            value={data.host ? '1' : '0'}
+            onChange={(e) => handleFieldChange('host', e.target.value === '1')}
+            options={[{ label: t('users.learner'), value: '0' }, { label: t('users.quizHost'), value: '1' }]}
+            error={errors.host}
           />
-
-          {/* Status */}
-          <SelectField
-            id="status"
-            name="status"
-            label={t('users.statusLabel')}
-            required
-            rules="required"
-            value={data.status}
-            onChange={(e) => setData('status', e.target.value)}
-            options={statusOptions}
-            error={errors.status}
-          />
+          <InputField id="first_name" name="first_name" label={t('users.first_name')} maxLength={50}
+            value={data.first_name} onChange={(e) => handleFieldChange('first_name', e.target.value)} error={errors.first_name} />
+          <InputField id="middle_name" name="middle_name" label={t('users.middle_name')} maxLength={50}
+            value={data.middle_name} onChange={(e) => handleFieldChange('middle_name', e.target.value)} error={errors.middle_name} />
+          <InputField id="last_name" name="last_name" label={t('users.last_name')} maxLength={50}
+            value={data.last_name} onChange={(e) => handleFieldChange('last_name', e.target.value)} error={errors.last_name} />
+          <InputField id="mobile" name="mobile" label={t('users.mobile')} maxLength={15}
+            value={data.mobile} onChange={(e) => handleFieldChange('mobile', e.target.value)} error={errors.mobile} />
+          <InputField id="intro" name="intro" label={t('users.intro')} maxLength={255}
+            value={data.intro} onChange={(e) => handleFieldChange('intro', e.target.value)} error={errors.intro} />
+          <div>
+            <label htmlFor="profile" className="block text-sm font-medium">{t('users.profile')}</label>
+            <textarea id="profile" name="profile" maxLength={65535} value={data.profile}
+              onChange={(e) => handleFieldChange('profile', e.target.value)}
+              className="mt-2 w-full rounded-lg border border-zinc-300 p-3 dark:border-zinc-700 dark:bg-zinc-900" />
+            {errors.profile && <p className="text-sm text-red-600">{errors.profile}</p>}
+          </div>
         </div>
 
         {/* Action controls */}

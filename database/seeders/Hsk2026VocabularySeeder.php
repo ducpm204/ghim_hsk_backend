@@ -14,7 +14,7 @@ class Hsk2026VocabularySeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::query()->where('user_name', 'admin')->firstOrFail();
+        $user = User::query()->where('user_name', 'user')->firstOrFail();
         $data = json_decode(file_get_contents(database_path('seeders/data/hsk2026-vocabulary.json')), true, 512, JSON_THROW_ON_ERROR);
         $version = $data['source']['hsk_version'];
 

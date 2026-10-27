@@ -2,11 +2,11 @@
 
 namespace App\Repositories\User;
 
+use App\Components\CommonComponent;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Hash;
-use App\Components\CommonComponent;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Hash;
 
 class UserRepository implements UserInterface
 {
@@ -27,17 +27,14 @@ class UserRepository implements UserInterface
 
         if ($searchWord !== '') {
             $userBuilder->where(function ($q) use ($searchWord) {
-                $q->orWhere(CommonComponent::escapeLikeSentence('name', $searchWord));
+                $q->orWhere(CommonComponent::escapeLikeSentence('user_name', $searchWord));
                 $q->orWhere(CommonComponent::escapeLikeSentence('email', $searchWord));
             });
         }
 
         // Support other filters
-        if (!empty($request['role'])) {
-            $userBuilder->where('role', $request['role']);
-        }
-        if (!empty($request['status'])) {
-            $userBuilder->where('status', $request['status']);
+        if (isset($request['host']) && $request['host'] !== '') {
+            $userBuilder->where('host', (bool) $request['host']);
         }
 
         // Merge sorting parameters for compatibility with ColumnSortable
@@ -48,7 +45,6 @@ class UserRepository implements UserInterface
             'sort' => $sort,
             'direction' => $direction,
         ]);
-
         $users = $userBuilder->sortable(['updated_at' => 'desc'])->paginate($newSizeLimit)->withQueryString();
 
         // Check if the current page has no results but there are records overall
@@ -56,7 +52,7 @@ class UserRepository implements UserInterface
             Paginator::currentPageResolver(function () {
                 return 1;
             });
-            $users = $userBuilder->paginate($newSizeLimit)->withQueryString();
+            $users = $userBuilder->paginate($newSizeLimit, ['*'], 'page', 1)->withQueryString();
         }
 
         return $users;
@@ -70,18 +66,20 @@ class UserRepository implements UserInterface
     public function create(array $data): User
     {
         if (isset($data['password'])) {
-            $data['password'] = Hash::make($data['password']);
+            $data['password_hash'] = Hash::make($data['password']);
         }
+
         return $this->user->create($data);
     }
 
     public function update(User $user, array $data): bool
     {
-        if (isset($data['password']) && !empty($data['password'])) {
-            $data['password'] = Hash::make($data['password']);
+        if (isset($data['password']) && ! empty($data['password'])) {
+            $data['password_hash'] = Hash::make($data['password']);
         } else {
             unset($data['password']);
         }
+
         return $user->forceFill($data)->save();
     }
 

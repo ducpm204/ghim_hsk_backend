@@ -38,11 +38,18 @@ export default function MobileMenu({
             onClick={() => setIsMobileMenuOpen(false)}
             className="flex items-center gap-2"
           >
-            <img
-              src="/images/laravel13_logo.png"
-              alt="Laravel 13"
-              className="h-8 w-8 rounded-lg object-cover"
-            />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-label="Admin"
+              role="img"
+              className="h-7 w-7 text-brand"
+            >
+              <rect x="5" y="3" width="14" height="18" rx="2" />
+              <path d="M9 8h6M9 12h6M9 16h4" />
+            </svg>
             <span className="bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 bg-clip-text text-lg font-black tracking-wide text-transparent drop-shadow-[0_2px_8px_rgba(249,115,22,0.35)] dark:drop-shadow-[0_2px_12px_rgba(249,115,22,0.5)]">
               Laravel 13
             </span>
@@ -70,7 +77,8 @@ export default function MobileMenu({
           {navigation.map((item) => {
             const active =
               currentPath === item.href ||
-              (item.href !== admin.dashboard.index.url() && currentPath.startsWith(item.href));
+              (item.href !== admin.dashboard.index.url() &&
+                currentPath.startsWith(item.href));
 
             return (
               <Link

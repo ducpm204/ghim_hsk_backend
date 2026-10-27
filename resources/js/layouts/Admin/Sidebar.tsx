@@ -39,11 +39,18 @@ export default function Sidebar({
           className="flex cursor-pointer items-center gap-3 overflow-hidden"
         >
           <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-lg shadow-brand/10">
-            <img
-              src="/images/laravel13_logo.png"
-              alt="Laravel 13"
-              className="h-full w-full object-cover"
-            />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-label="Admin"
+              role="img"
+              className="h-7 w-7 text-brand"
+            >
+              <rect x="5" y="3" width="14" height="18" rx="2" />
+              <path d="M9 8h6M9 12h6M9 16h4" />
+            </svg>
           </div>
           {isSidebarOpen && (
             <span className="bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 bg-clip-text text-lg font-black tracking-wide text-transparent drop-shadow-[0_2px_8px_rgba(249,115,22,0.35)] dark:drop-shadow-[0_2px_12px_rgba(249,115,22,0.5)]">
@@ -78,7 +85,8 @@ export default function Sidebar({
           {navigation.map((item) => {
             const active =
               currentPath === item.href ||
-              (item.href !== admin.dashboard.index.url() && currentPath.startsWith(item.href));
+              (item.href !== admin.dashboard.index.url() &&
+                currentPath.startsWith(item.href));
 
             return (
               <Link
