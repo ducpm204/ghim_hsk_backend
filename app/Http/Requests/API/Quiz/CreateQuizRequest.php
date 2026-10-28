@@ -6,6 +6,7 @@ namespace App\Http\Requests\API\Quiz;
 
 use App\Http\Requests\ApiFormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 final class CreateQuizRequest extends ApiFormRequest
@@ -14,6 +15,7 @@ final class CreateQuizRequest extends ApiFormRequest
     {
         return [
             'title' => ['required', 'string', 'max:75'],
+            'topic_id' => ['nullable', 'integer', Rule::exists('topics', 'id')->where('active', true)],
             'summary' => ['nullable', 'string', 'max:75', function (string $attribute, mixed $value, \Closure $fail): void {
                 if (strlen($value) > 255) {
                     $fail('The summary must not exceed 255 UTF-8 bytes.');

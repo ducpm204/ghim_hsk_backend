@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Admin;
 use App\Models\Quiz;
+use App\Models\Topic;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,6 +43,52 @@ class AdminReportingTest extends TestCase
             ->has('dailyTrend', 7)->where('dailyTrend.6.date', '2026-10-27')->where('dailyTrend.6.takes', 0)
             ->has('monthlyGrowth', 6)->where('monthlyGrowth.5.month', '2026-10')->where('monthlyGrowth.5.users', 0)
             ->has('recentUsers', 0)->has('missedQuestions', 0));
+    }
+
+    public function test_admin_pages_share_the_active_menu_for_their_route(): void
+    {
+        $this->loginAdmin();
+        $topic = Topic::factory()->create();
+        $quiz = Quiz::factory()->create();
+        $menus = ['menuDashboardActive', 'menuUserActive', 'menuQuizActive', 'menuTopicActive', 'menuTakeActive', 'menuActivityActive'];
+        $pages = [
+            '/admin?period=daily' => 'menuDashboardActive',
+            '/admin/users' => 'menuUserActive',
+            '/admin/users/'.$quiz->host_id => 'menuUserActive',
+            '/admin/quizzes' => 'menuQuizActive',
+            '/admin/quizzes/'.$quiz->id => 'menuQuizActive',
+            '/admin/topics' => 'menuTopicActive',
+            '/admin/topics/'.$topic->id.'/edit' => 'menuTopicActive',
+            '/admin/takes' => 'menuTakeActive',
+            '/admin/activities' => 'menuActivityActive',
+            '/admin/profile' => null,
+        ];
+
+        foreach ($pages as $url => $activeMenu) {
+            $this->get($url)->assertInertia(function (Assert $page) use ($menus, $activeMenu): void {
+                $page->where('isPageGuest', false);
+                foreach ($menus as $menu) {
+                    $page->where($menu, $menu === $activeMenu);
+                }
+            });
+        }
+    }
+
+    public function test_admin_auth_pages_share_guest_state_without_an_active_menu(): void
+    {
+        $this->withoutVite();
+        Admin::factory()->create([
+            'reset_password_token' => 'example-token',
+            'reset_password_token_expire' => now()->addHour(),
+        ]);
+
+        foreach (['/admin/login', '/admin/forgot-password', '/admin/reset-password/example-token'] as $url) {
+            $this->get($url)->assertInertia(fn (Assert $page) => $page
+                ->where('isPageGuest', true)->where('menuDashboardActive', false)
+                ->where('menuUserActive', false)->where('menuQuizActive', false)
+                ->where('menuTopicActive', false)->where('menuTakeActive', false)
+                ->where('menuActivityActive', false));
+        }
     }
 
     public function test_dashboard_uses_record_dates_and_completed_answers_for_statistics(): void

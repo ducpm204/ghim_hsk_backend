@@ -1,6 +1,10 @@
+import type { TopicOption } from './topic';
+
 export interface Quiz {
   id: number;
   host_id: number;
+  topic_id: number | null;
+  topic?: { id: number; name: string; slug: string } | null;
   title: string;
   meta_title: string | null;
   slug: string;
@@ -35,6 +39,7 @@ export interface Quiz {
 export interface QuizFormProps {
   quiz?: Quiz;
   hosts: { id: number; user_name: string }[];
+  topics: TopicOption[];
   timezone: string;
   indexUrl: string;
   questionsLocked?: boolean;

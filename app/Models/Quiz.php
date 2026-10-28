@@ -21,6 +21,7 @@ class Quiz extends Model
 
     protected $fillable = [
         'host_id',
+        'topic_id',
         'title',
         'meta_title',
         'slug',
@@ -55,6 +56,11 @@ class Quiz extends Model
     public function host(): BelongsTo
     {
         return $this->belongsTo(User::class, 'host_id');
+    }
+
+    public function topic(): BelongsTo
+    {
+        return $this->belongsTo(Topic::class);
     }
 
     public function metas(): HasMany

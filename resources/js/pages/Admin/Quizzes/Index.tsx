@@ -9,6 +9,7 @@ import SortableHeaders from '@/components/Table/SortableHeaders';
 import AdminLayout from '@/layouts/AdminLayout';
 import quizzesRoutes from '@/routes/admin/quizzes';
 import type { Quiz } from '@/types/quiz';
+import type { TopicOption } from '@/types/topic';
 import { useTranslation } from '@/utils/i18n';
 
 interface Filters {
@@ -20,6 +21,7 @@ interface Filters {
   archived: string;
   level?: string;
   hsk_version?: string;
+  topic_id?: number | null;
 }
 
 interface Props {
@@ -32,9 +34,10 @@ interface Props {
     to: number | null;
   };
   filters: Filters;
+  topics: TopicOption[];
 }
 
-export default function Index({ quizzes, filters }: Props) {
+export default function Index({ quizzes, filters, topics }: Props) {
   const { t, locale } = useTranslation();
   const [search, setSearch] = useState(filters.search ?? '');
   const [selectedQuiz, setSelectedQuiz] = useState<Quiz | null>(null);
@@ -58,6 +61,20 @@ export default function Index({ quizzes, filters }: Props) {
             value={Number(filters.per_page)}
             onChange={(per_page) => visit({ per_page })}
           />
+          <select
+            aria-label={t('topics.singular')}
+            value={filters.topic_id ?? ''}
+            onChange={(event) => visit({ topic_id: event.target.value })}
+            className="h-10 max-w-xs rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+          >
+            <option value="">{t('topics.allTopics')}</option>
+            {topics.map((topic) => (
+              <option key={topic.id} value={topic.id}>
+                {topic.name}
+                {topic.active ? '' : ` (${t('topics.inactive')})`}
+              </option>
+            ))}
+          </select>
           <select
             aria-label={t('common.status')}
             value={filters.published ?? ''}
@@ -159,9 +176,13 @@ export default function Index({ quizzes, filters }: Props) {
                     })
                   }
                 />
-                {['host', 'questions', 'takes'].map((field) => (
+                {['host', 'topic', 'questions', 'takes'].map((field) => (
                   <th key={field} className="px-6 py-4">
-                    {t(`quizzes.${field}`)}
+                    {t(
+                      field === 'topic'
+                        ? 'topics.singular'
+                        : `quizzes.${field}`,
+                    )}
                   </th>
                 ))}
                 <th className="px-6 py-4">{t('common.actions')}</th>
@@ -171,7 +192,7 @@ export default function Index({ quizzes, filters }: Props) {
               {quizzes.data.length === 0 && (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="px-6 py-10 text-center text-zinc-500"
                   >
                     {t('common.noData')}
@@ -212,6 +233,9 @@ export default function Index({ quizzes, filters }: Props) {
                     {new Date(quiz.created_at).toLocaleString(locale)}
                   </td>
                   <td className="px-6 py-4">{quiz.host?.user_name ?? '—'}</td>
+                  <td className="px-6 py-4">
+                    {quiz.topic?.name ?? t('topics.unassigned')}
+                  </td>
                   <td className="px-6 py-4">{quiz.questions_count}</td>
                   <td className="px-6 py-4">{quiz.takes_count}</td>
                   <td className="px-6 py-4">

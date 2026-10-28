@@ -13,6 +13,7 @@ return new class extends Migration
         Schema::create('quiz', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('host_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('topic_id')->nullable()->constrained('topics')->nullOnDelete();
             $table->string('title', 75);
             $table->string('meta_title', 100)->nullable();
             $table->string('slug', 100);

@@ -116,6 +116,7 @@ const ja = {
     unanswered: '未回答',
   },
   activity: {
+    topic: 'トピック',
     published: '公開',
     unpublished: '非公開',
     title: '操作ログ',
@@ -158,6 +159,30 @@ const ja = {
     misses: '誤答数',
     missRate: '誤答率',
     recentUsers: '最近のユーザー',
+  },
+  topics: {
+    title: 'トピック管理',
+    singular: 'トピック',
+    name: '名前',
+    slug: 'スラッグ',
+    description: '説明',
+    sortOrder: '表示順',
+    quizCount: '関連クイズ',
+    active: '有効',
+    inactive: '無効',
+    createTitle: 'トピック作成',
+    editTitle: 'トピック編集',
+    deleteTitle: 'トピック削除',
+    backToList: 'トピック一覧に戻る',
+    allTopics: 'すべてのトピック',
+    unassigned: '未分類',
+    inactiveHint:
+      '無効なトピックは新しく割り当てられません。既存のクイズは引き続き表示されます。',
+    deleteConfirm:
+      '「{name}」を削除しますか？クイズと受験履歴は保持され、クイズは未分類になります。',
+    createSuccess: 'トピックを作成しました。',
+    updateSuccess: 'トピックを更新しました。',
+    deleteSuccess: 'トピックを削除しました。クイズと受験履歴は保持されます。',
   },
   users: {
     deleteInUse:

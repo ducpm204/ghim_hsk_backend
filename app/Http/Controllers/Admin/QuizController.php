@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\QuizRequest;
 use App\Models\Quiz;
+use App\Models\Topic;
 use App\Models\User;
 use App\Repositories\Quiz\QuizInterface;
 use Illuminate\Http\RedirectResponse;
@@ -29,6 +30,7 @@ class QuizController extends Controller
             'archived' => ['nullable', Rule::in(['0', '1'])],
             'level' => ['nullable', Rule::in(['HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6', 'HSK7-9'])],
             'hsk_version' => ['nullable', Rule::in(['2.0', '2026'])],
+            'topic_id' => ['nullable', 'integer', 'exists:topics,id'],
         ]);
         $filters = array_replace(['search' => '', 'published' => '', 'per_page' => 10, 'sort' => 'created_at', 'direction' => 'desc'], $filters);
         $filters['search'] ??= '';
@@ -39,6 +41,7 @@ class QuizController extends Controller
         return Inertia::render('Admin/Quizzes/Index', [
             'quizzes' => $this->quizzes->get($filters),
             'filters' => $filters,
+            'topics' => Topic::query()->orderBy('sort_order')->orderBy('name')->orderBy('id')->get(['id', 'name', 'active']),
         ]);
     }
 
@@ -57,7 +60,7 @@ class QuizController extends Controller
     public function show(Request $request, Quiz $quiz): Response
     {
         return Inertia::render('Admin/Quizzes/Show', [
-            'quiz' => $quiz->load(['host:id,user_name', 'metas', 'questions.answers'])->loadCount('takes'),
+            'quiz' => $quiz->load(['host:id,user_name', 'topic:id,name,slug', 'metas', 'questions.answers'])->loadCount('takes'),
             'indexUrl' => $request->session()->get('admin_quizzes_index_url', route('admin.quizzes.index')),
         ]);
     }
@@ -65,7 +68,7 @@ class QuizController extends Controller
     public function edit(Request $request, Quiz $quiz): Response
     {
         return Inertia::render('Admin/Quizzes/Edit', [
-            ...$this->formProps($request),
+            ...$this->formProps($request, $quiz),
             'quiz' => array_replace($quiz->load(['metas', 'questions.answers'])->toArray(), [
                 'starts_at' => $quiz->starts_at?->format('Y-m-d\TH:i:s'),
                 'ends_at' => $quiz->ends_at?->format('Y-m-d\TH:i:s'),
@@ -102,10 +105,12 @@ class QuizController extends Controller
         return back()->with('success', 'quizzes.restoreSuccess');
     }
 
-    private function formProps(Request $request): array
+    private function formProps(Request $request, ?Quiz $quiz = null): array
     {
         return [
             'hosts' => User::query()->orderBy('user_name')->get(['id', 'user_name']),
+            'topics' => Topic::query()->where('active', true)->orWhere('id', $quiz?->topic_id)
+                ->orderBy('sort_order')->orderBy('name')->orderBy('id')->get(['id', 'name', 'active']),
             'timezone' => config('app.timezone'),
             'indexUrl' => $request->session()->get('admin_quizzes_index_url', route('admin.quizzes.index')),
         ];

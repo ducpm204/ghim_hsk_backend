@@ -11,6 +11,7 @@ import { useTranslation } from '@/utils/i18n';
 export default function QuizForm({
   quiz,
   hosts,
+  topics,
   timezone,
   indexUrl,
   questionsLocked = false,
@@ -18,6 +19,7 @@ export default function QuizForm({
   const { t } = useTranslation();
   const { data, setData, post, put, errors, processing } = useForm({
     host_id: quiz ? String(quiz.host_id) : '',
+    topic_id: quiz?.topic_id ? String(quiz.topic_id) : '',
     title: quiz?.title ?? '',
     meta_title: quiz?.meta_title ?? '',
     slug: quiz?.slug ?? '',
@@ -101,6 +103,22 @@ export default function QuizForm({
           error={errors[field]}
         />
       ))}
+      <SelectField
+        label={t('topics.singular')}
+        aria-label={t('topics.singular')}
+        value={data.topic_id}
+        onChange={(event) => setData('topic_id', event.target.value)}
+        error={errors.topic_id}
+        options={[
+          { value: '', label: t('topics.unassigned') },
+          ...topics.map((topic) => ({
+            value: String(topic.id),
+            label: topic.active
+              ? topic.name
+              : `${topic.name} (${t('topics.inactive')})`,
+          })),
+        ]}
+      />
       <SelectField
         label={t('quizzes.level')}
         aria-label={t('quizzes.level')}

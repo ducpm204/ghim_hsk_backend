@@ -5,20 +5,19 @@ import admin from '@/routes/admin';
 interface NavigationItem {
   name: string;
   href: string;
+  active: boolean;
   icon: (active: boolean) => React.ReactNode;
 }
 
 interface MobileMenuProps {
   isMobileMenuOpen: boolean;
   setIsMobileMenuOpen: (open: boolean) => void;
-  currentPath: string;
   navigation: NavigationItem[];
 }
 
 export default function MobileMenu({
   isMobileMenuOpen,
   setIsMobileMenuOpen,
-  currentPath,
   navigation,
 }: MobileMenuProps) {
   if (!isMobileMenuOpen) {
@@ -75,10 +74,7 @@ export default function MobileMenu({
         </div>
         <nav className="mt-4 space-y-1">
           {navigation.map((item) => {
-            const active =
-              currentPath === item.href ||
-              (item.href !== admin.dashboard.index.url() &&
-                currentPath.startsWith(item.href));
+            const active = item.active;
 
             return (
               <Link

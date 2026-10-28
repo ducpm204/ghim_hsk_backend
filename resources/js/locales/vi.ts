@@ -116,6 +116,7 @@ const vi = {
     unanswered: 'Chưa trả lời',
   },
   activity: {
+    topic: 'Chủ đề',
     published: 'Xuất bản',
     unpublished: 'Ngừng xuất bản',
     title: 'Nhật ký thao tác',
@@ -159,6 +160,30 @@ const vi = {
     misses: 'Trả lời sai',
     missRate: 'Tỷ lệ sai',
     recentUsers: 'Người dùng gần đây',
+  },
+  topics: {
+    title: 'Quản lý chủ đề',
+    singular: 'Chủ đề',
+    name: 'Tên chủ đề',
+    slug: 'Slug',
+    description: 'Mô tả',
+    sortOrder: 'Thứ tự hiển thị',
+    quizCount: 'Quiz thuộc chủ đề',
+    active: 'Hoạt động',
+    inactive: 'Đã tắt',
+    createTitle: 'Thêm chủ đề',
+    editTitle: 'Sửa chủ đề',
+    deleteTitle: 'Xóa chủ đề',
+    backToList: 'Về danh sách chủ đề',
+    allTopics: 'Tất cả chủ đề',
+    unassigned: 'Chưa phân chủ đề',
+    inactiveHint:
+      'Chủ đề đã tắt không cho gán mới. Quiz đang dùng chủ đề vẫn hiển thị bình thường.',
+    deleteConfirm:
+      'Xóa chủ đề “{name}”? Quiz và lượt làm được giữ nguyên, Quiz chuyển thành chưa phân chủ đề.',
+    createSuccess: 'Đã tạo chủ đề.',
+    updateSuccess: 'Đã cập nhật chủ đề.',
+    deleteSuccess: 'Đã xóa chủ đề, giữ nguyên Quiz và lượt làm.',
   },
   users: {
     deleteInUse: 'Người dùng đang có Quiz hoặc lượt làm, không thể xóa.',

@@ -20,9 +20,11 @@ class QuizRequest extends FormRequest
     {
         $quiz = $this->route('quiz');
         $questionsLocked = $quiz instanceof Quiz && $quiz->takes()->exists();
+        $currentTopicId = $quiz instanceof Quiz ? $quiz->topic_id : null;
 
         return [
             'host_id' => ['required', 'integer', 'exists:users,id'],
+            'topic_id' => ['nullable', 'integer', Rule::exists('topics', 'id')->where(fn ($query) => $query->where('active', true)->orWhere('id', $currentTopicId))],
             'title' => ['required', 'string', 'max:75'],
             'meta_title' => ['nullable', 'string', 'max:100'],
             'slug' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9_-]+$/', Rule::unique('quiz', 'slug')->ignore($quiz instanceof Quiz ? $quiz : null)],

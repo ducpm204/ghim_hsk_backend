@@ -12,6 +12,7 @@ final class ListQuizzesRequest extends ApiFormRequest
     {
         return [
             'q' => ['nullable', 'string', 'max:100'],
+            'topic_id' => ['nullable', 'integer', 'exists:topics,id'],
             'level' => ['nullable', 'in:HSK1,HSK2,HSK3,HSK4,HSK5,HSK6,HSK7-9'],
             'hsk_version' => ['sometimes', 'in:2.0,2026'],
             'mine' => ['sometimes', 'boolean'],

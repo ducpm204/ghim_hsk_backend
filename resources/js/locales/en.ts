@@ -116,6 +116,7 @@ const en = {
     unanswered: 'Unanswered',
   },
   activity: {
+    topic: 'Topic',
     published: 'Published',
     unpublished: 'Unpublished',
     title: 'Activity log',
@@ -159,6 +160,30 @@ const en = {
     misses: 'Incorrect',
     missRate: 'Incorrect rate',
     recentUsers: 'Recent users',
+  },
+  topics: {
+    title: 'Topic Management',
+    singular: 'Topic',
+    name: 'Name',
+    slug: 'Slug',
+    description: 'Description',
+    sortOrder: 'Display order',
+    quizCount: 'Quizzes',
+    active: 'Active',
+    inactive: 'Inactive',
+    createTitle: 'Create Topic',
+    editTitle: 'Edit Topic',
+    deleteTitle: 'Delete Topic',
+    backToList: 'Back to topics',
+    allTopics: 'All topics',
+    unassigned: 'Unassigned',
+    inactiveHint:
+      'Inactive topics cannot be assigned to new quizzes. Existing quizzes remain available.',
+    deleteConfirm:
+      'Delete topic “{name}”? Quizzes and attempts will be kept; quizzes become unassigned.',
+    createSuccess: 'Topic created.',
+    updateSuccess: 'Topic updated.',
+    deleteSuccess: 'Topic deleted. Quizzes and attempts are retained.',
   },
   users: {
     deleteInUse: 'This user has quizzes or attempts and cannot be deleted.',

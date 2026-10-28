@@ -6,6 +6,8 @@ use App\Repositories\Admin\AdminInterface;
 use App\Repositories\Admin\AdminRepository;
 use App\Repositories\Quiz\QuizInterface;
 use App\Repositories\Quiz\QuizRepository;
+use App\Repositories\Topic\TopicInterface;
+use App\Repositories\Topic\TopicRepository;
 use App\Repositories\User\UserInterface;
 use App\Repositories\User\UserRepository;
 use Carbon\CarbonImmutable;
@@ -34,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
             QuizInterface::class,
             QuizRepository::class
         );
+        $this->app->bind(TopicInterface::class, TopicRepository::class);
 
     }
 

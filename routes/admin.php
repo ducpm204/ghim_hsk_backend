@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\QuizController;
 use App\Http\Controllers\Admin\TakeController;
+use App\Http\Controllers\Admin\TopicController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,7 @@ Route::group([
     Route::post('users/check-email', [UserController::class, 'checkEmail'])->name('users.check-email');
     Route::resource('users', UserController::class);
     Route::resource('quizzes', QuizController::class);
+    Route::resource('topics', TopicController::class);
     Route::patch('quizzes/{quiz}/archive', [QuizController::class, 'archive'])->name('quizzes.archive');
     Route::patch('quizzes/{quiz}/restore', [QuizController::class, 'restore'])->name('quizzes.restore');
     Route::resource('takes', TakeController::class)->only(['index', 'show']);

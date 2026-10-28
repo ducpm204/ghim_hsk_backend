@@ -4,6 +4,7 @@ import admin from '@/routes/admin';
 import activitiesRoutes from '@/routes/admin/activities';
 import quizzesRoutes from '@/routes/admin/quizzes';
 import takesRoutes from '@/routes/admin/takes';
+import topicsRoutes from '@/routes/admin/topics';
 import usersRoutes from '@/routes/admin/users/index';
 import { useTranslation } from '@/utils/i18n';
 import Header from './Admin/Header';
@@ -16,7 +17,7 @@ interface AdminLayoutProps {
 }
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
-  const { url, props } = usePage();
+  const { props } = usePage();
   const { t } = useTranslation();
   const flash = props.flash as { success?: string; error?: string } | undefined;
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -37,8 +38,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       finishListener();
     };
   }, []);
-
-  const currentPath = url;
 
   // Dark mode handler
   useEffect(() => {
@@ -155,8 +154,26 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   const navigation = [
     {
+      name: t('topics.title'),
+      href: topicsRoutes.index.url(),
+      active: props.menuTopicActive === true,
+      icon: (active: boolean) => (
+        <svg
+          className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400'}`}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <path d="M3 7h7l2 2h9v11H3zM3 7V4h7l2 3" />
+        </svg>
+      ),
+    },
+    {
       name: t('quizzes.title'),
       href: quizzesRoutes.index.url(),
+      active: props.menuQuizActive === true,
       icon: (active: boolean) => (
         <svg
           className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400'}`}
@@ -174,6 +191,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     {
       name: t('common.home'),
       href: admin.dashboard.index.url(),
+      active: props.menuDashboardActive === true,
       icon: (active: boolean) => (
         <svg
           className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400 group-hover:text-zinc-200'}`}
@@ -194,6 +212,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     {
       name: t('users.title'),
       href: usersRoutes.index.url(),
+      active: props.menuUserActive === true,
       icon: (active: boolean) => (
         <svg
           className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400 group-hover:text-zinc-200'}`}
@@ -214,6 +233,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     {
       name: t('takes.title'),
       href: takesRoutes.index.url(),
+      active: props.menuTakeActive === true,
       icon: (active: boolean) => (
         <svg
           className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400'}`}
@@ -230,6 +250,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     {
       name: t('activity.title'),
       href: activitiesRoutes.index.url(),
+      active: props.menuActivityActive === true,
       icon: (active: boolean) => (
         <svg
           className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400'}`}
@@ -262,7 +283,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       <Sidebar
         isSidebarOpen={isSidebarOpen}
         setIsSidebarOpen={setIsSidebarOpen}
-        currentPath={currentPath}
         navigation={navigation}
         user={user}
       />
@@ -271,7 +291,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       <MobileMenu
         isMobileMenuOpen={isMobileMenuOpen}
         setIsMobileMenuOpen={setIsMobileMenuOpen}
-        currentPath={currentPath}
         navigation={navigation}
       />
 

@@ -37,7 +37,7 @@ final class DbQuizInfrastructure implements QuizRepository
 
     public function listQuizzes(array $filters): LengthAwarePaginator
     {
-        return $this->availableQuizzes()->with(['host:id,user_name', 'metas'])
+        return $this->availableQuizzes()->with(['host:id,user_name', 'topic:id,name,slug', 'metas'])
             ->where(function (Builder $query) use ($filters): void {
                 $version = $filters['hsk_version'] ?? '2.0';
                 $query->whereHas('metas', fn (Builder $meta) => $meta->where('key', 'hsk_version')->where('content', $version));
@@ -48,6 +48,7 @@ final class DbQuizInfrastructure implements QuizRepository
             ->withCount(['questions' => fn (Builder|Relation $q) => $q->where('active', true)])
             ->when(isset($filters['q']) && $filters['q'] !== '', fn (Builder $q) => $q->where(CommonComponent::escapeLikeSentence('title', $filters['q'])))
             ->when($filters['level'] ?? null, fn (Builder $q, string $level) => $q->whereHas('metas', fn (Builder $m) => $m->where('key', 'level')->where('content', $level)))
+            ->when($filters['topic_id'] ?? null, fn (Builder $q, $topicId) => $q->where('topic_id', $topicId))
             ->when($filters['mine'] ?? false, fn (Builder|Relation $q) => $q->where('host_id', JWTAuth::user()->getKey()))
             ->orderByDesc('id')->paginate(20, ['*'], 'page', $filters['page'] ?? 1);
     }
@@ -55,7 +56,7 @@ final class DbQuizInfrastructure implements QuizRepository
     public function getQuiz(int $quizId): Quiz
     {
         return $this->availableQuizzes()->with([
-            'host:id,user_name', 'metas',
+            'host:id,user_name', 'topic:id,name,slug', 'metas',
             'questions' => fn (Builder|Relation $q) => $q->where('active', true)->orderBy('id'),
             'questions.answers' => fn (Builder|Relation $q) => $q->where('active', true)->orderBy('id'),
         ])->withCount(['questions' => fn (Builder|Relation $q) => $q->where('active', true)])->findOrFail($quizId);
@@ -66,6 +67,7 @@ final class DbQuizInfrastructure implements QuizRepository
         return DB::transaction(function () use ($data): Quiz {
             $quiz = Quiz::create([
                 'host_id' => JWTAuth::user()->getKey(), 'title' => $data['title'],
+                'topic_id' => $data['topic_id'] ?? null,
                 'summary' => $data['summary'] ?? null, 'slug' => (string) Str::uuid(),
                 'type' => 1, 'score' => count($data['questions']), 'published' => true, 'published_at' => now(),
             ]);

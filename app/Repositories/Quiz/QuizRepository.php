@@ -14,8 +14,8 @@ class QuizRepository implements QuizInterface
 {
     public function get(array $filters): LengthAwarePaginator
     {
-        $query = Quiz::query()->select(['id', 'host_id', 'title', 'slug', 'score', 'published', 'created_at', 'archived_at'])
-            ->with(['host:id,user_name', 'metas'])->withCount(['questions', 'takes']);
+        $query = Quiz::query()->select(['id', 'host_id', 'topic_id', 'title', 'slug', 'score', 'published', 'created_at', 'archived_at'])
+            ->with(['host:id,user_name', 'topic:id,name,slug', 'metas'])->withCount(['questions', 'takes']);
         if (($filters['search'] ?? '') !== '') {
             $query->where(function (Builder $query) use ($filters): void {
                 $query->where(CommonComponent::escapeLikeSentence('title', $filters['search']))
@@ -27,6 +27,7 @@ class QuizRepository implements QuizInterface
             $query->where('published', $filters['published']);
         }
         $query->when(($filters['archived'] ?? '0') === '1', fn (Builder $query) => $query->whereNotNull('archived_at'), fn (Builder $query) => $query->whereNull('archived_at'));
+        $query->when($filters['topic_id'] ?? null, fn (Builder $query, $topicId) => $query->where('topic_id', $topicId));
         foreach (['level', 'hsk_version'] as $key) {
             if (! empty($filters[$key])) {
                 $query->where(function (Builder $query) use ($key, $filters): void {

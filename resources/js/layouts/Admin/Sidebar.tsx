@@ -5,6 +5,7 @@ import admin from '@/routes/admin';
 interface NavigationItem {
   name: string;
   href: string;
+  active: boolean;
   icon: (active: boolean) => React.ReactNode;
 }
 
@@ -17,7 +18,6 @@ interface UserInfo {
 interface SidebarProps {
   isSidebarOpen: boolean;
   setIsSidebarOpen: (open: boolean) => void;
-  currentPath: string;
   navigation: NavigationItem[];
   user: UserInfo;
 }
@@ -25,7 +25,6 @@ interface SidebarProps {
 export default function Sidebar({
   isSidebarOpen,
   setIsSidebarOpen,
-  currentPath,
   navigation,
   user,
 }: SidebarProps) {
@@ -83,10 +82,7 @@ export default function Sidebar({
       <div className="flex h-[calc(100vh-4rem)] flex-col justify-between p-4">
         <nav className="space-y-1">
           {navigation.map((item) => {
-            const active =
-              currentPath === item.href ||
-              (item.href !== admin.dashboard.index.url() &&
-                currentPath.startsWith(item.href));
+            const active = item.active;
 
             return (
               <Link
