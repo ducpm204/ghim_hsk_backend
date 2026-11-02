@@ -232,7 +232,9 @@ export default function Index({ quizzes, filters, topics }: Props) {
                   <td className="whitespace-nowrap px-6 py-4">
                     {new Date(quiz.created_at).toLocaleString(locale)}
                   </td>
-                  <td className="px-6 py-4">{quiz.host?.user_name ?? '—'}</td>
+                  <td className="px-6 py-4">
+                    {quiz.host?.user_name ?? t('quizzes.commonQuiz')}
+                  </td>
                   <td className="px-6 py-4">
                     {quiz.topic?.name ?? t('topics.unassigned')}
                   </td>

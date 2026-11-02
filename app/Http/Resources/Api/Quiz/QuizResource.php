@@ -12,7 +12,7 @@ final class QuizResource extends JsonResource
     {
         return [
             'id' => $this->id, 'title' => $this->title, 'summary' => $this->summary,
-            'host' => ['id' => $this->host->id, 'user_name' => $this->host->user_name],
+            'host' => $this->host?->only(['id', 'user_name']),
             'topic' => $this->topic?->only(['id', 'name', 'slug']),
             'questions_count' => (int) $this->questions_count, 'score' => $this->score,
             'level' => $this->metas->firstWhere('key', 'level')?->content,

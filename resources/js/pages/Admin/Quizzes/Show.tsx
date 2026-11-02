@@ -68,7 +68,7 @@ export default function Show({
       </Link>
       <dl className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
         {[
-          [t('quizzes.host'), quiz.host?.user_name],
+          [t('quizzes.host'), quiz.host?.user_name ?? t('quizzes.commonQuiz')],
           [t('topics.singular'), quiz.topic?.name ?? t('topics.unassigned')],
           ...(
             [

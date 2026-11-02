@@ -69,6 +69,7 @@ const en = {
     detailTitle: 'Quiz Details',
     host: 'Host',
     selectHost: 'Select a host',
+    commonQuiz: 'Default quiz',
     meta_title: 'Meta title',
     slug: 'Slug',
     summary: 'Summary',

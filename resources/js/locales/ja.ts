@@ -69,6 +69,7 @@ const ja = {
     detailTitle: 'クイズ詳細',
     host: '作成者',
     selectHost: '作成者を選択',
+    commonQuiz: '共通クイズ',
     meta_title: 'メタタイトル',
     slug: 'スラッグ',
     summary: '概要',

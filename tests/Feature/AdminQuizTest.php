@@ -44,6 +44,25 @@ class AdminQuizTest extends TestCase
         $this->assertDatabaseMissing('quiz', ['title' => 'Changed']);
     }
 
+    public function test_admin_can_create_and_edit_a_common_quiz_without_a_host(): void
+    {
+        $this->loginAdmin();
+        $payload = array_replace($this->payload(), ['host_id' => null]);
+
+        $this->post('/admin/quizzes', $payload)->assertSessionHasNoErrors()->assertRedirectToRoute('admin.quizzes.index');
+        $quiz = Quiz::query()->sole();
+        $this->assertNull($quiz->host_id);
+        $this->get('/admin/quizzes')->assertInertia(fn (Assert $page) => $page->where('quizzes.data.0.host', null));
+        $this->get('/admin/quizzes/'.$quiz->id)->assertInertia(fn (Assert $page) => $page->where('quiz.host', null));
+        $this->get('/admin/quizzes/'.$quiz->id.'/edit')->assertInertia(fn (Assert $page) => $page->where('quiz.host_id', null));
+        $payload['title'] = 'Edited common quiz';
+        $payload['host_id'] = '';
+        $this->put('/admin/quizzes/'.$quiz->id, $payload)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('quiz', ['id' => $quiz->id, 'host_id' => null, 'title' => 'Edited common quiz']);
+        $payload['host_id'] = 999999;
+        $this->put('/admin/quizzes/'.$quiz->id, $payload)->assertSessionHasErrors('host_id');
+    }
+
     public function test_admin_can_list_filter_sort_and_paginate_quizzes(): void
     {
         $this->loginAdmin();

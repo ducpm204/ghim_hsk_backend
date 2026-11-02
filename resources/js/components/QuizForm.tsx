@@ -18,7 +18,7 @@ export default function QuizForm({
 }: QuizFormProps) {
   const { t } = useTranslation();
   const { data, setData, post, put, errors, processing } = useForm({
-    host_id: quiz ? String(quiz.host_id) : '',
+    host_id: quiz?.host_id != null ? String(quiz.host_id) : '',
     topic_id: quiz?.topic_id ? String(quiz.topic_id) : '',
     title: quiz?.title ?? '',
     meta_title: quiz?.meta_title ?? '',
@@ -75,12 +75,11 @@ export default function QuizForm({
       <SelectField
         label={t('quizzes.host')}
         aria-label={t('quizzes.host')}
-        required
         value={data.host_id}
         onChange={(event) => setData('host_id', event.target.value)}
         error={errors.host_id}
         options={[
-          { value: '', label: t('quizzes.selectHost') },
+          { value: '', label: t('quizzes.commonQuiz') },
           ...hosts.map((host) => ({
             value: String(host.id),
             label: host.user_name,

@@ -79,6 +79,20 @@ final class ApiQuizTest extends TestCase
         $this->assertDatabaseCount('quiz_answer', 0);
     }
 
+    public function test_common_quiz_is_readable_and_playable_but_is_not_owned_by_the_learner(): void
+    {
+        $this->loginUser();
+        $common = $this->createQuiz('Common quiz');
+        Quiz::findOrFail($common['id'])->update(['host_id' => null]);
+        $own = $this->createQuiz('My quiz');
+
+        $this->getJson('/api/v1/quizzes?q=Common')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $common['id'])->assertJsonPath('data.0.host', null);
+        $this->getJson('/api/v1/quizzes/'.$common['id'])->assertOk()->assertJsonPath('data.host', null);
+        $this->getJson('/api/v1/quizzes?mine=1')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $own['id']);
+        $this->postJson('/api/v1/quizzes/'.$common['id'].'/takes')->assertCreated();
+    }
+
     public function test_library_filters_ownership_level_search_and_hides_unpublished_or_scheduled(): void
     {
         $this->freezeTime();

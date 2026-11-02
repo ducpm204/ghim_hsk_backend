@@ -19,7 +19,7 @@ class UserRepository implements UserInterface
 
     public function get($request): LengthAwarePaginator
     {
-        $newSizeLimit = $request['per_page'] ?? 10;
+        $newSizeLimit = CommonComponent::newListLimitForUser($request);
         $userBuilder = $this->user->newQuery();
 
         // Support both free_word and search for compatibility

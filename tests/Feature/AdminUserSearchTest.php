@@ -26,12 +26,24 @@ class AdminUserSearchTest extends TestCase
         $this->get('/admin/users?search=_')->assertInertia(fn (Assert $page) => $page->has('users.data', 1)->where('users.data.0.id', $user->id));
     }
 
-    public function test_user_list_rejects_unbounded_pagination_and_invalid_query_types(): void
+    public function test_user_list_uses_allowed_page_sizes_and_defaults_invalid_sizes(): void
     {
+        $this->withoutVite();
         $this->actingAs(Admin::factory()->create(), 'admin');
+        User::factory()->count(23)->create();
 
-        $this->get('/admin/users?search[]=bad&per_page=999999&sort=password_hash&direction=bad&page=-1&host=bad')
-            ->assertSessionHasErrors(['search', 'per_page', 'sort', 'direction', 'page', 'host']);
+        foreach (['', '?per_page=999999', '?per_page=0', '?per_page=-1', '?per_page=abc', '?per_page[]=20'] as $query) {
+            $this->get('/admin/users'.$query)->assertSessionHasNoErrors()->assertInertia(fn (Assert $page) => $page
+                ->where('users.per_page', 10)->where('filters.per_page', 10)->has('users.data', 10));
+        }
+        foreach ([10, 20, 50, 100] as $perPage) {
+            $this->get('/admin/users?per_page='.$perPage)->assertInertia(fn (Assert $page) => $page
+                ->where('users.per_page', $perPage)->has('users.data', min($perPage, 23)));
+        }
+        $this->get('/admin/users?per_page=20&page=2')->assertInertia(fn (Assert $page) => $page
+            ->where('users.current_page', 2)->has('users.data', 3));
+        $this->get('/admin/users?per_page=20&page=999')->assertInertia(fn (Assert $page) => $page
+            ->where('users.current_page', 1)->where('users.per_page', 20)->has('users.data', 20));
     }
 
     public function test_user_dates_are_serialized_as_iso_instead_of_ambiguous_day_first_strings(): void

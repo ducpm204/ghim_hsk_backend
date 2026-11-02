@@ -69,6 +69,7 @@ const vi = {
     detailTitle: 'Chi tiết Quiz',
     host: 'Người tạo',
     selectHost: 'Chọn người tạo',
+    commonQuiz: 'Quiz mặc định',
     meta_title: 'Tiêu đề meta',
     slug: 'Slug',
     summary: 'Tóm tắt',

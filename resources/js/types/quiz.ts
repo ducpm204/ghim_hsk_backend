@@ -2,7 +2,7 @@ import type { TopicOption } from './topic';
 
 export interface Quiz {
   id: number;
-  host_id: number;
+  host_id: number | null;
   topic_id: number | null;
   topic?: { id: number; name: string; slug: string } | null;
   title: string;
@@ -18,7 +18,7 @@ export interface Quiz {
   starts_at: string | null;
   ends_at: string | null;
   archived_at: string | null;
-  host?: { id: number; user_name: string };
+  host?: { id: number; user_name: string } | null;
   questions_count?: number;
   takes_count: number;
   metas?: { id: number; key: string; content: string | null }[];

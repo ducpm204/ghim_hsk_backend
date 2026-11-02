@@ -23,7 +23,7 @@ class QuizRequest extends FormRequest
         $currentTopicId = $quiz instanceof Quiz ? $quiz->topic_id : null;
 
         return [
-            'host_id' => ['required', 'integer', 'exists:users,id'],
+            'host_id' => ['present', 'nullable', 'integer', 'exists:users,id'],
             'topic_id' => ['nullable', 'integer', Rule::exists('topics', 'id')->where(fn ($query) => $query->where('active', true)->orWhere('id', $currentTopicId))],
             'title' => ['required', 'string', 'max:75'],
             'meta_title' => ['nullable', 'string', 'max:100'],

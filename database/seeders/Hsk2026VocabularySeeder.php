@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\Quiz;
-use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -14,7 +13,6 @@ class Hsk2026VocabularySeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::query()->where('user_name', 'user')->firstOrFail();
         $data = json_decode(file_get_contents(database_path('seeders/data/hsk2026-vocabulary.json')), true, 512, JSON_THROW_ON_ERROR);
         $version = $data['source']['hsk_version'];
 
@@ -28,13 +26,13 @@ class Hsk2026VocabularySeeder extends Seeder
             }
 
             foreach ($parts as $partIndex => $part) {
-                DB::transaction(function () use ($user, $data, $version, $item, $words, $partIndex, $part): void {
+                DB::transaction(function () use ($data, $version, $item, $words, $partIndex, $part): void {
                     $number = str_pad((string) ($partIndex + 1), 3, '0', STR_PAD_LEFT);
                     $level = $item['level'] === 7 ? '7-9' : (string) $item['level'];
                     $quiz = Quiz::query()->firstOrCreate(
                         ['slug' => 'hsk2026-'.$level.'-pinyin-'.$number],
                         [
-                            'host_id' => $user->id,
+                            'host_id' => null,
                             'title' => 'HSK '.$level.' · 2026 · Chữ Hán và pinyin · Bài '.$number,
                             'summary' => count($part).' mục từ · HSK '.$version.' · Chọn chữ Hán theo pinyin.',
                             'type' => 1,
@@ -47,6 +45,10 @@ class Hsk2026VocabularySeeder extends Seeder
 
                     // Saved attempts refer to these IDs; existing chapters must remain unchanged.
                     if (! $quiz->wasRecentlyCreated) {
+                        if ($quiz->host_id !== null) {
+                            $quiz->update(['host_id' => null]);
+                        }
+
                         return;
                     }
 
