@@ -14,6 +14,7 @@ COPY . .
 RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader \
     && npm ci --ignore-scripts && npm run build \
+    && test -s public/build/manifest.json \
     && rm -rf node_modules
 
 FROM php-base AS app
