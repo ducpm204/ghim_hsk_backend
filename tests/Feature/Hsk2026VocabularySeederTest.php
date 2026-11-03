@@ -18,6 +18,11 @@ class Hsk2026VocabularySeederTest extends TestCase
     {
         $this->seed(Hsk2026VocabularySeeder::class);
 
+        $intro = Quiz::query()->where('slug', 'hsk2026-0-pinyin-001')->firstOrFail();
+        $this->assertSame(25, $intro->questions()->count());
+        $this->assertSame('HSK0', $intro->metas()->where('key', 'level')->value('content'));
+        $this->assertSame(0, Quiz::query()->where('slug', 'like', 'hsk2026-7-9-pinyin-%')->count());
+
         $this->assertDatabaseCount('users', 0);
         $this->assertGreaterThan(0, Quiz::query()->count());
         $this->assertSame(0, Quiz::query()->whereNotNull('host_id')->count());
@@ -31,12 +36,18 @@ class Hsk2026VocabularySeederTest extends TestCase
         $takeAnswer = $take->answers()->create(['question_id' => $question->id, 'answer_id' => $answer->id, 'active' => true]);
         $userQuiz = Quiz::factory()->for($user, 'host')->create();
 
+        $legacy = Quiz::factory()->create(['slug' => 'hsk2026-7-9-pinyin-001']);
+        $legacyQuestion = $legacy->questions()->create(['content' => 'Legacy', 'type' => 'single_choice', 'active' => true, 'score' => 1]);
+        $legacyTake = $legacy->takes()->create(['user_id' => $user->id, 'status' => 'completed', 'score' => 0]);
         $this->seed(Hsk2026VocabularySeeder::class);
+        $this->assertNotNull($legacy->fresh()->archived_at);
+        $this->assertModelExists($legacyQuestion);
+        $this->assertModelExists($legacyTake);
 
         $this->assertDatabaseHas('quiz', ['id' => $quiz->id, 'host_id' => null, 'title' => 'Admin edited title']);
         $this->assertDatabaseHas('quiz', ['id' => $userQuiz->id, 'host_id' => $user->id]);
-        $this->assertDatabaseCount('quiz', $counts[0] + 1);
-        $this->assertDatabaseCount('quiz_question', $counts[1]);
+        $this->assertDatabaseCount('quiz', $counts[0] + 2);
+        $this->assertDatabaseCount('quiz_question', $counts[1] + 1);
         $this->assertDatabaseCount('quiz_answer', $counts[2]);
         $this->assertModelExists($question);
         $this->assertModelExists($answer);
@@ -47,8 +58,8 @@ class Hsk2026VocabularySeederTest extends TestCase
         $this->seed(Hsk2026VocabularySeeder::class);
 
         $this->assertSoftDeleted($quiz);
-        $this->assertDatabaseCount('quiz', $counts[0] + 1);
-        $this->assertDatabaseCount('quiz_question', $counts[1]);
+        $this->assertDatabaseCount('quiz', $counts[0] + 2);
+        $this->assertDatabaseCount('quiz_question', $counts[1] + 1);
         $this->assertDatabaseCount('quiz_answer', $counts[2]);
     }
 }

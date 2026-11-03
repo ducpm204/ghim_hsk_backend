@@ -24,6 +24,18 @@ final class ApiQuizTest extends TestCase
         return $user;
     }
 
+    public function test_intro_level_is_supported_and_advanced_level_is_rejected(): void
+    {
+        $this->loginUser();
+        $payload = $this->payload();
+        $payload['level'] = 'HSK0';
+        $this->postJson('/api/v1/quizzes', $payload)->assertSuccessful();
+        $this->getJson('/api/v1/quizzes?level=HSK0')->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/quizzes?level=HSK7-9')->assertStatus(422);
+        $payload['level'] = 'HSK7-9';
+        $this->postJson('/api/v1/quizzes', $payload)->assertStatus(422);
+    }
+
     private function payload(string $title = '中文 HSK'): array
     {
         return ['title' => $title, 'summary' => 'Practice', 'level' => 'HSK1', 'questions' => [

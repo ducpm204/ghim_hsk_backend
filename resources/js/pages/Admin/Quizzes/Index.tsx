@@ -95,7 +95,7 @@ export default function Index({ quizzes, filters, topics }: Props) {
             className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
           >
             <option value="">{t('quizzes.allLevels')}</option>
-            {['HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6', 'HSK7-9'].map(
+            {['HSK0', 'HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6'].map(
               (level) => (
                 <option key={level} value={level}>
                   {level}

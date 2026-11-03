@@ -28,7 +28,7 @@ class QuizController extends Controller
             'direction' => ['sometimes', Rule::in(['asc', 'desc'])],
             'page' => ['sometimes', 'integer', 'min:1'],
             'archived' => ['nullable', Rule::in(['0', '1'])],
-            'level' => ['nullable', Rule::in(['HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6', 'HSK7-9'])],
+            'level' => ['nullable', Rule::in(['HSK0', 'HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6'])],
             'hsk_version' => ['nullable', Rule::in(['2.0', '2026'])],
             'topic_id' => ['nullable', 'integer', Rule::exists('topics', 'id')->whereNull('deleted_at')],
         ]);

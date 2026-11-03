@@ -39,7 +39,7 @@ class QuizRequest extends FormRequest
             'starts_at' => ['nullable', 'date_format:Y-m-d\TH:i:s'],
             'ends_at' => ['nullable', 'date_format:Y-m-d\TH:i:s', Rule::when($this->filled('starts_at'), 'after_or_equal:starts_at')],
             'content' => ['nullable', 'string', 'max:16000'],
-            'level' => ['nullable', Rule::in(['HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6', 'HSK7-9'])],
+            'level' => ['nullable', Rule::in(['HSK0', 'HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6'])],
             'hsk_version' => ['required', Rule::in(['2.0', '2026'])],
             'questions' => [$questionsLocked ? 'prohibited' : 'present', 'array', 'list', 'max:100'],
             'questions.*' => ['array:id,content,active,score,answers'],

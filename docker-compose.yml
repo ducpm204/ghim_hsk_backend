@@ -1,0 +1,79 @@
+x-backend: &backend
+  image: hatsukai-backend:local
+  build: .
+  env_file: .env.docker
+  environment:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_KEY: ${APP_KEY:?Set APP_KEY in .env.docker}
+    JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.docker}
+    LOG_CHANNEL: stderr
+    DB_CONNECTION: mysql
+    DB_HOST: db
+    DB_PORT: 3306
+    DB_DATABASE: ${DB_DATABASE:-hatsukai}
+    DB_USERNAME: ${DB_USERNAME:-hatsukai}
+    DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.docker}
+  volumes:
+    - storage:/var/www/html/storage
+  restart: unless-stopped
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  app:
+    <<: *backend
+    ports:
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  queue:
+    <<: *backend
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=60"]
+    healthcheck:
+      disable: true
+    stop_grace_period: 75s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-hatsukai}
+      MYSQL_USER: ${DB_USERNAME:-hatsukai}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.docker}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env.docker}
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+    logging: *logging
+
+  asr:
+    image: hatsukai-asr:local
+    build:
+      context: .
+      dockerfile: Dockerfile.asr
+    environment:
+      ASR_SERVICE_TOKEN: ${ASR_SERVICE_TOKEN:?Set ASR_SERVICE_TOKEN in .env.docker}
+      HF_HOME: /home/asr/.cache/huggingface
+    volumes:
+      - model-cache:/home/asr/.cache/huggingface
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  storage:
+  database:
+  model-cache:

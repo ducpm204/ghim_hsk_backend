@@ -21,7 +21,7 @@ final class CreateQuizRequest extends ApiFormRequest
                     $fail('The summary must not exceed 255 UTF-8 bytes.');
                 }
             }],
-            'level' => ['nullable', 'in:HSK1,HSK2,HSK3,HSK4,HSK5,HSK6'],
+            'level' => ['nullable', 'in:HSK0,HSK1,HSK2,HSK3,HSK4,HSK5,HSK6'],
             'questions' => ['required', 'array', 'list', 'min:1', 'max:30'],
             'questions.*' => ['required', 'array:content,answers,correct_answer_index'],
             'questions.*.content' => ['required', 'string', 'max:2000'],

@@ -33,6 +33,7 @@ final class DbQuizInfrastructure implements QuizRepository
     private function availableQuizzes(): Builder
     {
         return Quiz::query()->where('published', true)->whereNull('archived_at')
+            ->whereDoesntHave('metas', fn (Builder $meta) => $meta->where('key', 'level')->where('content', 'HSK7-9'))
             ->where(fn (Builder $query) => $query->whereNull('host_id')
                 ->orWhereHas('host', fn (Builder $host) => $host->whereNull('users.deleted_at')))
             ->where(fn (Builder|Relation $q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))

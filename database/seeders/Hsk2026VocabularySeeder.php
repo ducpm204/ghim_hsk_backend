@@ -16,7 +16,13 @@ class Hsk2026VocabularySeeder extends Seeder
         $data = json_decode(file_get_contents(database_path('seeders/data/hsk2026-vocabulary.json')), true, 512, JSON_THROW_ON_ERROR);
         $version = $data['source']['hsk_version'];
 
-        foreach ($data['levels'] as $item) {
+        $intro = json_decode(file_get_contents(database_path('seeders/data/hsk0-introduction.json')), true, 512, JSON_THROW_ON_ERROR);
+        // Retire the seeded advanced set without deleting questions or saved attempts.
+        Quiz::query()->where('slug', 'like', 'hsk2026-7-9-pinyin-%')->whereNull('archived_at')
+            ->update(['archived_at' => now()]);
+        $levels = array_merge([$intro], array_filter($data['levels'], fn (array $item): bool => $item['level'] >= 1 && $item['level'] <= 6));
+
+        foreach ($levels as $item) {
             $words = $item['words'];
             $parts = array_chunk($words, 25);
             // Merge a tiny final part while keeping the existing API limit of 30 questions.
@@ -28,13 +34,13 @@ class Hsk2026VocabularySeeder extends Seeder
             foreach ($parts as $partIndex => $part) {
                 DB::transaction(function () use ($data, $version, $item, $words, $partIndex, $part): void {
                     $number = str_pad((string) ($partIndex + 1), 3, '0', STR_PAD_LEFT);
-                    $level = $item['level'] === 7 ? '7-9' : (string) $item['level'];
+                    $level = (string) $item['level'];
                     $quiz = Quiz::withTrashed()->firstOrCreate(
                         ['slug' => 'hsk2026-'.$level.'-pinyin-'.$number],
                         [
                             'host_id' => null,
-                            'title' => 'HSK '.$level.' · 2026 · Chữ Hán và pinyin · Bài '.$number,
-                            'summary' => count($part).' mục từ · HSK '.$version.' · Chọn chữ Hán theo pinyin.',
+                            'title' => $item['level'] === 0 ? 'Nhập môn · Cấp 0 · Chữ Hán và pinyin · Bài '.$number : 'HSK '.$level.' · 2026 · Chữ Hán và pinyin · Bài '.$number,
+                            'summary' => $item['level'] === 0 ? '25 từ cơ bản · Cấp nhập môn riêng của app, không phải cấp HSK chính thức.' : count($part).' mục từ · HSK '.$version.' · Chọn chữ Hán theo pinyin.',
                             'type' => 1,
                             'score' => count($part),
                             'published' => true,

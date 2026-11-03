@@ -14,7 +14,7 @@ final class ListQuizzesRequest extends ApiFormRequest
         return [
             'q' => ['nullable', 'string', 'max:100'],
             'topic_id' => ['nullable', 'integer', Rule::exists('topics', 'id')->whereNull('deleted_at')],
-            'level' => ['nullable', 'in:HSK1,HSK2,HSK3,HSK4,HSK5,HSK6,HSK7-9'],
+            'level' => ['nullable', 'in:HSK0,HSK1,HSK2,HSK3,HSK4,HSK5,HSK6'],
             'hsk_version' => ['sometimes', 'in:2.0,2026'],
             'mine' => ['sometimes', 'boolean'],
             'common' => ['sometimes', 'boolean'],

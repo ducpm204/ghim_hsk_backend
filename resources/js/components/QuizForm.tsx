@@ -115,7 +115,7 @@ export default function QuizForm({
         error={errors.level}
         options={[
           { value: '', label: t('quizzes.noLevel') },
-          ...['HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6', 'HSK7-9'].map(
+          ...['HSK0', 'HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6'].map(
             (level) => ({ value: level, label: level }),
           ),
         ]}
