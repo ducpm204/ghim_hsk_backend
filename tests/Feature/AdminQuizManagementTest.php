@@ -87,9 +87,10 @@ class AdminQuizManagementTest extends TestCase
 
         $this->assertDatabaseHas('quiz_question', ['id' => $keptId, 'content' => 'Updated question']);
         $this->assertDatabaseHas('quiz_answer', ['id' => $answerId, 'content' => 'Updated answer']);
-        $this->assertDatabaseMissing('quiz_question', ['id' => $removedId]);
-        $this->assertDatabaseCount('quiz_answer', 2);
-        $this->assertDatabaseMissing('quiz_meta', ['quiz_id' => $quiz->id, 'key' => 'level']);
+        $this->assertSoftDeleted('quiz_question', ['id' => $removedId]);
+        $this->assertSame(2, $quiz->answers()->count());
+        $this->assertDatabaseCount('quiz_answer', 4);
+        $this->assertSoftDeleted('quiz_meta', ['quiz_id' => $quiz->id, 'key' => 'level']);
         $this->assertDatabaseHas('quiz', ['id' => $quiz->id, 'score' => 2, 'starts_at' => '2026-11-01 08:00:59']);
         $this->get("/admin/quizzes/$quiz->id/edit")->assertInertia(fn (Assert $page) => $page->where('quiz.starts_at', '2026-11-01T08:00:59'));
     }
@@ -185,7 +186,7 @@ class AdminQuizManagementTest extends TestCase
         $this->assertDatabaseCount('quiz_answer', 4);
     }
 
-    public function test_hard_delete_without_attempts_retains_audit_record(): void
+    public function test_soft_delete_without_attempts_retains_audit_record(): void
     {
         $this->loginAdmin();
         $data = $this->payload();
@@ -194,26 +195,27 @@ class AdminQuizManagementTest extends TestCase
 
         $this->delete("/admin/quizzes/$quiz->id")->assertRedirectToRoute('admin.quizzes.index');
 
-        $this->assertModelMissing($quiz);
-        $this->assertDatabaseCount('quiz_question', 0);
-        $this->assertDatabaseCount('quiz_answer', 0);
+        $this->assertSoftDeleted($quiz);
+        $this->assertSame(0, $quiz->questions()->count());
+        $this->assertSame(0, $quiz->answers()->count());
         $this->assertDatabaseHas('admin_activities', ['subject_id' => $quiz->id, 'action' => 'deleted', 'description' => 'Chinese practice']);
         $this->get('/admin/activities?action=deleted&search=Chinese')->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Activities/Index')->where('activities.total', 1)->missing('activities.data.0.admin.password'));
     }
 
-    public function test_users_with_quizzes_or_attempts_cannot_be_deleted(): void
+    public function test_soft_deleting_users_keeps_their_quizzes_and_attempts(): void
     {
         $this->loginAdmin();
         $quiz = Quiz::factory()->create();
         $learner = User::factory()->create();
         $take = $quiz->takes()->create(['user_id' => $learner->id, 'status' => 'completed']);
 
-        $this->delete('/admin/users/'.$quiz->host_id)->assertSessionHas('error', 'users.deleteInUse');
-        $this->delete('/admin/users/'.$learner->id)->assertSessionHas('error', 'users.deleteInUse');
+        $this->delete('/admin/users/'.$quiz->host_id)->assertSessionHas('success', 'users.deleteSuccess');
+        $this->delete('/admin/users/'.$learner->id)->assertSessionHas('success', 'users.deleteSuccess');
 
         $this->assertModelExists($quiz);
-        $this->assertModelExists($learner);
+        $this->assertSoftDeleted($learner);
+        $this->assertSoftDeleted('users', ['id' => $quiz->host_id]);
         $this->assertModelExists($take);
     }
 

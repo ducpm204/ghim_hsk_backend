@@ -13,3 +13,11 @@ export interface TopicOption {
   name: string;
   active: boolean;
 }
+
+export interface TopicFormData {
+  name: string;
+  slug: string;
+  description: string;
+  active: boolean;
+  sort_order: number;
+}

@@ -52,3 +52,20 @@ export interface QuizQuestionForm {
   score: number;
   answers: { id?: number; content: string; correct: boolean }[];
 }
+
+export interface QuizFormData {
+  host_id: string;
+  topic_id: string;
+  title: string;
+  meta_title: string;
+  slug: string;
+  summary: string;
+  type: number;
+  published: boolean;
+  starts_at: string;
+  ends_at: string;
+  content: string;
+  level: string;
+  hsk_version: string;
+  questions: QuizQuestionForm[] | undefined;
+}

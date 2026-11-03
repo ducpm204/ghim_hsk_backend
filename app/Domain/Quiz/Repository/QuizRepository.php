@@ -8,9 +8,12 @@ use App\Models\Quiz;
 use App\Models\Take;
 use App\Models\TakeAnswer;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 interface QuizRepository
 {
+    public function listTopics(): Collection;
+
     public function listQuizzes(array $filters): LengthAwarePaginator;
 
     public function getQuiz(int $quizId): Quiz;

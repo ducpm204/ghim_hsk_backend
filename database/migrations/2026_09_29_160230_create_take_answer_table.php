@@ -19,6 +19,7 @@ return new class extends Migration
             $table->boolean('active')->default(false);
             $table->text('content')->nullable();
             $table->timestamps();
+            $table->softDeletes();
 
             $table->index('take_id', 'idx_answer_take');
             $table->index('question_id', 'idx_tanswer_question');

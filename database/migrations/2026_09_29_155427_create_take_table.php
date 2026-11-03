@@ -23,6 +23,7 @@ return new class extends Migration
             $table->dateTime('finished_at')->nullable();
             $table->text('content')->nullable();
             $table->timestamps();
+            $table->softDeletes();
 
             $table->index('user_id', 'idx_take_user');
             $table->index('quiz_id', 'idx_take_quiz');

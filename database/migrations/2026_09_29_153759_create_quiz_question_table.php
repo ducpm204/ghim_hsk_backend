@@ -20,6 +20,7 @@ return new class extends Migration
             $table->smallInteger('score')->default(0);
             $table->text('content')->nullable();
             $table->timestamps();
+            $table->softDeletes();
 
             $table->index('quiz_id', 'idx_question_quiz');
         });

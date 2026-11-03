@@ -8,6 +8,7 @@ import SearchInput from '@/components/Table/SearchInput';
 import SortableHeaders from '@/components/Table/SortableHeaders';
 import AdminLayout from '@/layouts/AdminLayout';
 import quizzesRoutes from '@/routes/admin/quizzes';
+import type { Paginated } from '@/types/admin';
 import type { Quiz } from '@/types/quiz';
 import type { TopicOption } from '@/types/topic';
 import { useTranslation } from '@/utils/i18n';
@@ -25,14 +26,7 @@ interface Filters {
 }
 
 interface Props {
-  quizzes: {
-    data: Quiz[];
-    current_page: number;
-    last_page: number;
-    total: number;
-    from: number | null;
-    to: number | null;
-  };
+  quizzes: Paginated<Quiz>;
   filters: Filters;
   topics: TopicOption[];
 }

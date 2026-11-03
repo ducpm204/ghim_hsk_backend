@@ -29,7 +29,7 @@ class Hsk2026VocabularySeeder extends Seeder
                 DB::transaction(function () use ($data, $version, $item, $words, $partIndex, $part): void {
                     $number = str_pad((string) ($partIndex + 1), 3, '0', STR_PAD_LEFT);
                     $level = $item['level'] === 7 ? '7-9' : (string) $item['level'];
-                    $quiz = Quiz::query()->firstOrCreate(
+                    $quiz = Quiz::withTrashed()->firstOrCreate(
                         ['slug' => 'hsk2026-'.$level.'-pinyin-'.$number],
                         [
                             'host_id' => null,

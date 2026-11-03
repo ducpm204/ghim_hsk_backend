@@ -1,65 +1,50 @@
-import { useForm } from '@inertiajs/react';
+import type { InertiaFormProps } from '@inertiajs/react';
+import { useEffect, useRef } from 'react';
+import type { FormEvent } from 'react';
 import FormActions from '@/components/Form/FormActions';
 import FormRow from '@/components/Form/FormRow';
 import InputField from '@/components/Form/InputField';
 import SelectField from '@/components/Form/SelectField';
 import QuizQuestionsEditor from '@/components/QuizQuestionsEditor';
-import quizzesRoutes from '@/routes/admin/quizzes';
-import type { QuizFormProps, QuizQuestionForm } from '@/types/quiz';
+import type { QuizFormProps, QuizFormData } from '@/types/quiz';
 import { useTranslation } from '@/utils/i18n';
+import { focusAndScrollToFirstError } from '@/utils/validation';
 
 export default function QuizForm({
   quiz,
   hosts,
   topics,
   timezone,
-  indexUrl,
+  data,
+  setData,
+  errors,
+  processing,
+  onSubmit,
+  cancelUrl,
   questionsLocked = false,
-}: QuizFormProps) {
+}: QuizFormProps &
+  Pick<
+    InertiaFormProps<QuizFormData>,
+    'data' | 'setData' | 'errors' | 'processing'
+  > & {
+    onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+    cancelUrl: string;
+  }) {
   const { t } = useTranslation();
-  const { data, setData, post, put, errors, processing } = useForm({
-    host_id: quiz?.host_id != null ? String(quiz.host_id) : '',
-    topic_id: quiz?.topic_id ? String(quiz.topic_id) : '',
-    title: quiz?.title ?? '',
-    meta_title: quiz?.meta_title ?? '',
-    slug: quiz?.slug ?? '',
-    summary: quiz?.summary ?? '',
-    type: quiz?.type ?? 1,
-    published: quiz?.published ?? false,
-    starts_at: quiz?.starts_at ?? '',
-    ends_at: quiz?.ends_at ?? '',
-    content: quiz?.content ?? '',
-    level: quiz?.metas?.find((meta) => meta.key === 'level')?.content ?? '',
-    hsk_version:
-      quiz?.metas?.find((meta) => meta.key === 'hsk_version')?.content ?? '2.0',
-    questions: questionsLocked
-      ? undefined
-      : (quiz?.questions ?? []).map((question): QuizQuestionForm => ({
-          id: question.id,
-          content: question.content ?? '',
-          active: question.active,
-          score: question.score,
-          answers: question.answers
-            .filter((answer) => answer.active)
-            .map((answer) => ({
-              id: answer.id,
-              content: answer.content ?? '',
-              correct: answer.correct,
-            })),
-        })),
-  });
+  const formRef = useRef<HTMLFormElement>(null);
+  const prevProcessing = useRef(processing);
+  useEffect(() => {
+    if (prevProcessing.current && !processing && formRef.current) {
+      focusAndScrollToFirstError(formRef.current, errors);
+    }
+
+    prevProcessing.current = processing;
+  }, [processing, errors]);
 
   return (
     <form
-      onSubmit={(event) => {
-        event.preventDefault();
-
-        if (quiz) {
-          put(quizzesRoutes.update.url(quiz.id));
-        } else {
-          post(quizzesRoutes.store.url());
-        }
-      }}
+      ref={formRef}
+      onSubmit={onSubmit}
       className="space-y-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
     >
       {Object.keys(errors).length > 0 && (
@@ -73,6 +58,7 @@ export default function QuizForm({
         </ul>
       )}
       <SelectField
+        name="host_id"
         label={t('quizzes.host')}
         aria-label={t('quizzes.host')}
         value={data.host_id}
@@ -89,6 +75,7 @@ export default function QuizForm({
       {(['title', 'meta_title', 'slug'] as const).map((field) => (
         <InputField
           key={field}
+          name={field}
           label={t(
             field === 'title' ? 'quizzes.titleLabel' : `quizzes.${field}`,
           )}
@@ -103,6 +90,7 @@ export default function QuizForm({
         />
       ))}
       <SelectField
+        name="topic_id"
         label={t('topics.singular')}
         aria-label={t('topics.singular')}
         value={data.topic_id}
@@ -119,6 +107,7 @@ export default function QuizForm({
         ]}
       />
       <SelectField
+        name="level"
         label={t('quizzes.level')}
         aria-label={t('quizzes.level')}
         value={data.level}
@@ -132,6 +121,7 @@ export default function QuizForm({
         ]}
       />
       <SelectField
+        name="hsk_version"
         label={t('quizzes.hsk_version')}
         aria-label={t('quizzes.hsk_version')}
         value={data.hsk_version}
@@ -143,6 +133,7 @@ export default function QuizForm({
         }))}
       />
       <SelectField
+        name="published"
         label={t('common.status')}
         aria-label={t('common.status')}
         value={data.published ? '1' : '0'}
@@ -159,6 +150,7 @@ export default function QuizForm({
       {(['starts_at', 'ends_at'] as const).map((field) => (
         <InputField
           key={field}
+          name={field}
           type="datetime-local"
           step={1}
           label={t(`quizzes.${field}`)}
@@ -175,6 +167,7 @@ export default function QuizForm({
           error={errors[field]}
         >
           <textarea
+            name={field}
             aria-label={t(`quizzes.${field}`)}
             value={data[field]}
             maxLength={field === 'summary' ? 255 : 16000}
@@ -203,10 +196,7 @@ export default function QuizForm({
               .filter((question) => question.active)
               .reduce((total, question) => total + question.score, 0)}
       </p>
-      <FormActions
-        cancelUrl={quiz ? quizzesRoutes.show.url(quiz.id) : indexUrl}
-        processing={processing}
-      />
+      <FormActions cancelUrl={cancelUrl} processing={processing} />
     </form>
   );
 }

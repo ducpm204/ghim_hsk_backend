@@ -27,6 +27,7 @@ return new class extends Migration
             $table->timestamp('archived_at')->nullable()->index();
             $table->text('content')->nullable();
             $table->timestamps();
+            $table->softDeletes();
 
             $table->unique('slug', 'uq_slug');
             $table->index('host_id', 'idx_quiz_host');

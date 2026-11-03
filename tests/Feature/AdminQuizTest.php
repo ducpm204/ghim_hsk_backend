@@ -182,7 +182,7 @@ class AdminQuizTest extends TestCase
         $this->assertDatabaseCount('take_answer', 1);
     }
 
-    public function test_delete_removes_unused_quiz_and_its_dependent_data_only(): void
+    public function test_delete_soft_deletes_unused_quiz_and_its_dependent_data_only(): void
     {
         $this->loginAdmin();
         $quiz = Quiz::factory()->create();
@@ -193,11 +193,11 @@ class AdminQuizTest extends TestCase
 
         $this->delete("/admin/quizzes/$quiz->id")->assertRedirectToRoute('admin.quizzes.index');
 
-        $this->assertModelMissing($quiz);
+        $this->assertSoftDeleted($quiz);
         $this->assertModelExists($other);
-        $this->assertDatabaseCount('quiz_meta', 0);
-        $this->assertDatabaseCount('quiz_question', 0);
-        $this->assertDatabaseCount('quiz_answer', 0);
+        $this->assertSoftDeleted('quiz_meta', ['quiz_id' => $quiz->id]);
+        $this->assertSoftDeleted('quiz_question', ['quiz_id' => $quiz->id]);
+        $this->assertSoftDeleted('quiz_answer', ['quiz_id' => $quiz->id]);
     }
 
     public function test_client_score_cannot_override_the_derived_quiz_total(): void

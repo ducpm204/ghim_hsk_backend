@@ -30,7 +30,7 @@ class QuizController extends Controller
             'archived' => ['nullable', Rule::in(['0', '1'])],
             'level' => ['nullable', Rule::in(['HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6', 'HSK7-9'])],
             'hsk_version' => ['nullable', Rule::in(['2.0', '2026'])],
-            'topic_id' => ['nullable', 'integer', 'exists:topics,id'],
+            'topic_id' => ['nullable', 'integer', Rule::exists('topics', 'id')->whereNull('deleted_at')],
         ]);
         $filters = array_replace(['search' => '', 'published' => '', 'per_page' => 10, 'sort' => 'created_at', 'direction' => 'desc'], $filters);
         $filters['search'] ??= '';
@@ -73,7 +73,7 @@ class QuizController extends Controller
                 'starts_at' => $quiz->starts_at?->format('Y-m-d\TH:i:s'),
                 'ends_at' => $quiz->ends_at?->format('Y-m-d\TH:i:s'),
             ]),
-            'questionsLocked' => $quiz->takes()->exists(),
+            'questionsLocked' => $quiz->takes()->withTrashed()->exists(),
         ]);
     }
 
@@ -108,7 +108,8 @@ class QuizController extends Controller
     private function formProps(Request $request, ?Quiz $quiz = null): array
     {
         return [
-            'hosts' => User::query()->orderBy('user_name')->get(['id', 'user_name']),
+            'hosts' => User::withTrashed()->where(fn ($query) => $query->whereNull('deleted_at')->orWhere('id', $quiz?->host_id))
+                ->orderBy('user_name')->get(['id', 'user_name']),
             'topics' => Topic::query()->where('active', true)->orWhere('id', $quiz?->topic_id)
                 ->orderBy('sort_order')->orderBy('name')->orderBy('id')->get(['id', 'name', 'active']),
             'timezone' => config('app.timezone'),

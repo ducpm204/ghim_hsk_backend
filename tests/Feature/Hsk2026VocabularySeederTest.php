@@ -42,5 +42,13 @@ class Hsk2026VocabularySeederTest extends TestCase
         $this->assertModelExists($answer);
         $this->assertModelExists($take);
         $this->assertModelExists($takeAnswer);
+
+        $quiz->delete();
+        $this->seed(Hsk2026VocabularySeeder::class);
+
+        $this->assertSoftDeleted($quiz);
+        $this->assertDatabaseCount('quiz', $counts[0] + 1);
+        $this->assertDatabaseCount('quiz_question', $counts[1]);
+        $this->assertDatabaseCount('quiz_answer', $counts[2]);
     }
 }

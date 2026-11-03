@@ -2,27 +2,18 @@
 
 namespace App\Providers\UserProvider;
 
-use App\Domain\Quiz\Repository\QuizRepository;
 use App\Domain\Quiz\Infrastructure\DbQuizInfrastructure;
-use App\Providers\AppServiceProvider;
+use App\Domain\Quiz\Repository\QuizRepository;
+use Illuminate\Support\ServiceProvider;
 
-class UserServiceProvider extends AppServiceProvider
+class UserServiceProvider extends ServiceProvider
 {
     public $bindings = [];
 
-
     public function register(): void
     {
-        $this->app->bind(
-            \App\Domain\User\Repository\UserRepository::class,
-            \App\Domain\User\Infrastructure\UserInfrastructure::class
-        );
         $this->app->bind(QuizRepository::class, DbQuizInfrastructure::class);
     }
 
-    public function boot(): void
-    {
-
-    }
-
+    public function boot(): void {}
 }

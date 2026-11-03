@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Quiz;
+use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
@@ -38,7 +39,7 @@ final class ApiQuizTest extends TestCase
 
     public function test_guest_cannot_access_quiz_endpoints(): void
     {
-        foreach (['/quizzes', '/quizzes/1', '/takes', '/takes/1'] as $url) {
+        foreach (['/quizzes', '/quizzes/1', '/topics', '/takes', '/takes/1'] as $url) {
             $this->getJson('/api/v1'.$url)->assertJsonPath('status_code', 500)->assertJsonPath('message', 'Unauthenticated.');
         }
         $this->postJson('/api/v1/quizzes', $this->payload())->assertJsonPath('message', 'Unauthenticated.');
@@ -90,7 +91,29 @@ final class ApiQuizTest extends TestCase
             ->assertJsonPath('data.0.id', $common['id'])->assertJsonPath('data.0.host', null);
         $this->getJson('/api/v1/quizzes/'.$common['id'])->assertOk()->assertJsonPath('data.host', null);
         $this->getJson('/api/v1/quizzes?mine=1')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $own['id']);
+        $this->getJson('/api/v1/quizzes?common=1')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $common['id']);
+        $this->getJson('/api/v1/quizzes?common=bad')->assertUnprocessable()->assertJsonValidationErrors('common');
         $this->postJson('/api/v1/quizzes/'.$common['id'].'/takes')->assertCreated();
+    }
+
+    public function test_topics_are_active_ordered_and_can_be_used_to_create_and_filter_quizzes(): void
+    {
+        $this->loginUser();
+        $second = Topic::factory()->create(['name' => 'Travel', 'sort_order' => 2]);
+        $first = Topic::factory()->create(['name' => 'Study', 'sort_order' => 1]);
+        $inactive = Topic::factory()->create(['active' => false, 'sort_order' => 0]);
+
+        $this->getJson('/api/v1/topics')->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0', ['id' => $first->id, 'name' => $first->name, 'slug' => $first->slug])
+            ->assertJsonPath('data.1.id', $second->id)->assertJsonMissingPath('data.0.active');
+        $quiz = $this->postJson('/api/v1/quizzes', $this->payload() + ['topic_id' => $first->id])
+            ->assertCreated()->assertJsonPath('data.topic.id', $first->id)->json('data');
+        $this->getJson('/api/v1/quizzes?topic_id='.$first->id)->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $quiz['id']);
+        $this->getJson('/api/v1/quizzes?topic_id='.$second->id)->assertJsonCount(0, 'data');
+        $this->postJson('/api/v1/quizzes', $this->payload() + ['topic_id' => $inactive->id])
+            ->assertUnprocessable()->assertJsonValidationErrors('topic_id');
+        Topic::query()->update(['active' => false]);
+        $this->getJson('/api/v1/topics')->assertJsonPath('data', []);
     }
 
     public function test_library_filters_ownership_level_search_and_hides_unpublished_or_scheduled(): void

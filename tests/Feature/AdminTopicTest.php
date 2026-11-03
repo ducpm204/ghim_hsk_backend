@@ -72,7 +72,7 @@ class AdminTopicTest extends TestCase
         $this->put("/admin/topics/$topic->id", $data)->assertSessionHasNoErrors()->assertRedirectToRoute('admin.topics.show', $topic);
         $this->assertDatabaseHas('topics', ['id' => $topic->id, 'name' => 'Updated travel', 'active' => false]);
         $this->delete("/admin/topics/$topic->id")->assertRedirectToRoute('admin.topics.index');
-        $this->assertModelMissing($topic);
+        $this->assertSoftDeleted($topic);
         foreach (['created', 'updated', 'deleted'] as $action) {
             $this->assertDatabaseHas('admin_activities', ['subject_type' => 'topic', 'subject_id' => $topic->id, 'action' => $action]);
         }
@@ -144,7 +144,7 @@ class AdminTopicTest extends TestCase
 
         $this->delete("/admin/topics/$topic->id")->assertRedirectToRoute('admin.topics.index');
 
-        $this->assertModelMissing($topic);
+        $this->assertSoftDeleted($topic);
         $this->assertModelExists($quiz);
         $this->assertModelExists($question);
         $this->assertModelExists($take);

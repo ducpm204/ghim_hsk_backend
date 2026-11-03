@@ -27,14 +27,14 @@ class CommonComponent
 
     public static function uploadFileName($extension = '')
     {
-        return sha1(time() . rand(0, 9999999)) . '.' . $extension;
+        return sha1(time().rand(0, 9999999)).'.'.$extension;
     }
 
     public static function uploadContent($folder, $content, $fileName)
     {
         try {
             $storage = Storage::disk('public');
-            $path = $folder . '/' . $fileName;
+            $path = $folder.'/'.$fileName;
             if ($storage->put($path, $content)) {
                 return $path;
             }
@@ -48,7 +48,7 @@ class CommonComponent
     public static function deleteFile($folder, $nameFile)
     {
         try {
-            return Storage::disk('public')->delete($folder . '/' . $nameFile);
+            return Storage::disk('public')->delete($folder.'/'.$nameFile);
         } catch (Exception $exception) {
             return false;
         }
@@ -58,7 +58,7 @@ class CommonComponent
 
     public static function readDocx($fullPath)
     {
-        if (!file_exists($fullPath)) {
+        if (! file_exists($fullPath)) {
             return '';
         }
         $zip = new \ZipArchive;
@@ -79,7 +79,7 @@ class CommonComponent
 
     public static function readXlsx($fullPath)
     {
-        if (!file_exists($fullPath)) {
+        if (! file_exists($fullPath)) {
             return '';
         }
         $zip = new \ZipArchive;
@@ -100,11 +100,11 @@ class CommonComponent
 
     public static function readPdf($fullPath)
     {
-        if (!file_exists($fullPath)) {
+        if (! file_exists($fullPath)) {
             return '';
         }
         $content = @file_get_contents($fullPath);
-        if (!$content) {
+        if (! $content) {
             return '';
         }
         // Match streams
@@ -122,11 +122,11 @@ class CommonComponent
             preg_match_all("/\[(.*?)\]\s*TJ/is", $decompressed, $tjMatches);
             foreach ($tjMatches[1] as $match) {
                 preg_match_all("/\((.*?)\)/is", $match, $strMatches);
-                $result .= implode('', $strMatches[1]) . ' ';
+                $result .= implode('', $strMatches[1]).' ';
             }
             preg_match_all("/\((.*?)\)\s*Tj/is", $decompressed, $tjSingleMatches);
             foreach ($tjSingleMatches[1] as $match) {
-                $result .= $match . ' ';
+                $result .= $match.' ';
             }
         }
         $result = str_replace(['\\(', '\\)', '\\\\'], ['(', ')', '\\'], $result);
@@ -186,9 +186,9 @@ class CommonComponent
         $_arraysign[] = $permissions;
         $_arraysign[] = '';
         $_arraysign[] = gmdate("Y-m-d\TH:i:s\Z", strtotime('+ 24 hour'));
-        $_arraysign[] = '/' . $accountName . '/' . $container . '/' . $blob;
+        $_arraysign[] = '/'.$accountName.'/'.$container.'/'.$blob;
         $_arraysign[] = '';
-        $_arraysign[] = '2014-02-14'; //the API version is now required
+        $_arraysign[] = '2014-02-14'; // the API version is now required
         $_arraysign[] = '';
         $_arraysign[] = '';
         $_arraysign[] = '';
@@ -206,20 +206,20 @@ class CommonComponent
     {
         $_parts = [];
         $expiry = gmdate("Y-m-d\TH:i:s\Z", strtotime('+ 24 hour'));
-        $_parts[] = (!empty($expiry)) ? 'se=' . urlencode($expiry) : '';
-        $_parts[] = 'sr=' . $resourceType;
-        $_parts[] = (!empty($permissions)) ? 'sp=' . $permissions : '';
-        $_parts[] = 'sig=' . urlencode($_signature);
+        $_parts[] = (! empty($expiry)) ? 'se='.urlencode($expiry) : '';
+        $_parts[] = 'sr='.$resourceType;
+        $_parts[] = (! empty($permissions)) ? 'sp='.$permissions : '';
+        $_parts[] = 'sig='.urlencode($_signature);
         $_parts[] = 'sv=2014-02-14';
 
         /* Create the signed blob URL */
-        $accountName = 'https://' . $accountName . '.blob.core.windows.net/';
+        $accountName = 'https://'.$accountName.'.blob.core.windows.net/';
         $finalUrlPath = (env('ASSET_CDN_URL') !== null) ? env('ASSET_CDN_URL') : $accountName;
 
         $_url = $finalUrlPath
-            . $container . '/'
-            . $blob . '?'
-            . implode('&', $_parts);
+            .$container.'/'
+            .$blob.'?'
+            .implode('&', $_parts);
 
         return $_url;
     }
@@ -237,13 +237,20 @@ class CommonComponent
         $newSizeLimit = 20;
         $arrPageSize = [20, 50, 100];
         if (isset($query['limit_page'])) {
-            $newSizeLimit = (($query['limit_page'] === '') || !in_array($query['limit_page'], $arrPageSize)) ? $newSizeLimit : $query['limit_page'];
+            $newSizeLimit = (($query['limit_page'] === '') || ! in_array($query['limit_page'], $arrPageSize)) ? $newSizeLimit : $query['limit_page'];
         }
-        if (((isset($query['limit_page']))) && (!empty($query->query('limit_page')))) {
-            $newSizeLimit = (!in_array($query->query('limit_page'), $arrPageSize)) ? $newSizeLimit : $query->query('limit_page');
+        if (((isset($query['limit_page']))) && (! empty($query->query('limit_page')))) {
+            $newSizeLimit = (! in_array($query->query('limit_page'), $arrPageSize)) ? $newSizeLimit : $query->query('limit_page');
         }
 
         return $newSizeLimit;
+    }
+
+    public static function newListLimitForUser(array $query): int
+    {
+        $perPage = filter_var($query['per_page'] ?? 10, FILTER_VALIDATE_INT);
+
+        return in_array($perPage, [10, 20, 50, 100], true) ? $perPage : 10;
     }
 
     public static function checkPaginatorList($query)
@@ -257,27 +264,33 @@ class CommonComponent
 
     /**
      * [escapeLikeSentence description]
+     *
      * @param  [type]  $str    :search conditions
-     * @param  bool $before : add % before
-     * @param  bool $after  : add % after
+     * @param  bool  $before  : add % before
+     * @param  bool  $after  : add % after
      * @return [type]          [description]
      */
-    public static function escapeLikeSentence($column, $str, $before = true, $after = true)
+    public static function escapeLikeSentence(string $column, string $str, bool $before = true, bool $after = true): Closure
     {
-        $result = str_replace('\\', '[\]', self::mbTrim($str)); // \ -> \\
+        $result = str_replace('\\', '\\\\', self::mbTrim($str)); // \ -> \\
         $result = str_replace('%', '\%', $result); // % -> \%
         $result = str_replace('_', '\_', $result); // _ -> \_
 
-        return [[$column, 'LIKE', (($before) ? '%' : '') . $result . (($after) ? '%' : '')]];
+        $pattern = (($before) ? '%' : '').$result.(($after) ? '%' : '');
+
+        return static function (Builder $query) use ($column, $pattern): void {
+            $column = $query->getQuery()->getGrammar()->wrap($column);
+            $query->whereRaw("$column LIKE ? ESCAPE ?", [$pattern, '\\']);
+        };
     }
 
     public static function handleSearchQuery($str, $before = true, $after = true)
     {
-        $result = str_replace('\\', '[\]', self::mbTrim($str)); // \ -> \\
+        $result = str_replace('\\', '\\\\', self::mbTrim($str)); // \ -> \\
         $result = str_replace('%', '\%', $result); // % -> \%
         $result = str_replace('_', '\_', $result); // _ -> \_
 
-        return (($before) ? '%' : '') . $result . (($after) ? '%' : '');
+        return (($before) ? '%' : '').$result.(($after) ? '%' : '');
     }
 
     public static function mbTrim($string)
@@ -302,11 +315,11 @@ class CommonComponent
 
     public static function moveFile($path, $from, $to): void
     {
-        if (!Storage::disk('public')->exists($from)) {
+        if (! Storage::disk('public')->exists($from)) {
             return;
         }
 
-        if (!Storage::disk('public')->exists($to)) {
+        if (! Storage::disk('public')->exists($to)) {
 
             Storage::disk('public')->makeDirectory($path);
 

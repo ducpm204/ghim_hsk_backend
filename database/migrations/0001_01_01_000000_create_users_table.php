@@ -28,6 +28,7 @@ return new class extends Migration
             $table->unique('mobile', 'uq_mobile');
             $table->unique('email', 'uq_email');
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table): void {

@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('key', 50);
             $table->text('content')->nullable();
             $table->timestamps();
+            $table->softDeletes();
 
             $table->index('quiz_id', 'idx_meta_quiz');
             $table->unique(['quiz_id', 'key'], 'uq_quiz_meta');

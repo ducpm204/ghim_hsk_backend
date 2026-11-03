@@ -52,6 +52,8 @@ final class DashboardController
             ->join('quiz_answer', 'quiz_answer.id', '=', 'take_answer.answer_id')
             ->join('quiz', 'quiz.id', '=', 'quiz_question.quiz_id')
             ->where('take.status', TakeStatus::COMPLETED)
+            ->whereNull('take.deleted_at')->whereNull('quiz_question.deleted_at')
+            ->whereNull('quiz_answer.deleted_at')->whereNull('quiz.deleted_at')
             ->where('take_answer.active', true)
             ->select(['quiz_question.id', 'quiz_question.quiz_id', 'quiz_question.content', 'quiz.title as quiz_title'])
             ->selectRaw('COUNT(*) AS attempts, SUM(CASE WHEN quiz_answer.correct = 0 THEN 1 ELSE 0 END) AS misses')

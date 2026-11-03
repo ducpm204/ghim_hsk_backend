@@ -18,6 +18,7 @@ return new class extends Migration
             $table->boolean('active')->default(false);
             $table->boolean('correct')->default(false);
             $table->timestamps();
+            $table->softDeletes();
             $table->text('content')->nullable();
 
             $table->index('quiz_id', 'idx_answer_quiz');

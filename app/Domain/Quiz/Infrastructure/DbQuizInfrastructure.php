@@ -12,8 +12,10 @@ use App\Models\QuizAnswer;
 use App\Models\QuizQuestion;
 use App\Models\Take;
 use App\Models\TakeAnswer;
+use App\Models\Topic;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
@@ -22,9 +24,17 @@ use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 
 final class DbQuizInfrastructure implements QuizRepository
 {
+    public function listTopics(): Collection
+    {
+        return Topic::query()->where('active', true)->orderBy('sort_order')->orderBy('name')->orderBy('id')
+            ->get(['id', 'name', 'slug']);
+    }
+
     private function availableQuizzes(): Builder
     {
         return Quiz::query()->where('published', true)->whereNull('archived_at')
+            ->where(fn (Builder $query) => $query->whereNull('host_id')
+                ->orWhereHas('host', fn (Builder $host) => $host->whereNull('users.deleted_at')))
             ->where(fn (Builder|Relation $q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
             ->where(fn (Builder|Relation $q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', now()))
             ->whereHas('questions', fn (Builder|Relation $q) => $q->where('active', true))
@@ -50,6 +60,7 @@ final class DbQuizInfrastructure implements QuizRepository
             ->when($filters['level'] ?? null, fn (Builder $q, string $level) => $q->whereHas('metas', fn (Builder $m) => $m->where('key', 'level')->where('content', $level)))
             ->when($filters['topic_id'] ?? null, fn (Builder $q, $topicId) => $q->where('topic_id', $topicId))
             ->when($filters['mine'] ?? false, fn (Builder|Relation $q) => $q->where('host_id', JWTAuth::user()->getKey()))
+            ->when($filters['common'] ?? false, fn (Builder $q) => $q->whereNull('host_id'))
             ->orderByDesc('id')->paginate(20, ['*'], 'page', $filters['page'] ?? 1);
     }
 
@@ -92,8 +103,8 @@ final class DbQuizInfrastructure implements QuizRepository
     {
         return [
             'quiz:id,title',
-            'quiz.questions' => fn (Builder|Relation $q) => $q->where('active', true)->orderBy('id'),
-            'quiz.questions.answers' => fn (Builder|Relation $q) => $q->where('active', true)->orderBy('id'),
+            'quiz.questions' => fn (Builder|Relation $q) => $q->withTrashed()->where('active', true)->orderBy('id'),
+            'quiz.questions.answers' => fn (Builder|Relation $q) => $q->withTrashed()->where('active', true)->orderBy('id'),
             'answers' => fn (Builder|Relation $q) => $q->where('active', true),
         ];
     }
@@ -165,6 +176,7 @@ final class DbQuizInfrastructure implements QuizRepository
                 'question_id' => $question->getKey(),
                 'answer_id' => $answer->getKey(),
                 'active' => true,
+                'deleted_at' => null,
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
@@ -172,7 +184,7 @@ final class DbQuizInfrastructure implements QuizRepository
             TakeAnswer::query()->upsert(
                 [$takeAnswer],
                 ['take_id', 'question_id'],
-                ['answer_id', 'active', 'updated_at'],
+                ['answer_id', 'active', 'deleted_at', 'updated_at'],
             );
 
             return TakeAnswer::query()

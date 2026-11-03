@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Quiz;
 use App\Models\Take;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -58,8 +59,8 @@ class TakeController extends Controller
         $take->load([
             'user:id,user_name,email',
             'quiz:id,title,archived_at',
-            'quiz.questions:id,quiz_id,type,active,score,content',
-            'quiz.questions.answers:id,quiz_id,question_id,content,correct,active',
+            'quiz.questions' => fn (Builder|Relation $query) => $query->withTrashed()->select(['id', 'quiz_id', 'type', 'active', 'score', 'content']),
+            'quiz.questions.answers' => fn (Builder|Relation $query) => $query->withTrashed()->select(['id', 'quiz_id', 'question_id', 'content', 'correct', 'active']),
             'answers:id,take_id,question_id,answer_id,active,created_at,updated_at',
             'answers.question:id,quiz_id,content,score,active',
             'answers.answer:id,question_id,content,correct,active',

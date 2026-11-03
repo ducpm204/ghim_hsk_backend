@@ -15,6 +15,6 @@ final class SubmitTakeAnswerAction extends BaseController
 
     public function __invoke(SubmitTakeAnswerRequest $request, int $takeId): TakeAnswerResource
     {
-        return new TakeAnswerResource(($this->useCase)($takeId, $request));
+        return new TakeAnswerResource(($this->useCase)($takeId, $request->integer('question_id'), $request->integer('answer_id')));
     }
 }

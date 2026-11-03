@@ -66,7 +66,7 @@ class QuizRepository implements QuizInterface
             }
             $wasPublished = (bool) $quiz->published;
             $questions = $data['questions'] ?? null;
-            if ($questions !== null && ! $created && $quiz->takes()->exists()) {
+            if ($questions !== null && ! $created && $quiz->takes()->withTrashed()->exists()) {
                 throw ValidationException::withMessages(['questions' => __('admin::quiz.questions_locked')]);
             }
             $level = $data['level'] ?? null;
@@ -88,15 +88,21 @@ class QuizRepository implements QuizInterface
                     }
                     $question->answers()->whereNotIn('id', $answerIds)->delete();
                 }
-                $quiz->questions()->whereNotIn('id', $questionIds)->delete();
+                $removedQuestionIds = $quiz->questions()->whereNotIn('id', $questionIds)->pluck('id');
+                $quiz->answers()->whereIn('question_id', $removedQuestionIds)->delete();
+                $quiz->questions()->whereIn('id', $removedQuestionIds)->delete();
             }
             $quiz->score = (int) $quiz->questions()->where('active', true)->sum('score');
             $quiz->save();
-            $quiz->metas()->updateOrCreate(['key' => 'hsk_version'], ['content' => $version]);
-            if ($level) {
-                $quiz->metas()->updateOrCreate(['key' => 'level'], ['content' => $level]);
-            } else {
-                $quiz->metas()->where('key', 'level')->delete();
+            foreach (['hsk_version' => $version, 'level' => $level] as $key => $content) {
+                if ($content) {
+                    $meta = $quiz->metas()->withTrashed()->firstOrNew(['key' => $key]);
+                    $meta->content = $content;
+                    $meta->deleted_at = null;
+                    $meta->save();
+                } else {
+                    $quiz->metas()->where('key', $key)->delete();
+                }
             }
             AdminActivity::record($created ? 'created' : 'updated', $quiz);
             if ((bool) $quiz->published !== $wasPublished) {
@@ -129,12 +135,15 @@ class QuizRepository implements QuizInterface
     {
         return DB::transaction(function () use ($quiz): bool {
             $quiz = Quiz::query()->lockForUpdate()->findOrFail($quiz->id);
-            if ($quiz->takes()->exists()) {
+            if ($quiz->takes()->withTrashed()->exists()) {
                 $this->archive($quiz);
 
                 return false;
             }
             AdminActivity::record('deleted', $quiz);
+            $quiz->metas()->delete();
+            $quiz->answers()->delete();
+            $quiz->questions()->delete();
             $quiz->delete();
 
             return true;

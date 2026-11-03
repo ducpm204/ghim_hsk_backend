@@ -4,6 +4,7 @@ namespace App\Repositories\Topic;
 
 use App\Components\CommonComponent;
 use App\Models\AdminActivity;
+use App\Models\Quiz;
 use App\Models\Topic;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -54,6 +55,7 @@ class TopicRepository implements TopicInterface
     {
         DB::transaction(function () use ($topic): void {
             AdminActivity::record('deleted', $topic);
+            Quiz::withTrashed()->where('topic_id', $topic->id)->update(['topic_id' => null]);
             $topic->delete();
         });
     }

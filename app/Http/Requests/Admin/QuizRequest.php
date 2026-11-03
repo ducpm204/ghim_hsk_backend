@@ -19,12 +19,13 @@ class QuizRequest extends FormRequest
     public function rules(): array
     {
         $quiz = $this->route('quiz');
-        $questionsLocked = $quiz instanceof Quiz && $quiz->takes()->exists();
+        $questionsLocked = $quiz instanceof Quiz && $quiz->takes()->withTrashed()->exists();
         $currentTopicId = $quiz instanceof Quiz ? $quiz->topic_id : null;
+        $currentHostId = $quiz instanceof Quiz ? $quiz->host_id : null;
 
         return [
-            'host_id' => ['present', 'nullable', 'integer', 'exists:users,id'],
-            'topic_id' => ['nullable', 'integer', Rule::exists('topics', 'id')->where(fn ($query) => $query->where('active', true)->orWhere('id', $currentTopicId))],
+            'host_id' => ['present', 'nullable', 'integer', Rule::exists('users', 'id')->where(fn ($query) => $query->whereNull('deleted_at')->orWhere('id', $currentHostId))],
+            'topic_id' => ['nullable', 'integer', Rule::exists('topics', 'id')->whereNull('deleted_at')->where(fn ($query) => $query->where('active', true)->orWhere('id', $currentTopicId))],
             'title' => ['required', 'string', 'max:75'],
             'meta_title' => ['nullable', 'string', 'max:100'],
             'slug' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9_-]+$/', Rule::unique('quiz', 'slug')->ignore($quiz instanceof Quiz ? $quiz : null)],

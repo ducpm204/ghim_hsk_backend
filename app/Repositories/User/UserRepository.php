@@ -85,7 +85,7 @@ class UserRepository implements UserInterface
 
     public function emailExists(string $email, ?int $excludeId = null): bool
     {
-        return $this->user->newQuery()
+        return $this->user->newQuery()->withTrashed()
             ->where('email', $email)
             ->when($excludeId, function ($query, $excludeId) {
                 $query->where('id', '!=', $excludeId);

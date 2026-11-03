@@ -38,8 +38,11 @@ export default function QuizQuestionsEditor({
             {t('quizzes.questionNumber', { number: index + 1 })}
           </legend>
           <InputField
+            name={`questions.${index}.content`}
             label={t('quizzes.content')}
-            aria-label={t('quizzes.questionNumber', { number: index + 1 })}
+            aria-label={t('quizzes.questionNumber', {
+              number: index + 1,
+            })}
             required
             maxLength={2000}
             value={question.content}
@@ -47,6 +50,7 @@ export default function QuizQuestionsEditor({
             error={errors[`questions.${index}.content`]}
           />
           <InputField
+            name={`questions.${index}.score`}
             type="number"
             min={1}
             max={32767}
@@ -96,18 +100,24 @@ export default function QuizQuestionsEditor({
               <div className="min-w-0 flex-1">
                 <InputField
                   layout="vertical"
-                  label={t('quizzes.answerNumber', { number: answerIndex + 1 })}
+                  label={t('quizzes.answerNumber', {
+                    number: answerIndex + 1,
+                  })}
                   aria-label={t('quizzes.answerNumber', {
                     number: answerIndex + 1,
                   })}
                   required
                   maxLength={500}
+                  name={`questions.${index}.answers.${answerIndex}.content`}
                   value={answer.content}
                   onChange={(event) =>
                     update(index, {
                       answers: question.answers.map((choice, position) =>
                         position === answerIndex
-                          ? { ...choice, content: event.target.value }
+                          ? {
+                              ...choice,
+                              content: event.target.value,
+                            }
                           : choice,
                       ),
                     })
