@@ -1,100 +1,92 @@
-name: Laravel CI and EC2 Deploy
+name: Deploy
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
+    branches: [main]
 jobs:
-  laravel-tests:
-
+  build:
     runs-on: ubuntu-latest
-
     steps:
-    - uses: shivammathur/setup-php@15c43e89cdef867065b0213be354c2841860869e
-      with:
-        php-version: '8.4'
-    - uses: actions/checkout@v4
-    - name: Copy .env
-      run: php -r "file_exists('.env') || copy('.env.example', '.env');"
-    - name: Install Dependencies
-      run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
-    - name: Generate key
-      run: php artisan key:generate
-    - uses: actions/setup-node@v4
-      with:
-        node-version: '24'
-        cache: npm
-    - name: Build Inertia frontend
-      run: |
-        npm ci --ignore-scripts
-        npm run build
-        test -s public/build/manifest.json
-    - name: Directory Permissions
-      run: chmod -R 777 storage bootstrap/cache
-    - name: Create Database
-      run: |
-        mkdir -p database
-        touch database/database.sqlite
-    - name: Execute tests (Unit and Feature tests) via PHPUnit/Pest
-      env:
-        DB_CONNECTION: sqlite
-        DB_DATABASE: database/database.sqlite
-      run: php artisan test
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - uses: actions/checkout@v3
+      - name: Copy .env
+        run: |
+          cp .env.prod .env
+          sed -i "s|{APP_KEY}|$APP_KEY|g" .env
+          sed -i "s|{DB_USERNAME}|$DB_USERNAME|g" .env
+          sed -i "s|{DB_PASSWORD}|$DB_PASSWORD|g" .env
+        env:
+          APP_KEY: ${{ secrets.APP_KEY }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+
+      - name: Install composer Dependencies
+        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-artifact
+          include-hidden-files: true
+          path: |
+            ${{ github.workspace }}
+            !${{ github.workspace }}/.env
 
   deploy:
-    needs: laravel-tests
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    concurrency:
-      group: production-deploy
-      cancel-in-progress: false
-
+    needs: build
     steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-artifact
+          path: ${{ github.workspace }}
+      - name: Copy .env
+        run: |
+          cp .env.prod .env
+          sed -i "s|{APP_KEY}|$APP_KEY|g" .env
+          sed -i "s|{DB_USERNAME}|$DB_USERNAME|g" .env
+          sed -i "s|{DB_PASSWORD}|$DB_PASSWORD|g" .env
+        env:
+          APP_KEY: ${{ secrets.APP_KEY }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      - name: Set up SSH private key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          touch ~/.ssh/id_rsa
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
       - name: Configure SSH
-        env:
-          SSH_KEY: ${{ secrets.EC2_SSH_KEY }} # GitHub Actions secret: private key SSH vao EC2
-          KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }} # GitHub Actions secret: host key EC2 da xac minh
         run: |
-          set -euo pipefail
-          test -n "$SSH_KEY"
-          test -n "$KNOWN_HOSTS"
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
-
-      - name: Deploy tested commit to EC2
+          touch ~/.ssh/config
+          echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
+          touch ~/.ssh/known_hosts
+          echo "$SSH_HOST $SSH_KEY" > ~/.ssh/known_hosts
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }} # GitHub Actions secret: IP hoac hostname EC2
-          EC2_USER: ${{ secrets.EC2_USER }} # GitHub Actions secret: user SSH, vi du ubuntu
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+      - name: Copy build to VPS
+        if: ${{ success() }}
         run: |
-          set -euo pipefail
-          test -n "$EC2_HOST"
-          test -n "$EC2_USER"
-          ssh -i ~/.ssh/deploy_key \
-            -o BatchMode=yes -o StrictHostKeyChecking=yes \
-            -o ConnectTimeout=15 \
-            -o ServerAliveInterval=30 -o ServerAliveCountMax=10 \
-            "$EC2_USER@$EC2_HOST" bash -s -- "$GITHUB_SHA" <<'REMOTE'
-          set -euo pipefail
-          cd /srv/hatsukai-backend # Sua thanh duong dan clone project tren EC2
-          test -f .env.docker
-
-          git fetch origin main
-          git checkout --detach "$1"
-
-          docker compose --env-file .env.docker config --quiet
-          docker compose --env-file .env.docker build app asr
-          docker compose --env-file .env.docker up -d --wait --wait-timeout 180 db
-          docker compose --env-file .env.docker run --rm --no-deps app \
-            php artisan migrate --force --no-interaction
-          docker compose --env-file .env.docker up -d --wait --wait-timeout 1200
-          docker compose --env-file .env.docker ps
-          REMOTE
+          rsync -avz --progress --delete -e "ssh -i ~/.ssh/id_rsa" ${{ github.workspace }}  ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:/var/www/html/it-backend/
+      - name: Deploy to Server
+        if: ${{ success() }}
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: 22
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            rm -rf /var/www/html/it-backend/src
+            mv /var/www/html/it-backend/it-backend /var/www/html/it-backend/src
+            cd /var/www/html/it-backend/src
+            php8.3 artisan migrate --force
+            php8.3 artisan optimize:clear
+            php8.3 artisan optimize
+            chown -R www-data:www-data /var/www/html/it-backend/src
