@@ -1,0 +1,86 @@
+# Git
+.git
+.github
+.gitignore
+.gitattributes
+
+# Test files
+tests/
+phpunit.xml
+.phpunit.result.cache
+pest.xml
+
+# NPM
+node_modules/
+yarn.lock
+
+# Development files
+.env*
+!.env.example
+# Anchored to repo root so fixture data inside database/seeders/ is not skipped.
+/*.csv
+*.log
+npm-debug.log
+yarn-error.log
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+.agents/
+.ai/
+.amp/
+.claude
+.codex/
+.cursor/
+.gemini/
+.serena/
+.worktrees/
+.phpstorm.meta.php
+.husky
+.playwright-mcp/
+
+# Storage and cache (we generate these during build)
+bootstrap/cache/*
+!bootstrap/cache/.gitignore
+storage/debugbar/
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/testing/*
+storage/app/*
+# Note: We do NOT ignore storage/framework/views/* because views are generated
+# during the Docker build and should stay in the image.
+
+# Documentation
+AGENTS.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+CLAUDE.md
+README.md
+RELEASE.md
+instructions
+
+# Build artifacts (we generate these during build)
+public/build
+public/hot
+public/storage
+
+# IDE files
+*.swp
+*.swo
+*~
+.vscode
+.idea
+
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+
+# Infrastructure
+terraform/
+infrastructure/
+docker-compose.yml
+
+# Coverage
+.nyc_output
+coverage

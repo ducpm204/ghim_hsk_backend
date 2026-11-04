@@ -1,0 +1,32 @@
+# Terraform cache and local artifacts
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+
+# Local settings and credentials
+*.tfvars
+*.tfvars.json
+!/terraform/environments/example.tfvars
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+/Makefile.config
+.env
+.env.*
+!.env.example
+!.env.*.example
+.envrc.local
+auth.json
+.terraformrc
+terraform.rc
+*.pem
+*.key
+/docker/nginx/htpasswd
+
+__pycache__/
