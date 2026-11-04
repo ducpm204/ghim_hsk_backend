@@ -155,7 +155,7 @@ module "rds" {
   cloudwatch_log_group_retention_in_days = local.cloudwatch_log_retention_days
 
   # Backup
-  backup_retention_period = var.environment == "production" ? 30 : 7
+  backup_retention_period = var.environment == "staging" ? 1 : (var.environment == "production" ? 30 : 7)
   backup_window           = "03:00-04:00"
   maintenance_window      = "Sun:04:00-Sun:05:00"
 

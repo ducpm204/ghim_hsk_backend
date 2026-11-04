@@ -57,7 +57,7 @@ locals {
             Sid    = "Allow Macie service-linked role to use KMS key for S3 operations"
             Effect = "Allow"
             Principal = {
-              AWS = "arn:aws:iam::${var.caller_identity_account_id}:role/aws-service-role/macie.amazonaws.com/AWSServiceRoleForAmazonMacie"
+              AWS = "arn:aws:iam::${var.caller_identity_account_id}:root"
             }
             Action = [
               "kms:Decrypt",
@@ -65,8 +65,8 @@ locals {
             ]
             Resource = "*"
             Condition = {
-              StringEquals = {
-                "aws:SourceAccount" = var.caller_identity_account_id
+              ArnEquals = {
+                "aws:PrincipalArn" = "arn:aws:iam::${var.caller_identity_account_id}:role/aws-service-role/macie.amazonaws.com/AWSServiceRoleForAmazonMacie"
               }
             }
           }
