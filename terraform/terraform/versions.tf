@@ -17,14 +17,14 @@ terraform {
 
   # S3 backend for state management
   # Uses Terraform workspaces for environment isolation
-  backend "s3" {
-    bucket               = "laravel-terraform-state-bucket"
-    key                  = "laravel/terraform.tfstate"
-    workspace_key_prefix = "env"
-    region               = "us-east-1"
-    encrypt              = true
-    # dynamodb_table       = "laravel-terraform-locks"
-  }
+#   backend "s3" {
+#     bucket               = "laravel-terraform-state-bucket"
+#     key                  = "laravel/terraform.tfstate"
+#     workspace_key_prefix = "env"
+#     region               = "us-east-1"
+#     encrypt              = true
+#     # dynamodb_table       = "laravel-terraform-locks"
+#   }
 }
 
 provider "aws" {
