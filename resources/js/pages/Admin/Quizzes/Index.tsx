@@ -2,8 +2,9 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import ConfirmModal from '@/components/ConfirmModal';
-import Pagination from '@/components/Table/Pagination';
+import AdminTable from '@/components/Table/AdminTable';
 import PerPageSelector from '@/components/Table/PerPageSelector';
+import RowActions from '@/components/Table/RowActions';
 import SearchInput from '@/components/Table/SearchInput';
 import SortableHeaders from '@/components/Table/SortableHeaders';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -11,6 +12,7 @@ import quizzesRoutes from '@/routes/admin/quizzes';
 import type { Paginated } from '@/types/admin';
 import type { Quiz } from '@/types/quiz';
 import type { TopicOption } from '@/types/topic';
+import { formatDateTime } from '@/utils/date';
 import { useTranslation } from '@/utils/i18n';
 
 interface Filters {
@@ -32,7 +34,7 @@ interface Props {
 }
 
 export default function Index({ quizzes, filters, topics }: Props) {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const [search, setSearch] = useState(filters.search ?? '');
   const [selectedQuiz, setSelectedQuiz] = useState<Quiz | null>(null);
   const { delete: destroy, patch, processing } = useForm();
@@ -128,168 +130,146 @@ export default function Index({ quizzes, filters, topics }: Props) {
         >
           <Link
             href={quizzesRoutes.create.url()}
-            className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover"
           >
             {t('quizzes.createTitle')}
           </Link>
         </SearchInput>
       </div>
-      <div className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-              <tr>
-                <SortableHeaders
-                  columns={[
-                    {
-                      field: 'title',
-                      label: t('quizzes.titleLabel'),
-                    },
-                    {
-                      field: 'score',
-                      label: t('quizzes.score'),
-                    },
-                    {
-                      field: 'published',
-                      label: t('common.status'),
-                    },
-                    {
-                      field: 'created_at',
-                      label: t('common.createdAt'),
-                    },
-                  ]}
-                  currentSort={filters.sort}
-                  currentDirection={filters.direction}
-                  onSort={(sort) =>
-                    visit({
-                      sort,
-                      direction:
-                        filters.sort === sort && filters.direction === 'asc'
-                          ? 'desc'
-                          : 'asc',
-                    })
-                  }
-                />
-                {['host', 'topic', 'questions', 'takes'].map((field) => (
-                  <th key={field} className="px-6 py-4">
-                    {t(
-                      field === 'topic'
-                        ? 'topics.singular'
-                        : `quizzes.${field}`,
-                    )}
-                  </th>
-                ))}
-                <th className="px-6 py-4">{t('common.actions')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-              {quizzes.data.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={9}
-                    className="px-6 py-10 text-center text-zinc-500"
-                  >
-                    {t('common.noData')}
-                  </td>
-                </tr>
-              )}
-              {quizzes.data.map((quiz) => (
-                <tr
-                  key={quiz.id}
-                  className="hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
+      <AdminTable
+        page={quizzes}
+        onPageChange={(page) => visit({ page })}
+        totalLabel={t('quizzes.totalCount', { total: quizzes.total })}
+      >
+        <thead>
+          <tr className="border-b border-zinc-200/80 bg-zinc-50/50 text-xs font-semibold text-zinc-800 dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:text-zinc-300">
+            <SortableHeaders
+              columns={[
+                {
+                  field: 'title',
+                  label: t('quizzes.titleLabel'),
+                },
+                {
+                  field: 'score',
+                  label: t('quizzes.score'),
+                },
+                {
+                  field: 'published',
+                  label: t('common.status'),
+                },
+                {
+                  field: 'created_at',
+                  label: t('common.createdAt'),
+                },
+              ]}
+              currentSort={filters.sort}
+              currentDirection={filters.direction}
+              onSort={(sort) =>
+                visit({
+                  sort,
+                  direction:
+                    filters.sort === sort && filters.direction === 'asc'
+                      ? 'desc'
+                      : 'asc',
+                })
+              }
+            />
+            {['host', 'topic', 'questions', 'takes'].map((field) => (
+              <th key={field} className="px-3 py-2">
+                {t(field === 'topic' ? 'topics.singular' : `quizzes.${field}`)}
+              </th>
+            ))}
+            <th className="px-4 py-4 text-right">
+              <span className="sr-only">{t('common.actions')}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          {quizzes.data.length === 0 && (
+            <tr>
+              <td colSpan={9} className="px-3 py-12 text-center text-zinc-400">
+                {t('common.noData')}
+              </td>
+            </tr>
+          )}
+          {quizzes.data.map((quiz) => (
+            <tr
+              key={quiz.id}
+              className="hover:bg-zinc-50/40 dark:hover:bg-zinc-800/30"
+            >
+              <td className="max-w-xs px-6 py-4">
+                <Link
+                  className="break-words font-semibold text-brand hover:underline"
+                  href={quizzesRoutes.show.url(quiz.id)}
                 >
-                  <td className="max-w-xs px-6 py-4">
-                    <Link
-                      className="break-words font-semibold text-brand hover:underline"
-                      href={quizzesRoutes.show.url(quiz.id)}
-                    >
-                      {quiz.title}
-                    </Link>
-                    <p className="break-all text-xs text-zinc-500">
-                      {quiz.slug}
-                    </p>
-                  </td>
-                  <td className="px-6 py-4">{quiz.score}</td>
-                  <td className="px-6 py-4">
-                    <span
-                      className={
-                        quiz.published
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-zinc-500'
-                      }
-                    >
-                      {t(
-                        quiz.published ? 'quizzes.published' : 'quizzes.draft',
-                      )}
-                    </span>
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4">
-                    {new Date(quiz.created_at).toLocaleString(locale)}
-                  </td>
-                  <td className="px-6 py-4">
-                    {quiz.host?.user_name ?? t('quizzes.commonQuiz')}
-                  </td>
-                  <td className="px-6 py-4">
-                    {quiz.topic?.name ?? t('topics.unassigned')}
-                  </td>
-                  <td className="px-6 py-4">{quiz.questions_count}</td>
-                  <td className="px-6 py-4">{quiz.takes_count}</td>
-                  <td className="px-6 py-4">
-                    <div className="flex gap-3 whitespace-nowrap">
-                      <Link
-                        className="text-brand hover:underline"
-                        href={quizzesRoutes.show.url(quiz.id)}
-                      >
-                        {t('common.detail')}
-                      </Link>
-                      <Link
-                        className="text-brand hover:underline"
-                        href={quizzesRoutes.edit.url(quiz.id)}
-                      >
-                        {t('common.edit')}
-                      </Link>
-                      <button
-                        disabled={processing}
-                        className="text-brand disabled:opacity-40"
-                        onClick={() =>
-                          patch(
-                            quiz.archived_at
-                              ? quizzesRoutes.restore.url(quiz.id)
-                              : quizzesRoutes.archive.url(quiz.id),
-                          )
-                        }
-                      >
-                        {t(
-                          quiz.archived_at
-                            ? 'quizzes.restore'
-                            : 'quizzes.archive',
-                        )}
-                      </button>
-                      <button
-                        className="cursor-pointer text-red-600 hover:underline dark:text-red-400"
-                        onClick={() => setSelectedQuiz(quiz)}
-                      >
-                        {t('common.delete')}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
-          <span className="text-sm text-zinc-500">
-            {quizzes.from ?? 0} - {quizzes.to ?? 0} /{' '}
-            {t('quizzes.totalCount', { total: quizzes.total })}
-          </span>
-          <Pagination
-            currentPage={quizzes.current_page}
-            lastPage={quizzes.last_page}
-            onPageChange={(page) => visit({ page })}
-          />
-        </div>
-      </div>
+                  {quiz.title}
+                </Link>
+                <p className="break-all text-xs text-zinc-500">{quiz.slug}</p>
+              </td>
+              <td className="px-3 py-2">{quiz.score}</td>
+              <td className="px-3 py-2">
+                <span
+                  className={
+                    quiz.published
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-zinc-500'
+                  }
+                >
+                  {t(quiz.published ? 'quizzes.published' : 'quizzes.draft')}
+                </span>
+              </td>
+              <td className="whitespace-nowrap px-6 py-4">
+                {formatDateTime(quiz.created_at)}
+              </td>
+              <td className="px-3 py-2">
+                {quiz.host?.user_name ?? t('quizzes.commonQuiz')}
+              </td>
+              <td className="px-3 py-2">
+                {quiz.topic?.name ?? t('topics.unassigned')}
+              </td>
+              <td className="px-3 py-2">{quiz.questions_count}</td>
+              <td className="px-3 py-2">{quiz.takes_count}</td>
+              <td className="px-3 py-1 text-right">
+                <RowActions>
+                  <Link
+                    className="text-brand hover:underline"
+                    href={quizzesRoutes.show.url(quiz.id)}
+                  >
+                    {t('common.detail')}
+                  </Link>
+                  <Link
+                    className="text-brand hover:underline"
+                    href={quizzesRoutes.edit.url(quiz.id)}
+                  >
+                    {t('common.edit')}
+                  </Link>
+                  <button
+                    disabled={processing}
+                    className="text-brand disabled:opacity-40"
+                    onClick={() =>
+                      patch(
+                        quiz.archived_at
+                          ? quizzesRoutes.restore.url(quiz.id)
+                          : quizzesRoutes.archive.url(quiz.id),
+                      )
+                    }
+                  >
+                    {t(
+                      quiz.archived_at ? 'quizzes.restore' : 'quizzes.archive',
+                    )}
+                  </button>
+                  <button
+                    className="cursor-pointer text-red-600 hover:underline dark:text-red-400"
+                    onClick={() => setSelectedQuiz(quiz)}
+                  >
+                    {t('common.delete')}
+                  </button>
+                </RowActions>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </AdminTable>
       <ConfirmModal
         isOpen={!!selectedQuiz}
         onClose={() => setSelectedQuiz(null)}

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import quizzesRoutes from '@/routes/admin/quizzes';
 import usersRoutes from '@/routes/admin/users';
+import { formatDateTime } from '@/utils/date';
 import { useTranslation } from '@/utils/i18n';
 
 interface Counts {
@@ -176,7 +177,7 @@ export default function Index({
               </Link>
               <span>{user.email}</span>
               <span>{t(user.host ? 'users.quizHost' : 'users.learner')}</span>
-              <time>{new Date(user.registered_at).toLocaleString(locale)}</time>
+              <time>{formatDateTime(user.registered_at)}</time>
             </div>
           ))}
         </div>

@@ -1,12 +1,14 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import Pagination from '@/components/Table/Pagination';
+import AdminTable from '@/components/Table/AdminTable';
 import PerPageSelector from '@/components/Table/PerPageSelector';
+import RowActions from '@/components/Table/RowActions';
 import SearchInput from '@/components/Table/SearchInput';
 import AdminLayout from '@/layouts/AdminLayout';
 import takesRoutes from '@/routes/admin/takes';
 import type { AdminTake, Paginated } from '@/types/admin';
+import { formatDateTime } from '@/utils/date';
 import { useTranslation } from '@/utils/i18n';
 
 interface Props {
@@ -22,7 +24,7 @@ interface Props {
 }
 
 export default function Index({ takes, filters, quizzes, statuses }: Props) {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const [search, setSearch] = useState(filters.search);
   const visit = (changes: Record<string, string | number | null>) =>
     router.get(
@@ -34,7 +36,9 @@ export default function Index({ takes, filters, quizzes, statuses }: Props) {
   return (
     <div className="space-y-4">
       <Head title={t('takes.title')} />
-      <h1 className="text-2xl font-bold">{t('takes.title')}</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
+        {t('takes.title')}
+      </h1>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PerPageSelector
           value={Number(filters.per_page)}
@@ -75,82 +79,77 @@ export default function Index({ takes, filters, quizzes, statuses }: Props) {
           }}
         />
       </div>
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <table className="w-full text-left text-sm">
-          <thead>
+      <AdminTable page={takes} onPageChange={(page) => visit({ page })}>
+        <thead>
+          <tr className="border-b border-zinc-200/80 bg-zinc-50/50 text-xs font-semibold text-zinc-800 dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:text-zinc-300">
+            {[
+              'learner',
+              'quiz',
+              'status',
+              'score',
+              'started_at',
+              'finished_at',
+            ].map((key) => (
+              <th key={key} className="px-3 py-2">
+                {t(`takes.${key}`)}
+              </th>
+            ))}
+            <th className="px-4 py-4 text-right">
+              <span className="sr-only">{t('common.actions')}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          {takes.data.length === 0 && (
             <tr>
-              {[
-                'learner',
-                'quiz',
-                'status',
-                'score',
-                'started_at',
-                'finished_at',
-              ].map((key) => (
-                <th key={key} className="px-4 py-3">
-                  {t(`takes.${key}`)}
-                </th>
-              ))}
-              <th className="px-4 py-3">{t('common.actions')}</th>
+              <td colSpan={7} className="px-3 py-12 text-center text-zinc-400">
+                {t('common.noData')}
+              </td>
             </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-            {takes.data.length === 0 && (
-              <tr>
-                <td colSpan={7} className="p-6 text-center text-zinc-500">
-                  {t('common.noData')}
-                </td>
-              </tr>
-            )}
-            {takes.data.map((take) => (
-              <tr key={take.id}>
-                <td className="px-4 py-3">
-                  {take.user.user_name}
-                  <p className="text-xs text-zinc-500">{take.user.email}</p>
-                </td>
-                <td className="px-4 py-3">
-                  {take.quiz.title}
-                  {take.quiz.archived_at && (
-                    <p className="text-xs text-zinc-500">
-                      {t('quizzes.archived')}
-                    </p>
-                  )}
-                </td>
-                <td className="px-4 py-3">{t(`takes.${take.status}`)}</td>
-                <td className="px-4 py-3">{take.score}</td>
-                <td className="whitespace-nowrap px-4 py-3">
-                  {take.started_at
-                    ? new Date(take.started_at).toLocaleString(locale)
-                    : '—'}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3">
-                  {take.finished_at
-                    ? new Date(take.finished_at).toLocaleString(locale)
-                    : '—'}
-                </td>
-                <td className="px-4 py-3">
+          )}
+          {takes.data.map((take) => (
+            <tr
+              key={take.id}
+              className="hover:bg-zinc-50/40 dark:hover:bg-zinc-800/30"
+            >
+              <td className="px-3 py-2">
+                {take.user.user_name}
+                <p className="text-xs text-zinc-500">{take.user.email}</p>
+              </td>
+              <td className="px-3 py-2">
+                {take.quiz.title}
+                {take.quiz.archived_at && (
+                  <p className="text-xs text-zinc-500">
+                    {t('quizzes.archived')}
+                  </p>
+                )}
+              </td>
+              <td className="px-3 py-2">{t(`takes.${take.status}`)}</td>
+              <td className="px-3 py-2">{take.score}</td>
+              <td className="whitespace-nowrap px-3 py-2">
+                {take.started_at
+                  ? formatDateTime(take.started_at)
+                  : '—'}
+              </td>
+              <td className="whitespace-nowrap px-3 py-2">
+                {take.finished_at
+                  ? formatDateTime(take.finished_at)
+                  : '—'}
+              </td>
+              <td className="px-3 py-1 text-right">
+                <RowActions>
                   <Link
                     href={takesRoutes.show.url(take.id)}
                     className="text-brand hover:underline"
                   >
                     {t('common.detail')}
                   </Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <span>
-          {takes.from ?? 0} – {takes.to ?? 0} / {takes.total}
-        </span>
-        <Pagination
-          currentPage={takes.current_page}
-          lastPage={takes.last_page}
-          onPageChange={(page) => visit({ page })}
-        />
-      </div>
+                </RowActions>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </AdminTable>
     </div>
   );
 }

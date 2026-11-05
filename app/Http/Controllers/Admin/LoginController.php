@@ -51,13 +51,13 @@ class LoginController extends Controller
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
-                return redirect()->route('admin.login.index')->withErrors(['email' => __('auth.failed')]);
+                return redirect()->route('admin.login.index')->withErrors(['email' => __('admin::auth.failed')]);
             }
 
             return redirect()->intended(route('admin.dashboard.index'));
         }
 
-        return back()->withErrors(['email' => __('auth.failed')])->withInput($request->only('email'));
+        return back()->withErrors(['email' => __('admin::auth.failed')])->withInput($request->only('email'));
     }
 
     /**

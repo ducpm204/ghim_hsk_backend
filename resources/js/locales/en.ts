@@ -232,6 +232,9 @@ const en = {
     deleteFailed: 'Failed to delete user.',
   },
   validation: {
+    required: 'Please fill in this field.',
+    min: 'Enter at least {limit} characters.',
+    max: 'Enter no more than {limit} characters.',
     user: {
       name: {
         required: 'Please enter a username.',

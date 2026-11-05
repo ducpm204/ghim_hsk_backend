@@ -1,9 +1,6 @@
 <?php
 
 use App\Http\Middleware\Admin;
-use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
-use Illuminate\Session\Middleware\StartSession;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
 use App\Http\Middleware\AdminHandleInertiaRequests;
 use App\Http\Middleware\AssignGuard;
 use App\Http\Middleware\CustomRateLimit;
@@ -13,6 +10,7 @@ use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -23,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         using: function () {
-            Route::middleware('siteAdmin')
+            Route::middleware(['web', 'siteAdmin'])
                 ->prefix('admin')
                 ->group(base_path('routes/admin.php'));
 
@@ -36,13 +34,10 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->encryptCookies(except: ['locale', 'appearance']);
         $middleware->appendToGroup('siteAdmin', [
             SiteAdmin::class,
             AdminHandleInertiaRequests::class,
-            AddQueuedCookiesToResponse::class,
-            StartSession::class,
-            ShareErrorsFromSession::class,
-            SubstituteBindings::class,
         ]);
 
         $middleware->appendToGroup('apiMiddleware', [

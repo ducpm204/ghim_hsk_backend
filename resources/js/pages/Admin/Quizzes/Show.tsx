@@ -6,6 +6,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import quizzesRoutes from '@/routes/admin/quizzes';
 import takesRoutes from '@/routes/admin/takes';
 import type { Quiz } from '@/types/quiz';
+import { formatDateTime } from '@/utils/date';
 import { useTranslation } from '@/utils/i18n';
 
 export default function Show({
@@ -15,7 +16,7 @@ export default function Show({
   quiz: Quiz;
   indexUrl: string;
 }) {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { delete: destroy, patch, processing } = useForm();
 
@@ -100,7 +101,7 @@ export default function Show({
             field === 'created_at'
               ? t('common.createdAt')
               : t(`quizzes.${field}`),
-            quiz[field] ? new Date(quiz[field]).toLocaleString(locale) : null,
+            quiz[field] ? formatDateTime(quiz[field]) : null,
           ]),
           ...(quiz.metas ?? []).map((meta) => [
             ['level', 'hsk_version'].includes(meta.key)

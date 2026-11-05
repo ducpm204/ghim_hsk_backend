@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import ConfirmModal from '@/components/ConfirmModal';
 import AdminLayout from '@/layouts/AdminLayout';
 import usersRoutes from '@/routes/admin/users/index';
+import { formatDateTime } from '@/utils/date';
 import { useTranslation } from '@/utils/i18n';
 
 interface User {
@@ -162,15 +163,7 @@ export default function Show({ user }: ShowProps) {
                 {t('common.createdAt')}
               </span>
               <span className="w-full text-sm font-semibold text-zinc-900 sm:w-2/3 dark:text-white">
-                {new Date(user.registered_at).toLocaleString('ja-JP', {
-                  year: 'numeric',
-                  month: '2-digit',
-                  day: '2-digit',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  second: '2-digit',
-                  hour12: false,
-                })}
+                {formatDateTime(user.registered_at)}
               </span>
             </div>
 
@@ -180,15 +173,7 @@ export default function Show({ user }: ShowProps) {
                 {t('users.last_login')}
               </span>
               <span className="w-full text-sm font-semibold text-zinc-900 sm:w-2/3 dark:text-white">
-                {user.last_login ? new Date(user.last_login).toLocaleString('ja-JP', {
-                  year: 'numeric',
-                  month: '2-digit',
-                  day: '2-digit',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  second: '2-digit',
-                  hour12: false,
-                }) : '—'}
+                {user.last_login ? formatDateTime(user.last_login) : '—'}
               </span>
             </div>
           </div>

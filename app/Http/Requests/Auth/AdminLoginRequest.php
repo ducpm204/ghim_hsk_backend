@@ -28,4 +28,15 @@ class AdminLoginRequest extends FormRequest
             'remember' => ['sometimes', 'boolean'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'email.required' => __('admin::auth.email_required'),
+            'email.email' => __('admin::auth.email_invalid'),
+            'email.max' => __('admin::auth.email_max'),
+            'password.required' => __('admin::auth.password_required'),
+            'password.max' => __('admin::auth.password_max'),
+        ];
+    }
 }

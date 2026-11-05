@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import quizzesRoutes from '@/routes/admin/quizzes';
 import type { AdminTake } from '@/types/admin';
+import { formatDateTime } from '@/utils/date';
 import { useTranslation } from '@/utils/i18n';
 
 export default function Show({
@@ -12,7 +13,7 @@ export default function Show({
   take: AdminTake;
   indexUrl: string;
 }) {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const questions = (take.quiz.questions ?? []).filter(
     (question) => question.active,
   );
@@ -54,7 +55,7 @@ export default function Show({
           ],
           ...(['started_at', 'finished_at'] as const).map((field) => [
             t(`takes.${field}`),
-            take[field] ? new Date(take[field]).toLocaleString(locale) : '—',
+            take[field] ? formatDateTime(take[field]) : '—',
           ]),
         ].map(([label, value], index) => (
           <div key={index}>

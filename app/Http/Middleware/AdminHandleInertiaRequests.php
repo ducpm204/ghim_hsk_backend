@@ -47,6 +47,7 @@ class AdminHandleInertiaRequests extends Middleware
         }
 
         return array_merge(parent::share($request), [
+            'locale' => app()->getLocale(),
             'routeName' => $routeName,
             'auth' => fn () => ['user' => $request->user('admin')?->only(['id', 'name', 'email', 'avatar'])],
             'users_index_url' => fn () => session('admin_users_index_url'),

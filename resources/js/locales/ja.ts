@@ -232,6 +232,9 @@ const ja = {
     deleteFailed: 'ユーザーの削除に失敗しました。',
   },
   validation: {
+    required: 'この項目を入力してください。',
+    min: '{limit}文字以上で入力してください。',
+    max: '{limit}文字以内で入力してください。',
     user: {
       name: {
         required: 'ユーザー名を入力してください。',

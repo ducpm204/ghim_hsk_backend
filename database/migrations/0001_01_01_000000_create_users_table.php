@@ -20,7 +20,6 @@ return new class extends Migration
             $table->string('email', 50)->nullable();
             $table->string('password_hash', 255);
             $table->boolean('host')->default(false);
-            $table->dateTime('registered_at');
             $table->dateTime('last_login')->nullable();
             $table->text('intro')->nullable();
             $table->mediumText('profile')->nullable();

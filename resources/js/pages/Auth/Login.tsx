@@ -11,7 +11,7 @@ import { validate as valEngine, focusAndScrollToFirstError } from '@/utils/valid
 
 export default function Login() {
   const { t } = useTranslation();
-  const { data, setData, post, processing, errors } = useForm({
+  const { data, setData, post, processing, errors, clearErrors } = useForm({
     email: '',
     password: '',
     remember: false,
@@ -33,6 +33,7 @@ export default function Login() {
   }, [processing, errors]);
 
   const handleFieldChange = (field: keyof typeof data, value: any) => {
+    clearErrors();
     setData(field, value);
     setTouchedFields((prev) => ({ ...prev, [field]: true }));
 
@@ -51,8 +52,8 @@ export default function Login() {
     setTouchedFields({});
 
     const rules = {
-      email: 'required|email',
-      password: 'required',
+      email: 'required|email|max:255',
+      password: 'required|max:255',
     };
 
     const errorsList = valEngine(data, rules);
@@ -97,7 +98,12 @@ export default function Login() {
 
       {/* Card */}
       <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/50 dark:bg-zinc-900/50 p-8 shadow-2xl backdrop-blur-xl">
-        <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+        <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
+          {(errors.email || errors.password) && (
+            <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+              {errors.email || errors.password}
+            </div>
+          )}
           {/* Email Field */}
           <InputField
             type="email"

@@ -73,4 +73,41 @@ class AdminSecurityTest extends TestCase
         $this->assertGuest('admin');
         $this->assertNull(session('private'));
     }
+
+    public function test_login_errors_and_shared_locale_follow_the_selected_language(): void
+    {
+        $this->withoutVite();
+        $admin = Admin::factory()->create();
+
+        $this->withUnencryptedCookie('locale', 'vi')->from('/admin/login')
+            ->post('/admin/login', ['email' => $admin->email, 'password' => 'wrong-password'])
+            ->assertSessionHasErrors(['email' => 'Email hoặc mật khẩu không chính xác.'])
+            ->assertSessionMissing('_old_input.password');
+
+        $this->withCookie(config('session.cookie'), session()->getId())->get('/admin/login')->assertInertia(fn (Assert $page) => $page
+            ->where('locale', 'vi')->where('errors.email', 'Email hoặc mật khẩu không chính xác.'));
+    }
+
+    public function test_login_required_fields_have_readable_messages(): void
+    {
+        $this->withUnencryptedCookie('locale', 'vi')->post('/admin/login', [])
+            ->assertSessionHasErrors([
+                'email' => 'Vui lòng nhập địa chỉ email.',
+                'password' => 'Vui lòng nhập mật khẩu.',
+            ]);
+    }
+
+    public function test_inertia_login_throttle_returns_a_form_error_without_flashing_password(): void
+    {
+        $this->withUnencryptedCookie('locale', 'vi')->withHeader('X-Inertia', 'true');
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post('/admin/login', ['email' => 'limited@example.com', 'password' => 'wrong-password']);
+        }
+
+        $this->post('/admin/login', ['email' => 'limited@example.com', 'password' => 'wrong-password'])
+            ->assertRedirectToRoute('admin.login.index')
+            ->assertSessionHasErrors('email')
+            ->assertSessionMissing('_old_input.password');
+        $this->assertStringContainsString('Bạn đã thử đăng nhập quá nhiều lần.', session('errors')->first('email'));
+    }
 }

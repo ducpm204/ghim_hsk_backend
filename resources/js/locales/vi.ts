@@ -232,6 +232,9 @@ const vi = {
     deleteFailed: 'Xóa người dùng thất bại.',
   },
   validation: {
+    required: 'Vui lòng nhập trường này.',
+    min: 'Nhập ít nhất {limit} ký tự.',
+    max: 'Nhập tối đa {limit} ký tự.',
     user: {
       name: {
         required: 'Vui lòng nhập tên người dùng.',

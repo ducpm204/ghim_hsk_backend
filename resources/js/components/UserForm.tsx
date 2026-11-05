@@ -45,6 +45,7 @@ export default function UserForm({
   );
   const formRef = useRef<HTMLFormElement>(null);
   const prevProcessing = useRef(processing);
+  const emailCheckId = useRef(0);
 
   useEffect(() => {
     if (prevProcessing.current && !processing && Object.keys(errors).length > 0) {
@@ -57,6 +58,10 @@ export default function UserForm({
   }, [processing, errors]);
 
   const handleFieldChange = (field: string, value: any) => {
+    if (field === 'email') {
+      emailCheckId.current++;
+    }
+
     setData(field, value);
     setTouchedFields((prev) => ({ ...prev, [field]: true }));
 
@@ -73,6 +78,8 @@ export default function UserForm({
 
 
   const checkEmailUnique = async (email: string) => {
+    const checkId = ++emailCheckId.current;
+
     if (!email) {
       return;
     }
@@ -106,14 +113,18 @@ export default function UserForm({
       if (response.ok) {
         const result = await response.json();
 
+        if (checkId !== emailCheckId.current) {
+          return;
+        }
+
         if (result.exists) {
           setClientErrors((prev) => ({
             ...prev,
-            email: t('validation.fields.email.unique_custom'),
+            email: t('validation.user.email.unique_custom'),
           }));
         } else {
           setClientErrors((prev) => {
-            if (prev.email === t('validation.fields.email.unique_custom')) {
+            if (prev.email === t('validation.user.email.unique_custom')) {
               const copy = { ...prev };
               delete copy.email;
 
@@ -136,6 +147,12 @@ export default function UserForm({
     const rules: Record<string, string> = {
       user_name: 'required|min:3|max:255',
       email: 'required|email|max:50',
+      first_name: 'max:50',
+      middle_name: 'max:50',
+      last_name: 'max:50',
+      mobile: 'max:15',
+      intro: 'max:255',
+      profile: 'max:65535',
     };
 
     if (!isEdit) {
@@ -172,7 +189,7 @@ export default function UserForm({
         {isEdit ? t('users.editTitle') : t('users.createTitle')}
       </h2>
 
-      <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
         <div className="space-y-4">
           {/* Username */}
           <InputField
@@ -238,21 +255,21 @@ export default function UserForm({
             error={errors.host}
           />
           <InputField id="first_name" name="first_name" label={t('users.first_name')} maxLength={50}
-            value={data.first_name} onChange={(e) => handleFieldChange('first_name', e.target.value)} error={errors.first_name} />
+            value={data.first_name} onChange={(e) => handleFieldChange('first_name', e.target.value)} error={clientErrors.first_name || (!touchedFields.first_name && errors.first_name) || undefined} />
           <InputField id="middle_name" name="middle_name" label={t('users.middle_name')} maxLength={50}
-            value={data.middle_name} onChange={(e) => handleFieldChange('middle_name', e.target.value)} error={errors.middle_name} />
+            value={data.middle_name} onChange={(e) => handleFieldChange('middle_name', e.target.value)} error={clientErrors.middle_name || (!touchedFields.middle_name && errors.middle_name) || undefined} />
           <InputField id="last_name" name="last_name" label={t('users.last_name')} maxLength={50}
-            value={data.last_name} onChange={(e) => handleFieldChange('last_name', e.target.value)} error={errors.last_name} />
+            value={data.last_name} onChange={(e) => handleFieldChange('last_name', e.target.value)} error={clientErrors.last_name || (!touchedFields.last_name && errors.last_name) || undefined} />
           <InputField id="mobile" name="mobile" label={t('users.mobile')} maxLength={15}
-            value={data.mobile} onChange={(e) => handleFieldChange('mobile', e.target.value)} error={errors.mobile} />
+            value={data.mobile} onChange={(e) => handleFieldChange('mobile', e.target.value)} error={clientErrors.mobile || (!touchedFields.mobile && errors.mobile) || undefined} />
           <InputField id="intro" name="intro" label={t('users.intro')} maxLength={255}
-            value={data.intro} onChange={(e) => handleFieldChange('intro', e.target.value)} error={errors.intro} />
+            value={data.intro} onChange={(e) => handleFieldChange('intro', e.target.value)} error={clientErrors.intro || (!touchedFields.intro && errors.intro) || undefined} />
           <div>
             <label htmlFor="profile" className="block text-sm font-medium">{t('users.profile')}</label>
             <textarea id="profile" name="profile" maxLength={65535} value={data.profile}
               onChange={(e) => handleFieldChange('profile', e.target.value)}
               className="mt-2 w-full rounded-lg border border-zinc-300 p-3 dark:border-zinc-700 dark:bg-zinc-900" />
-            {errors.profile && <p className="text-sm text-red-600">{errors.profile}</p>}
+            {(clientErrors.profile || (!touchedFields.profile && errors.profile)) && <p className="text-sm text-red-600">{clientErrors.profile || errors.profile}</p>}
           </div>
         </div>
 

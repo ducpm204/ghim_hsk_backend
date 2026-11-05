@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { usePage } from '@inertiajs/react';
+import { useSyncExternalStore } from 'react';
 import en from '../locales/en';
 import ja from '../locales/ja';
 import vi from '../locales/vi';
@@ -23,7 +24,7 @@ if (typeof window !== 'undefined') {
   const htmlLang = document.documentElement.lang as LocaleType | null;
   const initialLocale = cookieLocale || savedLocale || htmlLang || 'ja';
 
-  currentLocale = initialLocale;
+  currentLocale = ['en', 'ja', 'vi'].includes(initialLocale) ? initialLocale : 'ja';
 
   // Sync cookie if not set or out of sync
   if (!cookieLocale || cookieLocale !== initialLocale) {
@@ -56,7 +57,11 @@ export function t(
   key: string,
   params?: Record<string, string | number>,
 ): string {
-  const dictionary = locales[currentLocale] || locales['ja'];
+  return translate(currentLocale, key, params);
+}
+
+function translate(locale: LocaleType, key: string, params?: Record<string, string | number>): string {
+  const dictionary = locales[locale] || locales['ja'];
   const parts = key.split('.');
   let result = dictionary;
 
@@ -85,20 +90,19 @@ export function t(
   return result;
 }
 
+function subscribeLocale(onChange: () => void) {
+  window.addEventListener('localeChange', onChange);
+
+  return () => window.removeEventListener('localeChange', onChange);
+}
+
 export function useTranslation() {
-  const [localeState, setLocaleState] = useState<LocaleType>(currentLocale);
-
-  useEffect(() => {
-    const handleLocaleChange = () => {
-      setLocaleState(getLocale());
-    };
-    window.addEventListener('localeChange', handleLocaleChange);
-
-    return () => window.removeEventListener('localeChange', handleLocaleChange);
-  }, []);
+  const { locale } = usePage().props;
+  const serverLocale = typeof locale === 'string' && locale in locales ? locale as LocaleType : 'ja';
+  const localeState = useSyncExternalStore(subscribeLocale, getLocale, () => serverLocale);
 
   return {
-    t,
+    t: (key: string, params?: Record<string, string | number>) => translate(localeState, key, params),
     locale: localeState,
     setLocale,
   };

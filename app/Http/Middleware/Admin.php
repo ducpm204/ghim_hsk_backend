@@ -30,7 +30,7 @@ class Admin
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('admin.login.index')->withErrors(['email' => __('auth.status_blocked')]);
+            return redirect()->route('admin.login.index')->withErrors(['email' => __('admin::auth.status_blocked')]);
         }
 
         return $next($request);

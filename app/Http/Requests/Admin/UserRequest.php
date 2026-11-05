@@ -14,7 +14,7 @@ class UserRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return auth('admin')->check();
     }
 
     /**
@@ -50,15 +50,16 @@ class UserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_name.required' => __('validation.user.name.required'),
-            'user_name.max' => __('validation.user.name.max'),
-            'email.required' => __('validation.user.email.required'),
-            'email.max' => __('validation.user.email.max'),
-            'email.email' => __('validation.user.email.email'),
-            'email.unique' => __('validation.user.email.unique'),
-            'password.required' => __('validation.user.password.required'),
-            'password.min' => __('validation.user.password.min'),
-            'password.max' => __('validation.user.password.max'),
+            'user_name.required' => __('admin::user.name.required'),
+            'user_name.min' => __('admin::user.name.min'),
+            'user_name.max' => __('admin::user.name.max'),
+            'email.required' => __('admin::user.email.required'),
+            'email.max' => __('admin::user.email.max'),
+            'email.email' => __('admin::user.email.email'),
+            'email.unique' => __('admin::user.email.unique'),
+            'password.required' => __('admin::user.password.required'),
+            'password.min' => __('admin::user.password.min'),
+            'password.max' => __('admin::user.password.max'),
         ];
     }
 }

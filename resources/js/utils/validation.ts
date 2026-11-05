@@ -91,10 +91,10 @@ export function validate(
           (typeof value === 'string' && value.trim() === '');
       } else if (ruleName === 'max') {
         const limit = parseInt(ruleArg, 10);
-        hasError = typeof value === 'string' && value.length > limit;
+        hasError = typeof value === 'string' && Array.from(value).length > limit;
       } else if (ruleName === 'min') {
         const limit = parseInt(ruleArg, 10);
-        hasError = typeof value === 'string' && value.length < limit;
+        hasError = typeof value === 'string' && Array.from(value).length < limit;
       } else if (ruleName === 'email') {
         if (value && typeof value === 'string' && value.trim() !== '') {
           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -112,8 +112,14 @@ export function validate(
       }
 
       if (hasError) {
+        if (ruleName === 'min' || ruleName === 'max') {
+          errors[field] = t(`validation.${ruleName}`, { limit: ruleArg });
+          break;
+        }
+
+        const messageField = field === 'user_name' ? 'name' : field;
         const fieldMsgs =
-          messError.en.fields[field as keyof typeof messError.en.fields];
+          messError.en.fields[messageField as keyof typeof messError.en.fields];
 
         if (fieldMsgs) {
           const msg = fieldMsgs[ruleName as keyof typeof fieldMsgs];
@@ -123,6 +129,9 @@ export function validate(
             break; // Stop evaluating further rules for this field
           }
         }
+
+        errors[field] = t('validation.required');
+        break;
       }
     }
   }
