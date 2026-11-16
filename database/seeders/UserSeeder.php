@@ -20,7 +20,8 @@ class UserSeeder extends Seeder
                 'email' => 'user1@example.com',
                 'password_hash' => Hash::make('password'),
                 'host' => false,
-                'registered_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ]
         );
     }

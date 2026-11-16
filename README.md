@@ -29,3 +29,12 @@ $ npm run dev or npm run build or yarn build
 
 # and repeat generate mixing
 $ pnpm dev
+
+## API documentation
+
+Run `php artisan l5-swagger:generate`, 
+then 
+`php artisan serve` 
+and open [Swagger UI](http://127.0.0.1:8000/api/documentation).
+The UI and [OpenAPI JSON](http://127.0.0.1:8000/docs) are available in the `local` and `testing` environments.
+

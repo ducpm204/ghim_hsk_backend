@@ -10,6 +10,7 @@
 /resources/js/wayfinder
 /storage/*.key
 /storage/pail
+/storage/api-docs
 /vendor
 .env
 .env.test

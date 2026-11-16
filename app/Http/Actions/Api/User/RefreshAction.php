@@ -16,6 +16,17 @@ final class RefreshAction extends BaseController
         private readonly LoginActionResponder $responder,
     ) {}
 
+    /**
+     * @OA\Post(
+     *     path="/refresh",
+     *     tags={"Auth"},
+     *     summary="Rotate a JWT",
+     *     description="Send the current JWT as a Bearer token. Expired tokens can be refreshed within the refresh window.",
+     *     operationId="refreshToken",
+     *
+     *     @OA\Response(response=200, ref="#/components/responses/TokenResult")
+     * )
+     */
     public function __invoke(): LoginActionResource
     {
         return ($this->responder)(($this->useCase)());

@@ -35,6 +35,18 @@ class LoginAction extends BaseController
 
 
     //api code 1000
+    /**
+     * @OA\Post(
+     *     path="/auth/login",
+     *     tags={"Auth"},
+     *     summary="Sign in",
+     *     operationId="login",
+     *     security={},
+     *     @OA\RequestBody(required=true, @OA\JsonContent(ref="#/components/schemas/LoginRequest")),
+     *     @OA\Response(response=200, ref="#/components/responses/TokenResult"),
+     *     @OA\Response(response=422, ref="#/components/responses/ValidationError")
+     * )
+     */
     public function __invoke(LoginRequest $request): LoginActionResource
     {
         // Execute useCase

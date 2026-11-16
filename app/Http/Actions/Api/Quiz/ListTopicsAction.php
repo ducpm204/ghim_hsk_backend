@@ -16,6 +16,35 @@ final class ListTopicsAction extends BaseController
         private readonly ListTopicsResponder $responder,
     ) {}
 
+    /**
+     * @OA\Get(
+     *     path="/topics",
+     *     tags={"Quizzes"},
+     *     summary="List active topics",
+     *     operationId="listTopics",
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Active topics or an API error.",
+     *
+     *         @OA\JsonContent(
+     *             oneOf={
+     *
+     *                 @OA\Schema(
+     *                     required={"data"},
+     *                     type="object",
+     *
+     *                     @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/Topic"))
+     *                 ),
+     *
+     *                 @OA\Schema(ref="#/components/schemas/ApiError")
+     *             }
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, ref="#/components/responses/Unauthorized")
+     * )
+     */
     public function __invoke(): AnonymousResourceCollection
     {
         return ($this->responder)(($this->useCase)());
