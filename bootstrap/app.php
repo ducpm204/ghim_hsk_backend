@@ -11,6 +11,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -54,7 +55,18 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (ThrottleRequestsException $exception, Request $request): ?RedirectResponse {
+            if (! $request->routeIs('admin.login.store') || ! $request->header('X-Inertia')) {
+                return null;
+            }
+
+            $seconds = (int) ($exception->getHeaders()['Retry-After'] ?? 60);
+
+            return redirect()->route('admin.login.index')
+                ->withErrors(['email' => __('admin::auth.throttle', ['seconds' => $seconds])])
+                ->withInput($request->only('email'));
+        });
+
         $exceptions->render(function (Exception $e, Request $request) {
             if ($request->is('api/*')) {
                 $statusCode = 500;

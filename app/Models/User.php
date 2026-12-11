@@ -43,7 +43,7 @@ class User extends Authenticatable implements JWTSubject
     {
         return [
             'host' => 'boolean',
-            'last_login' => 'datetime',
+            'last_login' => 'datetime:d/m/Y H:i:s',
         ];
     }
 

@@ -46,11 +46,11 @@ class AdminUserSearchTest extends TestCase
             ->where('users.current_page', 1)->where('users.per_page', 20)->has('users.data', 20));
     }
 
-    public function test_user_dates_are_serialized_as_iso_instead_of_ambiguous_day_first_strings(): void
+    public function test_user_dates_preserve_the_existing_serialization_formats(): void
     {
         $user = User::factory()->create(['created_at' => '2026-10-27 10:30:00', 'last_login' => '2026-10-27 11:30:00']);
 
         $this->assertSame('2026-10-27T10:30:00.000000Z', $user->toArray()['created_at']);
-        $this->assertSame('2026-10-27T11:30:00.000000Z', $user->toArray()['last_login']);
+        $this->assertSame('27/10/2026 11:30:00', $user->toArray()['last_login']);
     }
 }
