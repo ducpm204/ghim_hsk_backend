@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\UserRequest;
 use App\Models\AdminActivity;
 use App\Models\User;
 use App\Repositories\User\UserInterface;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -117,12 +118,15 @@ class UserController extends BaseController
     /**
      * AJAX endpoint to check if an email already exists.
      */
-    public function checkEmail(Request $request)
+    public function checkEmail(Request $request): JsonResponse
     {
-        $email = $request->input('email');
-        $excludeId = $request->input('id');
+        $data = $request->validate([
+            'email' => ['bail', 'required', 'string', 'email', 'max:50'],
+            'id' => ['bail', 'nullable', 'integer', 'min:1', 'exists:users,id'],
+        ]);
 
-        $exists = $this->user->emailExists($email, $excludeId ? (int) $excludeId : null);
+        $excludeId = isset($data['id']) ? (int) $data['id'] : null;
+        $exists = $this->user->emailExists($data['email'], $excludeId);
 
         return response()->json([
             'exists' => $exists,
