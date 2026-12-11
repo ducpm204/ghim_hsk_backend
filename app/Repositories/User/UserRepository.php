@@ -38,14 +38,14 @@ class UserRepository implements UserInterface
         }
 
         // Merge sorting parameters for compatibility with ColumnSortable
-        $sort = $request['sort'] ?? 'updated_at';
+        $sort = $request['sort'] ?? 'created_at';
         $direction = $request['direction'] ?? 'desc';
 
         request()->merge([
             'sort' => $sort,
             'direction' => $direction,
         ]);
-        $users = $userBuilder->sortable(['updated_at' => 'desc'])->paginate($newSizeLimit)->withQueryString();
+        $users = $userBuilder->sortable(['created_at' => 'desc'])->paginate($newSizeLimit)->withQueryString();
 
         // Check if the current page has no results but there are records overall
         if ($users->isEmpty() && $users->total() > 0) {

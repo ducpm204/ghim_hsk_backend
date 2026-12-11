@@ -30,12 +30,13 @@ final class ApiAuthTest extends TestCase
             ->assertJsonPath('data.status_code', 201)
             ->assertJsonPath('data.user.user_name', 'new_student')
             ->assertJsonPath('data.user.host', false)
+            ->assertJsonStructure(['data' => ['user' => ['created_at']]])
             ->assertJsonMissingPath('data.user.password_hash');
 
         $user = User::query()->where('user_name', 'new_student')->firstOrFail();
         $this->assertTrue(Hash::check('secret123', $user->password_hash));
         $this->assertNotSame(900, $user->id);
-        $this->assertNotNull($user->registered_at);
+        $this->assertNotNull($user->created_at);
 
         $this->postJson('/api/v1/auth/login', [
             'user_name' => 'new_student',

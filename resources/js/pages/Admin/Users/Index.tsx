@@ -17,7 +17,7 @@ interface User {
   mobile: string | null;
   host: boolean;
   email: string;
-  registered_at: string;
+  created_at: string | null;
   last_login: string | null;
 }
 
@@ -244,7 +244,7 @@ export default function Index({ users, filters }: UsersProps) {
                   { label: t('users.host'), field: 'host' },
                   {
                     label: t('common.createdAt'),
-                    field: 'registered_at',
+                    field: 'created_at',
                   },
                   {
                     label: t('users.last_login'),
@@ -286,7 +286,7 @@ export default function Index({ users, filters }: UsersProps) {
                       {user.host ? t('users.quizHost') : t('users.learner')}
                     </td>
                     <td className="px-3 text-zinc-500 dark:text-zinc-500">
-                      {formatDateTime(user.registered_at)}
+                      {formatDateTime(user.created_at)}
                     </td>
                     <td className="px-3 text-zinc-500 dark:text-zinc-500">
                       {user.last_login

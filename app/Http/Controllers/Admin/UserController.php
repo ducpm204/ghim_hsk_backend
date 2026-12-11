@@ -33,7 +33,7 @@ class UserController extends BaseController
                 'search' => $request->input('free_word') ?? $request->input('search'),
                 'host' => $request->input('host'),
                 'per_page' => $users->perPage(),
-                'sort' => $request->input('sort', 'registered_at'),
+                'sort' => $request->input('sort', 'created_at'),
                 'direction' => $request->input('direction', 'desc'),
             ],
         ]);

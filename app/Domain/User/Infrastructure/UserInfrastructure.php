@@ -42,7 +42,6 @@ class UserInfrastructure implements UserRepository
         $user->email = $request->input('email');
         $user->password_hash = Hash::make($request->input('password'));
         $user->host = $request->boolean('host');
-        $user->registered_at = now();
         $user->intro = $request->input('intro');
         $user->profile = $request->input('profile');
 

@@ -22,7 +22,7 @@ interface Props {
     user_name: string;
     email: string;
     host: boolean;
-    registered_at: string;
+    created_at: string | null;
   }[];
   missedQuestions: {
     id: number;
@@ -177,7 +177,7 @@ export default function Index({
               </Link>
               <span>{user.email}</span>
               <span>{t(user.host ? 'users.quizHost' : 'users.learner')}</span>
-              <time>{formatDateTime(user.registered_at)}</time>
+              <time>{formatDateTime(user.created_at)}</time>
             </div>
           ))}
         </div>

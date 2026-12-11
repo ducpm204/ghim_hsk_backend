@@ -17,8 +17,6 @@ class User extends Authenticatable implements JWTSubject
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes, Sortable;
 
-    public $timestamps = false;
-
     protected $fillable = [
         'user_name',
         'first_name',
@@ -28,7 +26,6 @@ class User extends Authenticatable implements JWTSubject
         'email',
         'password_hash',
         'host',
-        'registered_at',
         'last_login',
         'intro',
         'profile',
@@ -46,7 +43,6 @@ class User extends Authenticatable implements JWTSubject
     {
         return [
             'host' => 'boolean',
-            'registered_at' => 'datetime:d/m/Y H:i:s',
             'last_login' => 'datetime:d/m/Y H:i:s',
         ];
     }

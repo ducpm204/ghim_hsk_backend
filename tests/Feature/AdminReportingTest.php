@@ -95,9 +95,9 @@ class AdminReportingTest extends TestCase
     {
         $this->loginAdmin();
         $this->travelTo(CarbonImmutable::parse('2026-10-27 12:00:00'));
-        $host = User::factory()->create(['host' => true, 'registered_at' => now()]);
-        $learner = User::factory()->create(['registered_at' => now()->subDay()]);
-        User::factory()->create(['registered_at' => '2026-04-01 12:00:00']);
+        $host = User::factory()->create(['host' => true, 'created_at' => now()]);
+        $learner = User::factory()->create(['created_at' => now()->subDay()]);
+        User::factory()->create(['created_at' => '2026-04-01 12:00:00']);
         $quiz = Quiz::factory()->for($host, 'host')->create(['title' => 'Published', 'published' => true, 'created_at' => now()]);
         Quiz::factory()->for($host, 'host')->create(['published' => false, 'created_at' => '2026-09-15 12:00:00']);
         $archived = Quiz::factory()->for($host, 'host')->create(['published' => true]);

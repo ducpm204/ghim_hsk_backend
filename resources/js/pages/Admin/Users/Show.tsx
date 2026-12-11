@@ -18,7 +18,7 @@ interface User {
   profile: string | null;
 
   email: string;
-  registered_at: string;
+  created_at: string | null;
   last_login: string | null;
 }
 
@@ -163,7 +163,7 @@ export default function Show({ user }: ShowProps) {
                 {t('common.createdAt')}
               </span>
               <span className="w-full text-sm font-semibold text-zinc-900 sm:w-2/3 dark:text-white">
-                {formatDateTime(user.registered_at)}
+                {formatDateTime(user.created_at)}
               </span>
             </div>
 

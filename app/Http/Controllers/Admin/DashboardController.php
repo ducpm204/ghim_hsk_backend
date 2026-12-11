@@ -29,7 +29,7 @@ final class DashboardController
 
         $start = now()->startOfMonth()->subMonths(5);
         $counts = [
-            'users' => $this->dailyCounts(User::query(), 'registered_at', $start->toDateTimeString()),
+            'users' => $this->dailyCounts(User::query(), 'created_at', $start->toDateTimeString()),
             'quizzes' => $this->dailyCounts(Quiz::query(), 'created_at', $start->toDateTimeString()),
             'takes' => $this->dailyCounts(Take::query(), 'created_at', $start->toDateTimeString()),
             'completedTakes' => $this->dailyCounts(Take::query()->where('status', TakeStatus::COMPLETED), 'finished_at', $start->toDateTimeString()),
@@ -79,10 +79,10 @@ final class DashboardController
                 'completedTakes' => (int) $takes->completed,
                 'averageScore' => $takes->average_score === null ? null : round((float) $takes->average_score, 2),
             ],
-            'recentUsers' => User::query()->orderByDesc('registered_at')->orderByDesc('id')->limit(5)
-                ->get(['id', 'user_name', 'email', 'host', 'registered_at'])->map(fn (User $user): array => [
+            'recentUsers' => User::query()->orderByDesc('created_at')->orderByDesc('id')->limit(5)
+                ->get(['id', 'user_name', 'email', 'host', 'created_at'])->map(fn (User $user): array => [
                     'id' => $user->id, 'user_name' => $user->user_name, 'email' => $user->email,
-                    'host' => $user->host, 'registered_at' => $user->registered_at?->toIso8601String(),
+                    'host' => $user->host, 'created_at' => $user->created_at?->toIso8601String(),
                 ]),
             'monthlyGrowth' => $monthlyGrowth,
             'dailyTrend' => $dailyTrend,

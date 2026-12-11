@@ -1,5 +1,6 @@
 <?php
 
+use App\Components\PhpDocSwaggerBuilderFactory;
 use App\Http\Middleware\AllowLocalApiDocumentation;
 
 return [
@@ -17,6 +18,9 @@ return [
             'paths' => [
                 'docs_json' => 'api-docs.json',
                 'annotations' => [app_path('Http/Actions/Api')],
+            ],
+            'scanOptions' => [
+                'builder_factory' => PhpDocSwaggerBuilderFactory::class,
             ],
         ],
     ],

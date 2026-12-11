@@ -23,7 +23,7 @@ class AdminUserManagementTest extends TestCase
         $this->post('/admin/users', $data)->assertRedirectToRoute('admin.users.index')->assertSessionHasNoErrors();
 
         $user = User::where('email', $data['email'])->firstOrFail();
-        $this->assertSame(now()->toDateTimeString(), $user->registered_at->toDateTimeString());
+        $this->assertSame(now()->toDateTimeString(), $user->created_at->toDateTimeString());
         $this->assertTrue(Hash::check($data['password'], $user->password_hash));
         $this->assertDatabaseHas('admin_activities', ['subject_id' => $user->id, 'action' => 'created']);
     }
@@ -92,10 +92,10 @@ class AdminUserManagementTest extends TestCase
     {
         $this->withoutVite();
         $this->actingAs(Admin::factory()->create(), 'admin');
-        User::factory()->create(['registered_at' => '2026-01-01 00:00:00']);
-        $newest = User::factory()->create(['registered_at' => '2026-02-01 00:00:00']);
+        User::factory()->create(['created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-03-01 00:00:00']);
+        $newest = User::factory()->create(['created_at' => '2026-02-01 00:00:00', 'updated_at' => '2026-02-01 00:00:00']);
 
         $this->get('/admin/users')->assertInertia(fn (Assert $page) => $page
-            ->where('users.data.0.id', $newest->id)->where('filters.sort', 'registered_at'));
+            ->where('users.data.0.id', $newest->id)->where('filters.sort', 'created_at'));
     }
 }

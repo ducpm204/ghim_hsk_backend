@@ -175,7 +175,6 @@ namespace App\Http\Actions\Api;
  *             @OA\Property(property="mobile", type="string", nullable=true),
  *             @OA\Property(property="intro", type="string", nullable=true),
  *             @OA\Property(property="profile", type="string", nullable=true),
- *             @OA\Property(property="registered_at", type="string", example="16/11/2026 12:00:00", nullable=true),
  *             @OA\Property(property="last_login", type="string", example="16/11/2026 12:00:00", nullable=true),
  *             @OA\Property(property="created_at", type="string", format="date-time", nullable=true),
  *             @OA\Property(property="updated_at", type="string", format="date-time", nullable=true),
