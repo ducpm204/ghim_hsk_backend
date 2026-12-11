@@ -55,6 +55,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['old_password']);
+
         $exceptions->render(function (ThrottleRequestsException $exception, Request $request): ?RedirectResponse {
             if (! $request->routeIs('admin.login.store') || ! $request->header('X-Inertia')) {
                 return null;
