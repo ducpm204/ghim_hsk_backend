@@ -76,9 +76,9 @@ class UserRepository implements UserInterface
     {
         if (isset($data['password']) && ! empty($data['password'])) {
             $data['password_hash'] = Hash::make($data['password']);
-        } else {
-            unset($data['password']);
         }
+
+        unset($data['password']);
 
         return $user->forceFill($data)->save();
     }

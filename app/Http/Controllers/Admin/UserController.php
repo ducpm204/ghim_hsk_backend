@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Repositories\User\UserInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class UserController extends BaseController
@@ -25,6 +26,15 @@ class UserController extends BaseController
      */
     public function index(Request $request)
     {
+        $request->validate([
+            'free_word' => ['nullable', 'string', 'max:255'],
+            'search' => ['nullable', 'string', 'max:255'],
+            'host' => ['nullable', 'boolean'],
+            'sort' => ['sometimes', Rule::in(['user_name', 'email', 'mobile', 'host', 'created_at', 'last_login'])],
+            'direction' => ['sometimes', Rule::in(['asc', 'desc'])],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
+
         $users = $this->user->get($request->all());
         $request->session()->put('admin_users_index_url', $request->fullUrl());
 
