@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             TopicSeeder::class,
             Hsk2026VocabularySeeder::class,
+            DialogueLessonSeeder::class,
         ]);
     }
 }

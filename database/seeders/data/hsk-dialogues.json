@@ -1,0 +1,242 @@
+{
+  "source": {
+    "name": "Bộ hội thoại luyện tiếng Trung tự biên soạn",
+    "origin": "original",
+    "url": null,
+    "license": "MIT",
+    "license_file": "hsk-dialogues.LICENSE",
+    "hsk_version": "2026",
+    "notes": "Nội dung soạn mới, không trích giáo trình hoặc dataset bên thứ ba. Đã biên tập bằng AI về ngữ cảnh, pinyin, nghĩa tiếng Việt và độ khó; đã giảm các từ vượt cấp phát hiện trong bộ từ vựng HSK 2026 hiện có của dự án. Cấp HSK vẫn là mục tiêu luyện tập dự kiến vì bộ từ tham chiếu chưa đầy đủ và việc phân cấp ngữ pháp chưa được xác nhận theo toàn bộ đề cương chính thức. Tên riêng như 小明, 小安, 小林, 中国, 越南 và 北京 được dùng theo ngữ cảnh. Các bài giữ trạng thái nháp để nghe duyệt audio trước khi công bố. Pinyin dùng thanh từ điển của 一, 不 và thanh nhẹ trong cách đọc phổ thông; biến điệu khi nói được giải thích riêng ở ghi chú.",
+    "review": {
+      "reviewed_on": "2026-12-12",
+      "reviewer": "AI editorial review",
+      "status": "text_reviewed",
+      "level_alignment": "provisional",
+      "vocabulary_reference": "hsk2026-vocabulary.json",
+      "pronunciation_reference": "https://pressbooks.uiowa.edu/zheng/",
+      "audio_reviewed": false
+    }
+  },
+  "lessons": [
+    {
+      "slug": "hsk-dialogue-1-introductions",
+      "title": "Làm quen với bạn mới",
+      "hsk_level": 1,
+      "topic": "study",
+      "description": "Hai người bạn mới gặp nhau, hỏi tên và giới thiệu mình đến từ nước nào. 越南 (Yuènán) nghĩa là Việt Nam, là tên riêng bổ sung cho ngữ cảnh.",
+      "learning_objectives": ["Chào hỏi và hỏi tên bằng 叫什么名字.", "Giới thiệu quốc tịch bằng 是 và 人.", "Luyện nối hai âm tiết thanh 3 trong 你好."],
+      "speakers": [{"code": "A", "name": "小明", "role_vi": "Người bạn Trung Quốc"}, {"code": "B", "name": "小安", "role_vi": "Người bạn Việt Nam"}],
+      "lines": [
+        {"speaker": "A", "text": "你好！", "pinyin": "Nǐ hǎo!", "translation_vi": "Xin chào!", "pronunciation_note_vi": "Khi nói liền hai thanh 3 trong 你好, âm tiết đầu thường được đọc gần thanh 2: ní hǎo."},
+        {"speaker": "B", "text": "你好！你叫什么名字？", "pinyin": "Nǐ hǎo! Nǐ jiào shénme míngzi?", "translation_vi": "Xin chào! Bạn tên là gì?"},
+        {"speaker": "A", "text": "我叫小明。你呢？", "pinyin": "Wǒ jiào Xiǎomíng. Nǐ ne?", "translation_vi": "Tôi tên là Tiểu Minh. Còn bạn?"},
+        {"speaker": "B", "text": "我叫小安。", "pinyin": "Wǒ jiào Xiǎo'ān.", "translation_vi": "Tôi tên là Tiểu An."},
+        {"speaker": "A", "text": "你是越南人吗？", "pinyin": "Nǐ shì Yuènán rén ma?", "translation_vi": "Bạn là người Việt Nam phải không?"},
+        {"speaker": "B", "text": "是，我是越南人。你呢？", "pinyin": "Shì, wǒ shì Yuènán rén. Nǐ ne?", "translation_vi": "Đúng, tôi là người Việt Nam. Còn bạn?"},
+        {"speaker": "A", "text": "我是中国人。很高兴认识你！", "pinyin": "Wǒ shì Zhōngguó rén. Hěn gāoxìng rènshi nǐ!", "translation_vi": "Tôi là người Trung Quốc. Rất vui được làm quen với bạn!"},
+        {"speaker": "B", "text": "我也很高兴认识你！", "pinyin": "Wǒ yě hěn gāoxìng rènshi nǐ!", "translation_vi": "Tôi cũng rất vui được làm quen với bạn!"}
+      ]
+    },
+    {
+      "slug": "hsk-dialogue-1-family",
+      "title": "Gia đình của bạn",
+      "hsk_level": 1,
+      "topic": "daily-life",
+      "description": "Hai người bạn hỏi về số thành viên và công việc của người thân.",
+      "learning_objectives": ["Hỏi số thành viên bằng 几口人.", "Giới thiệu người thân và nghề nghiệp.", "Luyện thanh nhẹ trong 爸爸 và 妈妈."],
+      "speakers": [{"code": "A", "name": "小安", "role_vi": "Người hỏi"}, {"code": "B", "name": "小明", "role_vi": "Người giới thiệu gia đình"}],
+      "lines": [
+        {"speaker": "A", "text": "你家有几口人？", "pinyin": "Nǐ jiā yǒu jǐ kǒu rén?", "translation_vi": "Gia đình bạn có mấy người?"},
+        {"speaker": "B", "text": "我家有三口人：爸爸、妈妈和我。", "pinyin": "Wǒ jiā yǒu sān kǒu rén: bàba, māma hé wǒ.", "translation_vi": "Gia đình tôi có ba người: bố, mẹ và tôi.", "pronunciation_note_vi": "Âm tiết thứ hai của 爸爸 và 妈妈 đọc nhẹ, ngắn hơn âm tiết đầu."},
+        {"speaker": "A", "text": "你爸爸是老师吗？", "pinyin": "Nǐ bàba shì lǎoshī ma?", "translation_vi": "Bố bạn là giáo viên phải không?"},
+        {"speaker": "B", "text": "不是，他是医生。", "pinyin": "Bù shì, tā shì yīshēng.", "translation_vi": "Không, bố tôi là bác sĩ.", "pronunciation_note_vi": "不 đứng trước thanh 4 của 是 được đọc thành bú trong lời nói: bú shì. Pinyin chính vẫn giữ bù để nhận diện thanh gốc."},
+        {"speaker": "A", "text": "你妈妈呢？", "pinyin": "Nǐ māma ne?", "translation_vi": "Còn mẹ bạn thì sao?"},
+        {"speaker": "B", "text": "她是老师。", "pinyin": "Tā shì lǎoshī.", "translation_vi": "Mẹ tôi là giáo viên."}
+      ]
+    },
+    {
+      "slug": "hsk-dialogue-1-drinks",
+      "title": "Mời bạn uống nước",
+      "hsk_level": 1,
+      "topic": "food",
+      "description": "Một người mời bạn uống nước khi đến chơi nhà.",
+      "learning_objectives": ["Nói mong muốn với 想喝.", "Mời đồ uống bằng 给你一杯水.", "Phân biệt âm đầu ch trong 茶 và sh trong 水."],
+      "speakers": [{"code": "A", "name": "小明", "role_vi": "Chủ nhà"}, {"code": "B", "name": "小安", "role_vi": "Khách"}],
+      "lines": [
+        {"speaker": "A", "text": "你想喝什么？", "pinyin": "Nǐ xiǎng hē shénme?", "translation_vi": "Bạn muốn uống gì?"},
+        {"speaker": "B", "text": "我想喝茶。", "pinyin": "Wǒ xiǎng hē chá.", "translation_vi": "Tôi muốn uống trà."},
+        {"speaker": "A", "text": "对不起，我没有茶。", "pinyin": "Duìbuqǐ, wǒ méiyǒu chá.", "translation_vi": "Xin lỗi, tôi không có trà."},
+        {"speaker": "B", "text": "没关系。我喝水。", "pinyin": "Méi guānxi. Wǒ hē shuǐ.", "translation_vi": "Không sao. Tôi uống nước."},
+        {"speaker": "A", "text": "给你一杯水。", "pinyin": "Gěi nǐ yī bēi shuǐ.", "translation_vi": "Một cốc nước của bạn đây.", "pronunciation_note_vi": "杯 (bēi) là lượng từ cho cốc đồ uống. 一 đứng trước thanh 1 của 杯 được đọc thành yì: yì bēi."},
+        {"speaker": "B", "text": "谢谢你！", "pinyin": "Xièxie nǐ!", "translation_vi": "Cảm ơn bạn!"}
+      ]
+    },
+    {
+      "slug": "hsk-dialogue-1-time",
+      "title": "Mấy giờ vào lớp?",
+      "hsk_level": 1,
+      "topic": "study",
+      "description": "Hai học viên hỏi giờ và thời gian bắt đầu học.",
+      "learning_objectives": ["Hỏi giờ bằng 几点.", "Nói giờ và phút.", "Phân biệt j trong 几 và zh trong 钟."],
+      "speakers": [{"code": "A", "name": "小安", "role_vi": "Học viên"}, {"code": "B", "name": "小明", "role_vi": "Bạn cùng lớp"}],
+      "lines": [
+        {"speaker": "A", "text": "现在几点？", "pinyin": "Xiànzài jǐ diǎn?", "translation_vi": "Bây giờ là mấy giờ?"},
+        {"speaker": "B", "text": "现在八点十分。", "pinyin": "Xiànzài bā diǎn shí fēn.", "translation_vi": "Bây giờ là tám giờ mười phút."},
+        {"speaker": "A", "text": "我们几点上课？", "pinyin": "Wǒmen jǐ diǎn shàng kè?", "translation_vi": "Mấy giờ chúng ta vào lớp?"},
+        {"speaker": "B", "text": "八点三十分。", "pinyin": "Bā diǎn sānshí fēn.", "translation_vi": "Tám giờ ba mươi phút."},
+        {"speaker": "A", "text": "还有二十分钟。", "pinyin": "Hái yǒu èrshí fēnzhōng.", "translation_vi": "Còn hai mươi phút nữa."},
+        {"speaker": "B", "text": "我们去上课吧。", "pinyin": "Wǒmen qù shàng kè ba.", "translation_vi": "Chúng ta đi học thôi.", "pronunciation_note_vi": "吧 đọc thanh nhẹ, ngắn và nhẹ ở cuối lời đề nghị; không đọc thành bā."}
+      ]
+    },
+    {
+      "slug": "hsk-dialogue-2-ordering-food",
+      "title": "Gọi món ở quán ăn",
+      "hsk_level": 2,
+      "topic": "food",
+      "description": "Khách gọi cơm, cá và nước, sau đó hỏi giá và thanh toán.",
+      "learning_objectives": ["Gọi món với 要 và gọi thêm đồ uống bằng 再来一杯.", "Hỏi giá bằng 多少钱.", "Luyện cách đọc 一杯 và 一下 khi nói liền."],
+      "speakers": [{"code": "A", "name": "小安", "role_vi": "Khách"}, {"code": "B", "name": "服务员", "role_vi": "Nhân viên phục vụ"}],
+      "lines": [
+        {"speaker": "B", "text": "您好！您想吃什么？", "pinyin": "Nín hǎo! Nín xiǎng chī shénme?", "translation_vi": "Xin chào! Quý khách muốn ăn gì?"},
+        {"speaker": "A", "text": "我要米饭和鱼。", "pinyin": "Wǒ yào mǐfàn hé yú.", "translation_vi": "Cho tôi cơm và cá."},
+        {"speaker": "B", "text": "好的。您想喝点儿什么？", "pinyin": "Hǎo de. Nín xiǎng hē diǎnr shénme?", "translation_vi": "Vâng. Quý khách muốn uống gì?"},
+        {"speaker": "A", "text": "再来一杯水，谢谢。", "pinyin": "Zài lái yī bēi shuǐ, xièxie.", "translation_vi": "Cho tôi thêm một cốc nước, cảm ơn."},
+        {"speaker": "B", "text": "好的，请等一下。", "pinyin": "Hǎo de, qǐng děng yīxià.", "translation_vi": "Vâng, xin chờ một chút.", "pronunciation_note_vi": "一 trong 一下 đứng trước thanh 4 nên được đọc thành yí: yíxià. Với 一杯, 一 đứng trước thanh 1 nên đọc yì: yì bēi."},
+        {"speaker": "A", "text": "多少钱？", "pinyin": "Duōshao qián?", "translation_vi": "Bao nhiêu tiền vậy?"},
+        {"speaker": "B", "text": "二十块钱。", "pinyin": "Èrshí kuài qián.", "translation_vi": "Hai mươi tệ."},
+        {"speaker": "A", "text": "好，给您。", "pinyin": "Hǎo, gěi nín.", "translation_vi": "Vâng, gửi anh/chị."}
+      ]
+    },
+    {
+      "slug": "hsk-dialogue-2-shopping",
+      "title": "Chọn áo ở cửa hàng",
+      "hsk_level": 2,
+      "topic": "daily-life",
+      "description": "Khách hỏi màu, giá áo và chọn chiếc phù hợp.",
+      "learning_objectives": ["Hỏi màu sắc bằng 什么颜色.", "Nhận xét giá quá cao bằng 太贵了.", "Luyện thanh 4 liên tiếp trong 这件 và biến điệu của 一件."],
+      "speakers": [{"code": "A", "name": "小安", "role_vi": "Khách mua hàng"}, {"code": "B", "name": "售货员", "role_vi": "Nhân viên bán hàng"}],
+      "lines": [
+        {"speaker": "A", "text": "你好，我想买一件衣服。", "pinyin": "Nǐ hǎo, wǒ xiǎng mǎi yī jiàn yīfu.", "translation_vi": "Xin chào, tôi muốn mua một chiếc áo.", "pronunciation_note_vi": "一 đứng trước thanh 4 của 件 được đọc thành yí: yí jiàn. Âm tiết fu trong 衣服 đọc thanh nhẹ."},
+        {"speaker": "B", "text": "你喜欢什么颜色？", "pinyin": "Nǐ xǐhuan shénme yánsè?", "translation_vi": "Bạn thích màu gì?"},
+        {"speaker": "A", "text": "我喜欢白色。这件多少钱？", "pinyin": "Wǒ xǐhuan báisè. Zhè jiàn duōshao qián?", "translation_vi": "Tôi thích màu trắng. Chiếc này bao nhiêu tiền?"},
+        {"speaker": "B", "text": "这件一百八十块钱。", "pinyin": "Zhè jiàn yībǎi bāshí kuài qián.", "translation_vi": "Chiếc này một trăm tám mươi tệ."},
+        {"speaker": "A", "text": "太贵了。那件呢？", "pinyin": "Tài guì le. Nà jiàn ne?", "translation_vi": "Đắt quá. Còn chiếc kia thì sao?"},
+        {"speaker": "B", "text": "那件九十块钱。", "pinyin": "Nà jiàn jiǔshí kuài qián.", "translation_vi": "Chiếc kia chín mươi tệ."},
+        {"speaker": "A", "text": "好，我要那件。", "pinyin": "Hǎo, wǒ yào nà jiàn.", "translation_vi": "Được, tôi lấy chiếc kia."},
+        {"speaker": "B", "text": "好的，谢谢。", "pinyin": "Hǎo de, xièxie.", "translation_vi": "Vâng, cảm ơn bạn."}
+      ]
+    },
+    {
+      "slug": "hsk-dialogue-2-directions",
+      "title": "Hỏi đường đến ga tàu",
+      "hsk_level": 2,
+      "topic": "travel",
+      "description": "Người đi đường hỏi vị trí nhà ga và cách đi bộ đến đó.",
+      "learning_objectives": ["Hỏi đường bằng 怎么走 và xác nhận vị trí bằng 在……旁边.", "Nói khoảng cách bằng 离……远 và thời gian đi bộ bằng 分钟.", "Phân biệt âm đầu z trong 走 và ch trong 车."],
+      "speakers": [{"code": "A", "name": "小安", "role_vi": "Người hỏi đường"}, {"code": "B", "name": "小明", "role_vi": "Người chỉ đường"}],
+      "lines": [
+        {"speaker": "A", "text": "请问，火车站怎么走？", "pinyin": "Qǐngwèn, huǒchēzhàn zěnme zǒu?", "translation_vi": "Xin hỏi, đến ga tàu hỏa đi thế nào?"},
+        {"speaker": "B", "text": "往前走，火车站在学校旁边。", "pinyin": "Wǎng qián zǒu, huǒchēzhàn zài xuéxiào pángbiān.", "translation_vi": "Đi về phía trước, ga tàu ở bên cạnh trường học."},
+        {"speaker": "A", "text": "火车站离这里远吗？", "pinyin": "Huǒchēzhàn lí zhèlǐ yuǎn ma?", "translation_vi": "Ga tàu có xa đây không?"},
+        {"speaker": "B", "text": "不远，走路十分钟就到了。", "pinyin": "Bù yuǎn, zǒu lù shí fēnzhōng jiù dào le.", "translation_vi": "Không xa, đi bộ mười phút là tới."},
+        {"speaker": "A", "text": "是在学校旁边吗？", "pinyin": "Shì zài xuéxiào pángbiān ma?", "translation_vi": "Có phải ở bên cạnh trường học không?"},
+        {"speaker": "B", "text": "对，就在学校旁边。", "pinyin": "Duì, jiù zài xuéxiào pángbiān.", "translation_vi": "Đúng, ngay bên cạnh trường học."},
+        {"speaker": "A", "text": "谢谢！再见！", "pinyin": "Xièxie! Zàijiàn!", "translation_vi": "Cảm ơn! Tạm biệt!"},
+        {"speaker": "B", "text": "不客气。", "pinyin": "Bù kèqi.", "translation_vi": "Không có gì.", "pronunciation_note_vi": "不 đứng trước thanh 4 trong 不客气 thường đọc thành bú: bú kèqi."}
+      ]
+    },
+    {
+      "slug": "hsk-dialogue-2-weekend",
+      "title": "Hẹn gặp cuối tuần",
+      "hsk_level": 2,
+      "topic": "daily-life",
+      "description": "Hai người bạn thống nhất hoạt động và giờ gặp cuối tuần.",
+      "learning_objectives": ["Hỏi thời gian rảnh bằng 有时间吗.", "Rủ bạn cùng làm việc gì bằng 一起……吧.", "Hẹn giờ với 两点 và luyện vần ian trong 见, 电影."],
+      "speakers": [{"code": "A", "name": "小明", "role_vi": "Người rủ đi chơi"}, {"code": "B", "name": "小安", "role_vi": "Người bạn"}],
+      "lines": [
+        {"speaker": "A", "text": "这个星期六你有时间吗？", "pinyin": "Zhège xīngqīliù nǐ yǒu shíjiān ma?", "translation_vi": "Thứ bảy này bạn có thời gian không?"},
+        {"speaker": "B", "text": "有。你想做什么？", "pinyin": "Yǒu. Nǐ xiǎng zuò shénme?", "translation_vi": "Có. Bạn muốn làm gì?"},
+        {"speaker": "A", "text": "我们一起去看电影吧。", "pinyin": "Wǒmen yīqǐ qù kàn diànyǐng ba.", "translation_vi": "Chúng ta cùng đi xem phim nhé.", "pronunciation_note_vi": "一起 giữ pinyin gốc yīqǐ; khi nói, 一 đứng trước thanh 3 của 起 được đọc thành yì: yìqǐ."},
+        {"speaker": "B", "text": "好啊！我们几点见？", "pinyin": "Hǎo a! Wǒmen jǐ diǎn jiàn?", "translation_vi": "Được đấy! Mấy giờ chúng ta gặp nhau?"},
+        {"speaker": "A", "text": "下午两点，在电影院门口见。", "pinyin": "Xiàwǔ liǎng diǎn, zài diànyǐngyuàn ménkǒu jiàn.", "translation_vi": "Hai giờ chiều, gặp ở cửa rạp chiếu phim."},
+        {"speaker": "B", "text": "好，星期六见！", "pinyin": "Hǎo, xīngqīliù jiàn!", "translation_vi": "Được, hẹn gặp thứ bảy!"}
+      ]
+    },
+    {
+      "slug": "hsk-dialogue-3-travel-plans",
+      "title": "Lên kế hoạch du lịch",
+      "hsk_level": 3,
+      "topic": "travel",
+      "description": "Hai người bạn bàn về chuyến đi, phương tiện và chỗ ở.",
+      "learning_objectives": ["Nói kế hoạch bằng 打算.", "Nêu lý do bằng 因为……所以…….", "Luyện ngắt nhịp giữa mệnh đề nguyên nhân và kết quả."],
+      "speakers": [{"code": "A", "name": "小明", "role_vi": "Người hỏi kế hoạch"}, {"code": "B", "name": "小安", "role_vi": "Người chuẩn bị chuyến đi"}],
+      "lines": [
+        {"speaker": "A", "text": "下个月你有什么打算？", "pinyin": "Xià ge yuè nǐ yǒu shénme dǎsuàn?", "translation_vi": "Tháng sau bạn có dự định gì?"},
+        {"speaker": "B", "text": "我打算和朋友去北京旅游。", "pinyin": "Wǒ dǎsuàn hé péngyou qù Běijīng lǚyóu.", "translation_vi": "Tôi định đi du lịch Bắc Kinh với bạn."},
+        {"speaker": "A", "text": "你们准备坐飞机还是坐火车？", "pinyin": "Nǐmen zhǔnbèi zuò fēijī háishi zuò huǒchē?", "translation_vi": "Các bạn định đi máy bay hay tàu hỏa?"},
+        {"speaker": "B", "text": "因为飞机票比较贵，所以我们想坐火车。", "pinyin": "Yīnwèi fēijīpiào bǐjiào guì, suǒyǐ wǒmen xiǎng zuò huǒchē.", "translation_vi": "Vì vé máy bay khá đắt nên chúng tôi muốn đi tàu hỏa."},
+        {"speaker": "A", "text": "你们买好票了吗？", "pinyin": "Nǐmen mǎi hǎo piào le ma?", "translation_vi": "Các bạn đã mua vé xong chưa?"},
+        {"speaker": "B", "text": "还没有，今天晚上准备在网上买。", "pinyin": "Hái méiyǒu, jīntiān wǎnshang zhǔnbèi zài wǎngshàng mǎi.", "translation_vi": "Chưa, tối nay chúng tôi định mua trên mạng."},
+        {"speaker": "A", "text": "你们打算住在哪儿？", "pinyin": "Nǐmen dǎsuàn zhù zài nǎr?", "translation_vi": "Các bạn định ở đâu?"},
+        {"speaker": "B", "text": "我们想住在火车站附近的酒店。", "pinyin": "Wǒmen xiǎng zhù zài huǒchēzhàn fùjìn de jiǔdiàn.", "translation_vi": "Chúng tôi muốn ở khách sạn gần ga tàu.", "pronunciation_note_vi": "Luyện lǚ trong 旅游: vần ü tròn môi, khác với u trong 路 lù. Với 因为……所以……, ngắt nhẹ giữa hai mệnh đề."}
+      ]
+    },
+    {
+      "slug": "hsk-dialogue-3-meeting",
+      "title": "Đổi giờ họp",
+      "hsk_level": 3,
+      "topic": "work",
+      "description": "Hai đồng nghiệp trao đổi việc thay đổi thời gian họp và báo lại cho mọi người.",
+      "learning_objectives": ["Đề nghị đổi thời gian bằng 下午开会可以吗.", "Hỏi địa điểm bằng 在哪个房间.", "Phân biệt âm đầu h trong 会 và k trong 开."],
+      "speakers": [{"code": "A", "name": "小林", "role_vi": "Đồng nghiệp đề nghị đổi giờ"}, {"code": "B", "name": "小安", "role_vi": "Đồng nghiệp sắp xếp cuộc họp"}],
+      "lines": [
+        {"speaker": "A", "text": "明天上午我有事，下午开会可以吗？", "pinyin": "Míngtiān shàngwǔ wǒ yǒu shì, xiàwǔ kāi huì kěyǐ ma?", "translation_vi": "Sáng mai tôi có việc, chúng ta họp vào buổi chiều được không?"},
+        {"speaker": "B", "text": "可以。你上午有什么事吗？", "pinyin": "Kěyǐ. Nǐ shàngwǔ yǒu shénme shì ma?", "translation_vi": "Được. Buổi sáng bạn có việc gì à?"},
+        {"speaker": "A", "text": "我要去机场接一个朋友。", "pinyin": "Wǒ yào qù jīchǎng jiē yī ge péngyou.", "translation_vi": "Tôi phải ra sân bay đón một người bạn."},
+        {"speaker": "B", "text": "那我们下午三点开会，怎么样？", "pinyin": "Nà wǒmen xiàwǔ sān diǎn kāi huì, zěnmeyàng?", "translation_vi": "Vậy chúng ta họp lúc ba giờ chiều, được không?"},
+        {"speaker": "A", "text": "没问题。会议在哪个房间开？", "pinyin": "Méi wèntí. Huìyì zài nǎ ge fángjiān kāi?", "translation_vi": "Không vấn đề gì. Cuộc họp diễn ra ở phòng nào?"},
+        {"speaker": "B", "text": "在二楼，还是上次那个房间。", "pinyin": "Zài èr lóu, háishi shàng cì nà ge fángjiān.", "translation_vi": "Ở tầng hai, vẫn là phòng lần trước.", "pronunciation_note_vi": "还是 ở đây mang nghĩa vẫn là, không phải hay trong câu hỏi lựa chọn. Khi đọc 开会 kāi huì, giữ rõ phụ âm bật hơi k và âm h."},
+        {"speaker": "A", "text": "好的，我现在就告诉大家。", "pinyin": "Hǎo de, wǒ xiànzài jiù gàosu dàjiā.", "translation_vi": "Được, tôi sẽ báo cho mọi người ngay."},
+        {"speaker": "B", "text": "谢谢，别忘了告诉经理。", "pinyin": "Xièxie, bié wàng le gàosu jīnglǐ.", "translation_vi": "Cảm ơn, đừng quên báo cho quản lý nhé."}
+      ]
+    },
+    {
+      "slug": "hsk-dialogue-3-health",
+      "title": "Hỏi thăm khi bạn bị mệt",
+      "hsk_level": 3,
+      "topic": "daily-life",
+      "description": "Một người hỏi thăm bạn đang mệt và trao đổi kế hoạch nghỉ ngơi.",
+      "learning_objectives": ["Miêu tả tình trạng bằng 有点儿.", "Hỏi việc đã xảy ra bằng ……了吗 và nói việc hoàn thành bằng 已经……了.", "Luyện vần ou trong 头 và thanh nhẹ trong 休息."],
+      "speakers": [{"code": "A", "name": "小明", "role_vi": "Người hỏi thăm"}, {"code": "B", "name": "小安", "role_vi": "Người đang mệt"}],
+      "lines": [
+        {"speaker": "A", "text": "你今天怎么了？看起来很累。", "pinyin": "Nǐ jīntiān zěnme le? Kàn qǐlai hěn lèi.", "translation_vi": "Hôm nay bạn sao vậy? Trông bạn rất mệt."},
+        {"speaker": "B", "text": "我有点儿头疼，昨天晚上也没睡好。", "pinyin": "Wǒ yǒudiǎnr tóuténg, zuótiān wǎnshang yě méi shuì hǎo.", "translation_vi": "Tôi hơi đau đầu, tối qua cũng ngủ không ngon."},
+        {"speaker": "A", "text": "你去医院看医生了吗？", "pinyin": "Nǐ qù yīyuàn kàn yīshēng le ma?", "translation_vi": "Bạn đã đến bệnh viện khám bác sĩ chưa?"},
+        {"speaker": "B", "text": "去了，医生让我多休息。", "pinyin": "Qù le, yīshēng ràng wǒ duō xiūxi.", "translation_vi": "Tôi đi rồi, bác sĩ dặn tôi nghỉ ngơi nhiều hơn.", "pronunciation_note_vi": "息 trong 休息 đọc thanh nhẹ: xiūxi. Không đọc thành xī có thanh 1 đầy đủ trong cách nói phổ thông ở bài này."},
+        {"speaker": "A", "text": "那你今天还去上课吗？", "pinyin": "Nà nǐ jīntiān hái qù shàng kè ma?", "translation_vi": "Vậy hôm nay bạn còn đi học không?"},
+        {"speaker": "B", "text": "不去了，我想在家休息一天。", "pinyin": "Bù qù le, wǒ xiǎng zài jiā xiūxi yī tiān.", "translation_vi": "Tôi không đi nữa, tôi muốn nghỉ ở nhà một ngày."},
+        {"speaker": "A", "text": "需要我帮你跟老师请假吗？", "pinyin": "Xūyào wǒ bāng nǐ gēn lǎoshī qǐng jià ma?", "translation_vi": "Bạn có cần tôi xin phép thầy cô giúp không?"},
+        {"speaker": "B", "text": "谢谢你，我已经给老师打电话了。", "pinyin": "Xièxie nǐ, wǒ yǐjīng gěi lǎoshī dǎ diànhuà le.", "translation_vi": "Cảm ơn bạn, tôi đã gọi điện cho thầy cô rồi."}
+      ]
+    },
+    {
+      "slug": "hsk-dialogue-3-study-methods",
+      "title": "Luyện nói mỗi ngày",
+      "hsk_level": 3,
+      "topic": "study",
+      "description": "Hai học viên chia sẻ cách nghe, đọc theo và duy trì thói quen luyện nói.",
+      "learning_objectives": ["Nhận xét sự thay đổi bằng 越来越.", "Mô tả thứ tự bằng 先……再…….", "Ngắt câu dài thành các cụm ý khi đọc theo."],
+      "speakers": [{"code": "A", "name": "小安", "role_vi": "Người hỏi cách học"}, {"code": "B", "name": "小林", "role_vi": "Người chia sẻ cách học"}],
+      "lines": [
+        {"speaker": "A", "text": "你的中文说得越来越好了。你每天怎么练习？", "pinyin": "Nǐ de Zhōngwén shuō de yuè lái yuè hǎo le. Nǐ měi tiān zěnme liànxí?", "translation_vi": "Bạn nói tiếng Trung ngày càng tốt. Mỗi ngày bạn luyện thế nào?"},
+        {"speaker": "B", "text": "我每天听一段对话，然后跟着读。", "pinyin": "Wǒ měi tiān tīng yī duàn duìhuà, ránhòu gēnzhe dú.", "translation_vi": "Mỗi ngày tôi nghe một đoạn hội thoại, rồi đọc theo."},
+        {"speaker": "A", "text": "遇到听不懂的地方，你怎么办？", "pinyin": "Yùdào tīng bu dǒng de dìfang, nǐ zěnme bàn?", "translation_vi": "Gặp chỗ không nghe hiểu, bạn làm thế nào?"},
+        {"speaker": "B", "text": "我先看一遍课文，再听几遍。", "pinyin": "Wǒ xiān kàn yī biàn kèwén, zài tīng jǐ biàn.", "translation_vi": "Tôi đọc bài khóa một lượt trước, rồi nghe lại vài lượt.", "pronunciation_note_vi": "一 đứng trước thanh 4 của 遍 được đọc thành yí: yí biàn. Ngắt nhẹ sau 课文 để tách hai bước 先……再……."},
+        {"speaker": "A", "text": "你每天花多长时间练习？", "pinyin": "Nǐ měi tiān huā duō cháng shíjiān liànxí?", "translation_vi": "Mỗi ngày bạn dành bao lâu để luyện?"},
+        {"speaker": "B", "text": "大概二十分钟。时间不长，但是每天都练。", "pinyin": "Dàgài èrshí fēnzhōng. Shíjiān bù cháng, dànshì měi tiān dōu liàn.", "translation_vi": "Khoảng hai mươi phút. Thời gian không dài, nhưng ngày nào tôi cũng luyện."},
+        {"speaker": "A", "text": "这个办法不错，我也试试。", "pinyin": "Zhège bànfǎ bùcuò, wǒ yě shìshi.", "translation_vi": "Cách này hay đấy, tôi cũng thử xem."},
+        {"speaker": "B", "text": "好啊，我们明天一起练习吧！", "pinyin": "Hǎo a, wǒmen míngtiān yīqǐ liànxí ba!", "translation_vi": "Được đấy, ngày mai chúng ta cùng luyện nhé!"}
+      ]
+    }
+  ]
+}

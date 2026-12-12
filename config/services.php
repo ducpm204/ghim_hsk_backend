@@ -41,4 +41,11 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    'azure_speech' => [
+        'key' => env('AZURE_SPEECH_KEY'),
+        'region' => env('AZURE_SPEECH_REGION'),
+        'voice_a' => env('AZURE_SPEECH_VOICE_A', 'zh-CN-XiaoxiaoNeural'),
+        'voice_b' => env('AZURE_SPEECH_VOICE_B', 'zh-CN-YunxiNeural'),
+    ],
+
 ];

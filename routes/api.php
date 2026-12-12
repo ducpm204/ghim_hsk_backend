@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Actions\Api\Dialogue\GetDialogueAction;
+use App\Http\Actions\Api\Dialogue\ListDialoguesAction;
 use App\Http\Actions\Api\Quiz\CreateQuizAction;
 use App\Http\Actions\Api\Quiz\FinishTakeAction;
 use App\Http\Actions\Api\Quiz\GetQuizAction;
@@ -30,6 +32,8 @@ Route::group(['middleware' => ['jwt.verify', 'auth.jwt']], function (): void {
     Route::get('auth/profile', ProfileAction::class);
     Route::get('quizzes', ListQuizzesAction::class);
     Route::get('topics', ListTopicsAction::class);
+    Route::get('dialogues', ListDialoguesAction::class);
+    Route::get('dialogues/{slug}', GetDialogueAction::class)->where('slug', '[a-z0-9-]+');
     Route::post('quizzes', CreateQuizAction::class);
     Route::get('quizzes/{quizId}', GetQuizAction::class)->whereNumber('quizId');
     Route::get('takes', ListTakesAction::class)->name('quiz.takes.index');

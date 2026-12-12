@@ -24,4 +24,9 @@ class Topic extends Model
     {
         return $this->hasMany(Quiz::class);
     }
+
+    public function dialogueLessons(): HasMany
+    {
+        return $this->hasMany(DialogueLesson::class);
+    }
 }
