@@ -157,7 +157,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     {
       name: t('dialogues.title'),
       href: dialoguesRoutes.index.url(),
-      active: props.routeName === 'admin.dialogues.index',
+      active: props.menuDialogueActive === true,
       icon: (active: boolean) => (
         <svg
           className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400'}`}

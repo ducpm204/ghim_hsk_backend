@@ -56,6 +56,7 @@ class AdminHandleInertiaRequests extends Middleware
                 'error' => session('error'),
             ],
             'dataSession' => $dataSession,
+            'menuDialogueActive' => in_array($routeName, ['admin.dialogues.index', 'admin.dialogues.store'], true),
             'menuDashboardActive' => in_array($routeName, ['admin.dashboard.index'], true),
             'menuUserActive' => in_array($routeName, [
                 'admin.users.index',
