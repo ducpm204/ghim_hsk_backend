@@ -2,6 +2,7 @@ import { usePage, router } from '@inertiajs/react';
 import React, { useState, useEffect } from 'react';
 import admin from '@/routes/admin';
 import activitiesRoutes from '@/routes/admin/activities';
+import dialoguesRoutes from '@/routes/admin/dialogues';
 import quizzesRoutes from '@/routes/admin/quizzes';
 import takesRoutes from '@/routes/admin/takes';
 import topicsRoutes from '@/routes/admin/topics';
@@ -153,6 +154,25 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   })) || [{ label: t('common.home'), href: admin.dashboard.index.url() }];
 
   const navigation = [
+    {
+      name: t('dialogues.title'),
+      href: dialoguesRoutes.index.url(),
+      active: props.routeName === 'admin.dialogues.index',
+      icon: (active: boolean) => (
+        <svg
+          className={`h-5 w-5 ${active ? 'text-brand' : 'text-zinc-400'}`}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2ZM7 9h10M7 13h6" />
+        </svg>
+      ),
+    },
     {
       name: t('topics.title'),
       href: topicsRoutes.index.url(),

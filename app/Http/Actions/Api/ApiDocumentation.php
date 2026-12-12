@@ -401,6 +401,7 @@ namespace App\Http\Actions\Api;
  *     @OA\Property(property="hsk_version", type="string"),
  *     @OA\Property(property="image_url", type="string", format="uri", nullable=true),
  *     @OA\Property(property="thumbnail_url", type="string", format="uri", nullable=true),
+ *     @OA\Property(property="audio_url", type="string", format="uri", nullable=true),
  *     @OA\Property(property="topic", type="object", nullable=true, allOf={@OA\Schema(ref="#/components/schemas/Topic")}),
  *     @OA\Property(property="lines_count", type="integer"),
  *     @OA\Property(property="ready_lines_count", type="integer"),

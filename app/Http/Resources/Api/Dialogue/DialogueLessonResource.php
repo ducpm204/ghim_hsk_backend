@@ -20,6 +20,7 @@ class DialogueLessonResource extends JsonResource
             'description' => $this->description, 'hsk_level' => $this->hsk_level, 'hsk_version' => $this->hsk_version,
             'image_url' => $this->imageUrl(),
             'thumbnail_url' => $this->imageUrl(thumbnail: true),
+            'audio_url' => $this->audioUrl($this->audio_disk, $this->audio_path),
             'topic' => $this->topic ? ['id' => $this->topic->id, 'name' => $this->topic->name, 'slug' => $this->topic->slug] : null,
             'lines_count' => $this->lines_count, 'ready_lines_count' => $this->ready_lines_count,
             'preview' => ! $this->published, 'learning_objectives' => $this->learning_objectives ?? [],

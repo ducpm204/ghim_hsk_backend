@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminActivityController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DialogueMediaController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\QuizController;
@@ -31,6 +32,8 @@ Route::group([
     Route::post('users/check-email', [UserController::class, 'checkEmail'])->name('users.check-email');
     Route::resource('users', UserController::class);
     Route::resource('quizzes', QuizController::class);
+    Route::get('dialogues/{lesson?}', [DialogueMediaController::class, 'index'])->name('dialogues.index');
+    Route::post('dialogues/{lesson}/media', [DialogueMediaController::class, 'store'])->name('dialogues.store');
     Route::resource('topics', TopicController::class);
     Route::patch('quizzes/{quiz}/archive', [QuizController::class, 'archive'])->name('quizzes.archive');
     Route::patch('quizzes/{quiz}/restore', [QuizController::class, 'restore'])->name('quizzes.restore');

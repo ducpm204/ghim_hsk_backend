@@ -40,7 +40,7 @@ class ApiDialogueTest extends TestCase
     public function test_detail_orders_lines_and_omits_deleted_speakers_and_voice_configuration(): void
     {
         $this->authenticate();
-        $lesson = DialogueLesson::factory()->create(['published' => true]);
+        $lesson = DialogueLesson::factory()->create(['published' => true, 'audio_path' => 'dialogues/full.mp3']);
         $speaker = DialogueSpeaker::factory()->create(['lesson_id' => $lesson->id, 'voice_name' => 'private-voice']);
         DialogueLine::factory()->create(['lesson_id' => $lesson->id, 'speaker_id' => $speaker->id, 'position' => 2]);
         DialogueLine::factory()->create(['lesson_id' => $lesson->id, 'speaker_id' => $speaker->id, 'position' => 1, 'audio_path' => 'dialogues/example.mp3']);
@@ -52,6 +52,7 @@ class ApiDialogueTest extends TestCase
             ->assertJsonPath('dialogue.lines.0.position', 1)->assertJsonPath('dialogue.lines_count', 2)
             ->assertJsonPath('dialogue.ready_lines_count', 1)->assertJsonPath('dialogue.lines.1.audio_url', null)
             ->assertJsonMissingPath('dialogue.speakers.0.voice_name')
+            ->assertJsonPath('dialogue.audio_url', url('storage/dialogues/full.mp3'))
             ->assertJsonPath('dialogue.lines.0.audio_url', url('storage/dialogues/example.mp3'));
     }
 
