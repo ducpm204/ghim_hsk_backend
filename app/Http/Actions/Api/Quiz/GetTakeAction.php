@@ -6,11 +6,22 @@ namespace App\Http\Actions\Api\Quiz;
 
 use App\Domain\Quiz\UseCase\GetTakeUseCase;
 use App\Http\Controllers\BaseController;
-use App\Http\Resources\Api\Quiz\TakeDetailResource;
+use App\Http\Resources\Api\Quiz\GetTakeActionResource;
+use App\Http\Responders\Api\Quiz\GetTakeActionResponder;
 
-final class GetTakeAction extends BaseController
+class GetTakeAction extends BaseController
 {
-    public function __construct(private readonly GetTakeUseCase $useCase) {}
+    private GetTakeUseCase $getTakeUseCase;
+
+    private GetTakeActionResponder $responder;
+
+    public function __construct(
+        GetTakeUseCase $getTakeUseCase,
+        GetTakeActionResponder $responder
+    ) {
+        $this->getTakeUseCase = $getTakeUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Get(
@@ -25,8 +36,10 @@ final class GetTakeAction extends BaseController
      *     @OA\Response(response=401, ref="#/components/responses/Unauthorized")
      * )
      */
-    public function __invoke(int $takeId): TakeDetailResource
+    public function __invoke(int $takeId): GetTakeActionResource
     {
-        return new TakeDetailResource(($this->useCase)($takeId));
+        $takeEntity = $this->getTakeUseCase->__invoke($takeId);
+
+        return $this->responder->__invoke(takeEntity: $takeEntity);
     }
 }

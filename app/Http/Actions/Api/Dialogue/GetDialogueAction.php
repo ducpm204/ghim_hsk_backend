@@ -6,16 +6,22 @@ namespace App\Http\Actions\Api\Dialogue;
 
 use App\Domain\Dialogue\UseCase\GetDialogueUseCase;
 use App\Http\Controllers\BaseController;
-use App\Http\Resources\Api\Dialogue\DialogueLessonResource;
-use App\Http\Responders\Api\Dialogue\GetDialogueResponder;
-use Illuminate\Http\JsonResponse;
+use App\Http\Resources\Api\Dialogue\GetDialogueActionResource;
+use App\Http\Responders\Api\Dialogue\GetDialogueActionResponder;
 
-final class GetDialogueAction extends BaseController
+class GetDialogueAction extends BaseController
 {
+    private GetDialogueUseCase $getDialogueUseCase;
+
+    private GetDialogueActionResponder $responder;
+
     public function __construct(
-        private readonly GetDialogueUseCase $useCase,
-        private readonly GetDialogueResponder $responder,
-    ) {}
+        GetDialogueUseCase $getDialogueUseCase,
+        GetDialogueActionResponder $responder
+    ) {
+        $this->getDialogueUseCase = $getDialogueUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Get(
@@ -24,13 +30,26 @@ final class GetDialogueAction extends BaseController
      *
      *     @OA\Parameter(name="slug", in="path", required=true, @OA\Schema(type="string", pattern="^[a-z0-9-]+$")),
      *
-     *     @OA\Response(response=200, description="Lesson details in a data envelope"),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Lesson details",
+     *
+     *         @OA\JsonContent(
+     *             type="object", required={"dialogue", "status_code"},
+     *
+     *             @OA\Property(property="status_code", type="integer"),
+     *             @OA\Property(property="dialogue", ref="#/components/schemas/DialogueDetail")
+     *         )
+     *     ),
+     *
      *     @OA\Response(response=401, ref="#/components/responses/Unauthorized"),
-     *     @OA\Response(response=404, description="Lesson is unavailable")
+     *     @OA\Response(response=404, ref="#/components/responses/ApiError")
      * )
      */
-    public function __invoke(string $slug): DialogueLessonResource|JsonResponse
+    public function __invoke(string $slug): GetDialogueActionResource
     {
-        return ($this->responder)(($this->useCase)($slug));
+        $dialogueLessonEntity = $this->getDialogueUseCase->__invoke($slug);
+
+        return $this->responder->__invoke(dialogueLessonEntity: $dialogueLessonEntity);
     }
 }

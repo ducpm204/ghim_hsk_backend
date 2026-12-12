@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\User\UseCase;
 
-use App\Domain\User\Entity\AuthEntity;
+use App\Domain\User\Domain\Entity\AuthEntity;
 use App\Exceptions\AuthenticationException;
 use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;

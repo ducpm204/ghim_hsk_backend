@@ -4,19 +4,37 @@ declare(strict_types=1);
 
 namespace App\Domain\Quiz\UseCase;
 
-use App\Domain\Quiz\Repository\QuizRepository;
+use App\Domain\Quiz\Domain\Entity\TakeAnswerEntity;
+use App\Domain\Quiz\Domain\Repository\QuizRepository;
+use App\Enums\StatusCode;
+use App\Http\Requests\API\Quiz\SubmitTakeAnswerRequest;
 use App\Models\TakeAnswer;
 
 final class SubmitTakeAnswerUseCase
 {
-    public function __construct(private readonly QuizRepository $repository) {}
+    private QuizRepository $quizRepository;
 
-    public function __invoke(int $takeId, int $questionId, int $answerId): TakeAnswer
+    public function __construct(QuizRepository $quizRepository)
     {
-        return $this->repository->submitTakeAnswer(
+        $this->quizRepository = $quizRepository;
+    }
+
+    public function __invoke(SubmitTakeAnswerRequest $request, int $takeId): TakeAnswerEntity
+    {
+        $takeAnswer = $this->quizRepository->submitTakeAnswer(
             $takeId,
-            $questionId,
-            $answerId,
+            $request->integer('question_id'),
+            $request->integer('answer_id')
+        );
+
+        return $this->makeEntity($takeAnswer, StatusCode::OK);
+    }
+
+    private function makeEntity(TakeAnswer $takeAnswer, int $statusCode): TakeAnswerEntity
+    {
+        return new TakeAnswerEntity(
+            takeAnswer: $takeAnswer,
+            statusCode: $statusCode
         );
     }
 }

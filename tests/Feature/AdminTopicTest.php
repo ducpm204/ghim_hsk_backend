@@ -158,17 +158,17 @@ class AdminTopicTest extends TestCase
         $user = User::factory()->create();
         $this->withToken(JWTAuth::fromUser($user));
         $quiz = $this->postJson('/api/v1/quizzes', $this->apiQuizData($topic->id))->assertCreated()
-            ->assertJsonPath('data.topic', ['id' => $topic->id, 'name' => 'Travel', 'slug' => 'travel'])->json('data');
-        $this->postJson('/api/v1/quizzes', $this->apiQuizData(null))->assertCreated()->assertJsonPath('data.topic', null);
-        $this->getJson('/api/v1/quizzes?topic_id='.$topic->id)->assertJsonCount(1, 'data');
-        $this->getJson('/api/v1/quizzes?topic_id='.$other->id)->assertJsonCount(0, 'data');
+            ->assertJsonPath('quiz.topic', ['id' => $topic->id, 'name' => 'Travel', 'slug' => 'travel'])->json('quiz');
+        $this->postJson('/api/v1/quizzes', $this->apiQuizData(null))->assertCreated()->assertJsonPath('quiz.topic', null);
+        $this->getJson('/api/v1/quizzes?topic_id='.$topic->id)->assertJsonCount(1, 'quizzes');
+        $this->getJson('/api/v1/quizzes?topic_id='.$other->id)->assertJsonCount(0, 'quizzes');
         $this->getJson('/api/v1/quizzes?topic_id[]=1')->assertUnprocessable();
         $this->getJson('/api/v1/quizzes?topic_id=99999')->assertUnprocessable();
         $topic->update(['active' => false]);
-        $this->getJson('/api/v1/quizzes?topic_id='.$topic->id)->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/quizzes?topic_id='.$topic->id)->assertJsonCount(1, 'quizzes');
         $this->postJson('/api/v1/quizzes', $this->apiQuizData($topic->id))->assertUnprocessable()->assertJsonValidationErrors('topic_id');
         $topic->delete();
-        $this->getJson('/api/v1/quizzes/'.$quiz['id'])->assertJsonPath('data.topic', null);
+        $this->getJson('/api/v1/quizzes/'.$quiz['id'])->assertJsonPath('quiz.topic', null);
     }
 
     public function test_topic_seeder_is_repeatable_and_keeps_admin_edits(): void

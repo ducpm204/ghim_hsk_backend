@@ -6,11 +6,22 @@ namespace App\Http\Actions\Api\User;
 
 use App\Domain\User\UseCase\LogoutUseCase;
 use App\Http\Controllers\BaseController;
-use Illuminate\Http\JsonResponse;
+use App\Http\Resources\Api\User\LogoutActionResource;
+use App\Http\Responders\Api\User\LogoutActionResponder;
 
-final class LogoutAction extends BaseController
+class LogoutAction extends BaseController
 {
-    public function __construct(private readonly LogoutUseCase $useCase) {}
+    private LogoutUseCase $logoutUseCase;
+
+    private LogoutActionResponder $responder;
+
+    public function __construct(
+        LogoutUseCase $logoutUseCase,
+        LogoutActionResponder $responder
+    ) {
+        $this->logoutUseCase = $logoutUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Post(
@@ -35,10 +46,10 @@ final class LogoutAction extends BaseController
      *     @OA\Response(response=401, ref="#/components/responses/Unauthorized")
      * )
      */
-    public function __invoke(): JsonResponse
+    public function __invoke(): LogoutActionResource
     {
-        ($this->useCase)();
+        $authEntity = $this->logoutUseCase->__invoke();
 
-        return response()->json(['message' => 'Successfully logged out']);
+        return $this->responder->__invoke(authEntity: $authEntity);
     }
 }

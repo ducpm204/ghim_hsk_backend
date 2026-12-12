@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Dialogue\Infrastructure;
 
-use App\Domain\Dialogue\Repository\DialogueRepository;
+use App\Domain\Dialogue\Domain\Repository\DialogueRepository;
 use App\Models\DialogueLesson;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;

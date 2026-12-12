@@ -4,15 +4,33 @@ declare(strict_types=1);
 
 namespace App\Domain\Quiz\UseCase;
 
-use App\Domain\Quiz\Repository\QuizRepository;
+use App\Domain\Quiz\Domain\Entity\QuizEntity;
+use App\Domain\Quiz\Domain\Repository\QuizRepository;
+use App\Enums\StatusCode;
+use App\Http\Requests\API\Quiz\CreateQuizRequest;
 use App\Models\Quiz;
 
 final class CreateQuizUseCase
 {
-    public function __construct(private readonly QuizRepository $repository) {}
+    private QuizRepository $quizRepository;
 
-    public function __invoke(array $data): Quiz
+    public function __construct(QuizRepository $quizRepository)
     {
-        return $this->repository->createQuiz($data);
+        $this->quizRepository = $quizRepository;
+    }
+
+    public function __invoke(CreateQuizRequest $request): QuizEntity
+    {
+        $quiz = $this->quizRepository->createQuiz($request->validated());
+
+        return $this->makeEntity($quiz, StatusCode::CREATED);
+    }
+
+    private function makeEntity(Quiz $quiz, int $statusCode): QuizEntity
+    {
+        return new QuizEntity(
+            quiz: $quiz,
+            statusCode: $statusCode
+        );
     }
 }

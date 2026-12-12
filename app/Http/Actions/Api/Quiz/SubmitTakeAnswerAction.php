@@ -7,11 +7,22 @@ namespace App\Http\Actions\Api\Quiz;
 use App\Domain\Quiz\UseCase\SubmitTakeAnswerUseCase;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\API\Quiz\SubmitTakeAnswerRequest;
-use App\Http\Resources\Api\Quiz\TakeAnswerResource;
+use App\Http\Resources\Api\Quiz\SubmitTakeAnswerActionResource;
+use App\Http\Responders\Api\Quiz\SubmitTakeAnswerActionResponder;
 
-final class SubmitTakeAnswerAction extends BaseController
+class SubmitTakeAnswerAction extends BaseController
 {
-    public function __construct(private readonly SubmitTakeAnswerUseCase $useCase) {}
+    private SubmitTakeAnswerUseCase $submitTakeAnswerUseCase;
+
+    private SubmitTakeAnswerActionResponder $responder;
+
+    public function __construct(
+        SubmitTakeAnswerUseCase $submitTakeAnswerUseCase,
+        SubmitTakeAnswerActionResponder $responder
+    ) {
+        $this->submitTakeAnswerUseCase = $submitTakeAnswerUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Post(
@@ -42,10 +53,11 @@ final class SubmitTakeAnswerAction extends BaseController
      *             oneOf={
      *
      *                 @OA\Schema(
-     *                     required={"data"},
+     *                     required={"take_answer", "status_code"},
      *                     type="object",
      *
-     *                     @OA\Property(property="data", ref="#/components/schemas/TakeAnswer")
+     *                     @OA\Property(property="status_code", type="integer"),
+     *                     @OA\Property(property="take_answer", ref="#/components/schemas/TakeAnswer")
      *                 ),
      *
      *                 @OA\Schema(ref="#/components/schemas/ApiError")
@@ -57,8 +69,10 @@ final class SubmitTakeAnswerAction extends BaseController
      *     @OA\Response(response=422, ref="#/components/responses/ValidationError")
      * )
      */
-    public function __invoke(SubmitTakeAnswerRequest $request, int $takeId): TakeAnswerResource
+    public function __invoke(SubmitTakeAnswerRequest $request, int $takeId): SubmitTakeAnswerActionResource
     {
-        return new TakeAnswerResource(($this->useCase)($takeId, $request->integer('question_id'), $request->integer('answer_id')));
+        $takeAnswerEntity = $this->submitTakeAnswerUseCase->__invoke($request, $takeId);
+
+        return $this->responder->__invoke(takeAnswerEntity: $takeAnswerEntity);
     }
 }

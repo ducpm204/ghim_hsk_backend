@@ -7,11 +7,22 @@ namespace App\Http\Actions\Api\Quiz;
 use App\Domain\Quiz\UseCase\StartTakeUseCase;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\API\Quiz\StartTakeRequest;
-use App\Http\Resources\Api\Quiz\TakeResource;
+use App\Http\Resources\Api\Quiz\StartTakeActionResource;
+use App\Http\Responders\Api\Quiz\StartTakeActionResponder;
 
-final class StartTakeAction extends BaseController
+class StartTakeAction extends BaseController
 {
-    public function __construct(private readonly StartTakeUseCase $useCase) {}
+    private StartTakeUseCase $startTakeUseCase;
+
+    private StartTakeActionResponder $responder;
+
+    public function __construct(
+        StartTakeUseCase $startTakeUseCase,
+        StartTakeActionResponder $responder
+    ) {
+        $this->startTakeUseCase = $startTakeUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Post(
@@ -34,18 +45,21 @@ final class StartTakeAction extends BaseController
      *         description="Attempt started",
      *
      *         @OA\JsonContent(
-     *             required={"data"},
+     *             required={"take", "status_code"},
      *             type="object",
      *
-     *             @OA\Property(property="data", ref="#/components/schemas/Take")
+     *             @OA\Property(property="status_code", type="integer"),
+     *             @OA\Property(property="take", ref="#/components/schemas/Take")
      *         )
      *     ),
      *
      *     @OA\Response(response=401, ref="#/components/responses/Unauthorized")
      * )
      */
-    public function __invoke(StartTakeRequest $request, int $quizId): TakeResource
+    public function __invoke(StartTakeRequest $request, int $quizId): StartTakeActionResource
     {
-        return new TakeResource(($this->useCase)($quizId));
+        $takeEntity = $this->startTakeUseCase->__invoke($quizId);
+
+        return $this->responder->__invoke(takeEntity: $takeEntity);
     }
 }

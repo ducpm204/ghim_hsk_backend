@@ -6,11 +6,22 @@ namespace App\Http\Actions\Api\Quiz;
 
 use App\Domain\Quiz\UseCase\FinishTakeUseCase;
 use App\Http\Controllers\BaseController;
-use App\Http\Resources\Api\Quiz\TakeDetailResource;
+use App\Http\Resources\Api\Quiz\FinishTakeActionResource;
+use App\Http\Responders\Api\Quiz\FinishTakeActionResponder;
 
-final class FinishTakeAction extends BaseController
+class FinishTakeAction extends BaseController
 {
-    public function __construct(private readonly FinishTakeUseCase $useCase) {}
+    private FinishTakeUseCase $finishTakeUseCase;
+
+    private FinishTakeActionResponder $responder;
+
+    public function __construct(
+        FinishTakeUseCase $finishTakeUseCase,
+        FinishTakeActionResponder $responder
+    ) {
+        $this->finishTakeUseCase = $finishTakeUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Put(
@@ -26,8 +37,10 @@ final class FinishTakeAction extends BaseController
      *     @OA\Response(response=401, ref="#/components/responses/Unauthorized")
      * )
      */
-    public function __invoke(int $takeId): TakeDetailResource
+    public function __invoke(int $takeId): FinishTakeActionResource
     {
-        return new TakeDetailResource(($this->useCase)($takeId));
+        $takeEntity = $this->finishTakeUseCase->__invoke($takeId);
+
+        return $this->responder->__invoke(takeEntity: $takeEntity);
     }
 }

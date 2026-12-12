@@ -7,15 +7,22 @@ namespace App\Http\Actions\Api\Dialogue;
 use App\Domain\Dialogue\UseCase\ListDialoguesUseCase;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\API\Dialogue\ListDialoguesRequest;
-use App\Http\Responders\Api\Dialogue\ListDialoguesResponder;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Http\Resources\Api\Dialogue\ListDialoguesActionResource;
+use App\Http\Responders\Api\Dialogue\ListDialoguesActionResponder;
 
-final class ListDialoguesAction extends BaseController
+class ListDialoguesAction extends BaseController
 {
+    private ListDialoguesUseCase $listDialoguesUseCase;
+
+    private ListDialoguesActionResponder $responder;
+
     public function __construct(
-        private readonly ListDialoguesUseCase $useCase,
-        private readonly ListDialoguesResponder $responder,
-    ) {}
+        ListDialoguesUseCase $listDialoguesUseCase,
+        ListDialoguesActionResponder $responder
+    ) {
+        $this->listDialoguesUseCase = $listDialoguesUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Get(
@@ -26,13 +33,27 @@ final class ListDialoguesAction extends BaseController
      *     @OA\Parameter(name="topic_id", in="query", @OA\Schema(type="integer", minimum=1)),
      *     @OA\Parameter(ref="#/components/parameters/Page"),
      *
-     *     @OA\Response(response=200, description="Paginated lesson summaries with line and audio counts"),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Paginated lesson summaries",
+     *
+     *         @OA\JsonContent(
+     *             type="object", required={"dialogues", "meta", "status_code"},
+     *
+     *             @OA\Property(property="status_code", type="integer"),
+     *             @OA\Property(property="meta", ref="#/components/schemas/Pagination"),
+     *             @OA\Property(property="dialogues", type="array", @OA\Items(ref="#/components/schemas/Dialogue"))
+     *         )
+     *     ),
+     *
      *     @OA\Response(response=401, ref="#/components/responses/Unauthorized"),
      *     @OA\Response(response=422, ref="#/components/responses/ValidationError")
      * )
      */
-    public function __invoke(ListDialoguesRequest $request): AnonymousResourceCollection
+    public function __invoke(ListDialoguesRequest $request): ListDialoguesActionResource
     {
-        return ($this->responder)(($this->useCase)($request->validated()));
+        $dialogueLessonsEntity = $this->listDialoguesUseCase->__invoke($request);
+
+        return $this->responder->__invoke(dialogueLessonsEntity: $dialogueLessonsEntity);
     }
 }

@@ -6,11 +6,22 @@ namespace App\Http\Actions\Api\Quiz;
 
 use App\Domain\Quiz\UseCase\GetQuizUseCase;
 use App\Http\Controllers\BaseController;
-use App\Http\Resources\Api\Quiz\QuizResource;
+use App\Http\Resources\Api\Quiz\GetQuizActionResource;
+use App\Http\Responders\Api\Quiz\GetQuizActionResponder;
 
-final class GetQuizAction extends BaseController
+class GetQuizAction extends BaseController
 {
-    public function __construct(private readonly GetQuizUseCase $useCase) {}
+    private GetQuizUseCase $getQuizUseCase;
+
+    private GetQuizActionResponder $responder;
+
+    public function __construct(
+        GetQuizUseCase $getQuizUseCase,
+        GetQuizActionResponder $responder
+    ) {
+        $this->getQuizUseCase = $getQuizUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Get(
@@ -37,8 +48,10 @@ final class GetQuizAction extends BaseController
      *     @OA\Response(response=401, ref="#/components/responses/Unauthorized")
      * )
      */
-    public function __invoke(int $quizId): QuizResource
+    public function __invoke(int $quizId): GetQuizActionResource
     {
-        return new QuizResource(($this->useCase)($quizId));
+        $quizEntity = $this->getQuizUseCase->__invoke($quizId);
+
+        return $this->responder->__invoke(quizEntity: $quizEntity);
     }
 }

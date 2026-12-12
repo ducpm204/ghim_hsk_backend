@@ -7,15 +7,22 @@ namespace App\Http\Actions\Api\User;
 use App\Domain\User\UseCase\RegisterUserUseCase;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\API\User\RegisterUserRequest;
-use App\Http\Responders\Api\User\UserResponder;
-use Illuminate\Http\JsonResponse;
+use App\Http\Resources\Api\User\RegisterActionResource;
+use App\Http\Responders\Api\User\RegisterActionResponder;
 
-final class RegisterAction extends BaseController
+class RegisterAction extends BaseController
 {
+    private RegisterUserUseCase $registerUserUseCase;
+
+    private RegisterActionResponder $responder;
+
     public function __construct(
-        private readonly RegisterUserUseCase $useCase,
-        private readonly UserResponder $responder,
-    ) {}
+        RegisterUserUseCase $registerUserUseCase,
+        RegisterActionResponder $responder
+    ) {
+        $this->registerUserUseCase = $registerUserUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Post(
@@ -44,8 +51,10 @@ final class RegisterAction extends BaseController
      *     @OA\Response(response=422, ref="#/components/responses/ValidationError")
      * )
      */
-    public function __invoke(RegisterUserRequest $request): JsonResponse
+    public function __invoke(RegisterUserRequest $request): RegisterActionResource
     {
-        return $this->responder->user(($this->useCase)($request))->response()->setStatusCode(201);
+        $userEntity = $this->registerUserUseCase->__invoke($request);
+
+        return $this->responder->__invoke(userEntity: $userEntity);
     }
 }

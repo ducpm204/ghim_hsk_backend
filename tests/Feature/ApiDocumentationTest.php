@@ -33,6 +33,10 @@ final class ApiDocumentationTest extends TestCase
         $spec = $response->json();
         $this->assertSame('./api/v1', $spec['servers'][0]['url']);
         $this->assertSame('bearer', $spec['components']['securitySchemes']['bearerAuth']['scheme']);
+        $this->assertSame(['token', 'userInfo', 'status_code'], $spec['components']['schemas']['Token']['required']);
+        $this->assertSame(['user', 'status_code'], $spec['components']['schemas']['UserResponse']['required']);
+        $this->assertSame(['quiz', 'status_code'], $spec['components']['schemas']['QuizResponse']['required']);
+        $this->assertStringNotContainsString('"data":', $response->getContent());
 
         $documented = [];
         foreach ($spec['paths'] as $path => $operations) {

@@ -20,7 +20,7 @@ final class LogoutTest extends TestCase
         $response = $this->withoutMiddleware()->postJson('/api/v1/auth/logout');
 
         $response
-            ->assertOk()
+            ->assertOk()->assertJsonMissingPath('data')->assertJsonPath('status_code', 200)
             ->assertJson(['message' => 'Successfully logged out']);
     }
 }

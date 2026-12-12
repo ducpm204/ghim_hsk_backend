@@ -4,15 +4,32 @@ declare(strict_types=1);
 
 namespace App\Domain\Quiz\UseCase;
 
-use App\Domain\Quiz\Repository\QuizRepository;
+use App\Domain\Quiz\Domain\Entity\TakeEntity;
+use App\Domain\Quiz\Domain\Repository\QuizRepository;
+use App\Enums\StatusCode;
 use App\Models\Take;
 
 final class GetTakeUseCase
 {
-    public function __construct(private readonly QuizRepository $repository) {}
+    private QuizRepository $quizRepository;
 
-    public function __invoke(int $takeId): Take
+    public function __construct(QuizRepository $quizRepository)
     {
-        return $this->repository->getTake($takeId);
+        $this->quizRepository = $quizRepository;
+    }
+
+    public function __invoke(int $takeId): TakeEntity
+    {
+        $take = $this->quizRepository->getTake($takeId);
+
+        return $this->makeEntity($take, StatusCode::OK);
+    }
+
+    private function makeEntity(Take $take, int $statusCode): TakeEntity
+    {
+        return new TakeEntity(
+            take: $take,
+            statusCode: $statusCode
+        );
     }
 }

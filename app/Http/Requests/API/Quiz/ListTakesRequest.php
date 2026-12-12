@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\API\Quiz;
 
-use App\Http\Requests\ApiFormRequest;
+use App\Http\Requests\API\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 class ListTakesRequest extends ApiFormRequest

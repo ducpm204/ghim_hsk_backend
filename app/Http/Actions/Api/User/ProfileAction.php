@@ -6,16 +6,22 @@ namespace App\Http\Actions\Api\User;
 
 use App\Domain\User\UseCase\GetUserUseCase;
 use App\Http\Controllers\BaseController;
-use App\Http\Resources\Api\User\UserResource;
-use App\Http\Responders\Api\User\UserResponder;
-use Illuminate\Http\Request;
+use App\Http\Resources\Api\User\ProfileActionResource;
+use App\Http\Responders\Api\User\ProfileActionResponder;
 
-final class ProfileAction extends BaseController
+class ProfileAction extends BaseController
 {
+    private GetUserUseCase $getUserUseCase;
+
+    private ProfileActionResponder $responder;
+
     public function __construct(
-        private readonly GetUserUseCase $useCase,
-        private readonly UserResponder $responder,
-    ) {}
+        GetUserUseCase $getUserUseCase,
+        ProfileActionResponder $responder
+    ) {
+        $this->getUserUseCase = $getUserUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Get(
@@ -40,8 +46,10 @@ final class ProfileAction extends BaseController
      *     @OA\Response(response=401, ref="#/components/responses/Unauthorized")
      * )
      */
-    public function __invoke(Request $request): UserResource
+    public function __invoke(): ProfileActionResource
     {
-        return $this->responder->user(($this->useCase)($request->user()->getKey()));
+        $userEntity = $this->getUserUseCase->__invoke();
+
+        return $this->responder->__invoke(userEntity: $userEntity);
     }
 }

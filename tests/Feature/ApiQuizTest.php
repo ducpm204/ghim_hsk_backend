@@ -30,7 +30,7 @@ final class ApiQuizTest extends TestCase
         $payload = $this->payload();
         $payload['level'] = 'HSK0';
         $this->postJson('/api/v1/quizzes', $payload)->assertSuccessful();
-        $this->getJson('/api/v1/quizzes?level=HSK0')->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/quizzes?level=HSK0')->assertJsonCount(1, 'quizzes');
         $this->getJson('/api/v1/quizzes?level=HSK7-9')->assertStatus(422);
         $payload['level'] = 'HSK7-9';
         $this->postJson('/api/v1/quizzes', $payload)->assertStatus(422);
@@ -46,7 +46,7 @@ final class ApiQuizTest extends TestCase
 
     private function createQuiz(string $title = '中文 HSK'): array
     {
-        return $this->postJson('/api/v1/quizzes', $this->payload($title))->assertCreated()->json('data');
+        return $this->postJson('/api/v1/quizzes', $this->payload($title))->assertCreated()->assertJsonMissingPath('data')->assertJsonPath('status_code', 201)->json('quiz');
     }
 
     public function test_guest_cannot_access_quiz_endpoints(): void
@@ -63,8 +63,8 @@ final class ApiQuizTest extends TestCase
         $payload = $this->payload();
         $payload['host_id'] = 999;
         $quiz = $this->postJson('/api/v1/quizzes', $payload)->assertCreated()
-            ->assertJsonPath('data.host.id', $user->id)->assertJsonPath('data.score', 2)
-            ->assertJsonCount(2, 'data.questions')->assertJsonMissingPath('data.questions.0.answers.0.correct')->json('data');
+            ->assertJsonPath('quiz.host.id', $user->id)->assertJsonPath('quiz.score', 2)
+            ->assertJsonCount(2, 'quiz.questions')->assertJsonMissingPath('quiz.questions.0.answers.0.correct')->json('quiz');
         $this->assertDatabaseHas('quiz', ['id' => $quiz['id'], 'host_id' => $user->id, 'published' => true, 'score' => 2]);
         $this->assertDatabaseHas('quiz_meta', ['quiz_id' => $quiz['id'], 'key' => 'level', 'content' => 'HSK1']);
         $this->assertDatabaseCount('quiz_question', 2);
@@ -99,11 +99,11 @@ final class ApiQuizTest extends TestCase
         Quiz::findOrFail($common['id'])->update(['host_id' => null]);
         $own = $this->createQuiz('My quiz');
 
-        $this->getJson('/api/v1/quizzes?q=Common')->assertOk()->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $common['id'])->assertJsonPath('data.0.host', null);
-        $this->getJson('/api/v1/quizzes/'.$common['id'])->assertOk()->assertJsonPath('data.host', null);
-        $this->getJson('/api/v1/quizzes?mine=1')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $own['id']);
-        $this->getJson('/api/v1/quizzes?common=1')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $common['id']);
+        $this->getJson('/api/v1/quizzes?q=Common')->assertOk()->assertJsonCount(1, 'quizzes')
+            ->assertJsonPath('quizzes.0.id', $common['id'])->assertJsonPath('quizzes.0.host', null);
+        $this->getJson('/api/v1/quizzes/'.$common['id'])->assertOk()->assertJsonPath('quiz.host', null);
+        $this->getJson('/api/v1/quizzes?mine=1')->assertJsonCount(1, 'quizzes')->assertJsonPath('quizzes.0.id', $own['id']);
+        $this->getJson('/api/v1/quizzes?common=1')->assertJsonCount(1, 'quizzes')->assertJsonPath('quizzes.0.id', $common['id']);
         $this->getJson('/api/v1/quizzes?common=bad')->assertUnprocessable()->assertJsonValidationErrors('common');
         $this->postJson('/api/v1/quizzes/'.$common['id'].'/takes')->assertCreated();
     }
@@ -115,17 +115,17 @@ final class ApiQuizTest extends TestCase
         $first = Topic::factory()->create(['name' => 'Study', 'sort_order' => 1]);
         $inactive = Topic::factory()->create(['active' => false, 'sort_order' => 0]);
 
-        $this->getJson('/api/v1/topics')->assertOk()->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0', ['id' => $first->id, 'name' => $first->name, 'slug' => $first->slug])
-            ->assertJsonPath('data.1.id', $second->id)->assertJsonMissingPath('data.0.active');
+        $this->getJson('/api/v1/topics')->assertOk()->assertJsonCount(2, 'topics')
+            ->assertJsonPath('topics.0', ['id' => $first->id, 'name' => $first->name, 'slug' => $first->slug])
+            ->assertJsonPath('topics.1.id', $second->id)->assertJsonMissingPath('topics.0.active');
         $quiz = $this->postJson('/api/v1/quizzes', $this->payload() + ['topic_id' => $first->id])
-            ->assertCreated()->assertJsonPath('data.topic.id', $first->id)->json('data');
-        $this->getJson('/api/v1/quizzes?topic_id='.$first->id)->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $quiz['id']);
-        $this->getJson('/api/v1/quizzes?topic_id='.$second->id)->assertJsonCount(0, 'data');
+            ->assertCreated()->assertJsonPath('quiz.topic.id', $first->id)->json('quiz');
+        $this->getJson('/api/v1/quizzes?topic_id='.$first->id)->assertJsonCount(1, 'quizzes')->assertJsonPath('quizzes.0.id', $quiz['id']);
+        $this->getJson('/api/v1/quizzes?topic_id='.$second->id)->assertJsonCount(0, 'quizzes');
         $this->postJson('/api/v1/quizzes', $this->payload() + ['topic_id' => $inactive->id])
             ->assertUnprocessable()->assertJsonValidationErrors('topic_id');
         Topic::query()->update(['active' => false]);
-        $this->getJson('/api/v1/topics')->assertJsonPath('data', []);
+        $this->getJson('/api/v1/topics')->assertJsonPath('topics', []);
     }
 
     public function test_library_filters_ownership_level_search_and_hides_unpublished_or_scheduled(): void
@@ -140,10 +140,10 @@ final class ApiQuizTest extends TestCase
         $this->loginUser();
         $this->createQuiz('English');
         $this->loginUser($owner);
-        $this->getJson('/api/v1/quizzes?mine=1')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $own['id'])->assertJsonPath('meta.total', 1)->assertJsonMissingPath('data.0.questions');
-        $this->getJson('/api/v1/quizzes?q='.urlencode('中文').'&level=HSK1')->assertJsonCount(1, 'data');
-        $this->getJson('/api/v1/quizzes?level=HSK2')->assertJsonCount(0, 'data');
-        $this->getJson('/api/v1/quizzes?q=%25')->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/quizzes?mine=1')->assertJsonCount(1, 'quizzes')->assertJsonPath('quizzes.0.id', $own['id'])->assertJsonPath('meta.total', 1)->assertJsonMissingPath('quizzes.0.questions');
+        $this->getJson('/api/v1/quizzes?q='.urlencode('中文').'&level=HSK1')->assertJsonCount(1, 'quizzes');
+        $this->getJson('/api/v1/quizzes?level=HSK2')->assertJsonCount(0, 'quizzes');
+        $this->getJson('/api/v1/quizzes?q=%25')->assertJsonCount(0, 'quizzes');
         $this->getJson('/api/v1/quizzes?page=0')->assertUnprocessable();
         $this->getJson('/api/v1/quizzes/'.$hidden['id'])->assertJsonPath('status_code', 404);
         $this->postJson('/api/v1/quizzes/'.$future['id'].'/takes')->assertJsonPath('status_code', 404);
@@ -168,7 +168,7 @@ final class ApiQuizTest extends TestCase
         $payload['questions'][0]['answers'] = [['content' => 'US'], ['content' => 'us']];
         $payload['questions'][1]['answers'] = [['content' => 'US'], ['content' => 'us']];
 
-        $this->postJson('/api/v1/quizzes', $payload)->assertCreated()->assertJsonCount(2, 'data.questions');
+        $this->postJson('/api/v1/quizzes', $payload)->assertCreated()->assertJsonCount(2, 'quiz.questions');
         $this->assertDatabaseCount('quiz', 1);
         $this->assertDatabaseCount('quiz_answer', 4);
     }
@@ -177,23 +177,23 @@ final class ApiQuizTest extends TestCase
     {
         $owner = $this->loginUser();
         $quiz = $this->createQuiz();
-        $this->getJson('/api/v1/quizzes/'.$quiz['id'])->assertJsonMissingPath('data.questions.0.answers.0.correct');
-        $take = $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/takes')->assertCreated()->json('data');
+        $this->getJson('/api/v1/quizzes/'.$quiz['id'])->assertJsonMissingPath('quiz.questions.0.answers.0.correct');
+        $take = $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/takes')->assertCreated()->json('take');
         $question = $quiz['questions'][0];
         $this->postJson('/api/v1/takes/'.$take['id'].'/answers', ['question_id' => $question['id'], 'answer_id' => $question['answers'][1]['id']])->assertOk();
         $this->postJson('/api/v1/takes/'.$take['id'].'/answers', ['question_id' => $question['id'], 'answer_id' => $question['answers'][0]['id']])->assertOk();
         $this->assertDatabaseCount('take_answer', 1);
-        $this->getJson('/api/v1/takes/'.$take['id'])->assertJsonPath('data.answered_count', 1)->assertJsonPath('data.correct_count', 0)->assertJsonPath('data.questions.0.correct_answer_id', null);
+        $this->getJson('/api/v1/takes/'.$take['id'])->assertJsonPath('take.answered_count', 1)->assertJsonPath('take.correct_count', 0)->assertJsonPath('take.questions.0.correct_answer_id', null);
         $finished = $this->putJson('/api/v1/takes/'.$take['id'].'/finish')->assertOk()
-            ->assertJsonPath('data.score', 1)->assertJsonPath('data.max_score', 2)->assertJsonPath('data.correct_count', 1)
-            ->assertJsonPath('data.total_questions', 2)->assertJsonPath('data.status', 'completed')
-            ->assertJsonPath('data.questions.0.correct_answer_id', $question['answers'][0]['id'])->json('data');
-        $this->putJson('/api/v1/takes/'.$take['id'].'/finish')->assertJsonPath('data.finished_at', $finished['finished_at'])->assertJsonPath('data.score', 1);
+            ->assertJsonPath('take.score', 1)->assertJsonPath('take.max_score', 2)->assertJsonPath('take.correct_count', 1)
+            ->assertJsonPath('take.total_questions', 2)->assertJsonPath('take.status', 'completed')
+            ->assertJsonPath('take.questions.0.correct_answer_id', $question['answers'][0]['id'])->json('take');
+        $this->putJson('/api/v1/takes/'.$take['id'].'/finish')->assertJsonPath('take.finished_at', $finished['finished_at'])->assertJsonPath('take.score', 1);
         $this->postJson('/api/v1/takes/'.$take['id'].'/answers', ['question_id' => $question['id'], 'answer_id' => $question['answers'][1]['id']])->assertJsonPath('status_code', 404);
-        $this->getJson('/api/v1/takes')->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.correct_count', 1)->assertJsonMissingPath('data.0.questions');
+        $this->getJson('/api/v1/takes')->assertJsonPath('meta.total', 1)->assertJsonPath('takes.0.correct_count', 1)->assertJsonMissingPath('takes.0.questions');
         $this->assertDatabaseHas('take', ['id' => $take['id'], 'user_id' => $owner->id, 'score' => 1, 'status' => 'completed']);
         $this->loginUser();
-        $this->getJson('/api/v1/takes')->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/takes')->assertJsonCount(0, 'takes');
         $this->getJson('/api/v1/takes/'.$take['id'])->assertJsonPath('status_code', 404);
         $this->putJson('/api/v1/takes/'.$take['id'].'/finish')->assertJsonPath('status_code', 404);
         $this->postJson('/api/v1/takes/'.$take['id'].'/answers', ['question_id' => $question['id'], 'answer_id' => $question['answers'][0]['id']])->assertJsonPath('status_code', 404);
@@ -204,7 +204,7 @@ final class ApiQuizTest extends TestCase
         $this->loginUser();
         $first = $this->createQuiz();
         $second = $this->createQuiz('Second');
-        $take = $this->postJson('/api/v1/quizzes/'.$first['id'].'/takes')->json('data');
+        $take = $this->postJson('/api/v1/quizzes/'.$first['id'].'/takes')->json('take');
         $this->postJson('/api/v1/takes/'.$take['id'].'/answers', [
             'question_id' => $first['questions'][0]['id'], 'answer_id' => $second['questions'][0]['answers'][0]['id'],
         ])->assertJsonPath('status_code', 404);
@@ -219,7 +219,7 @@ final class ApiQuizTest extends TestCase
         $quiz = $this->createQuiz();
         $model = Quiz::findOrFail($quiz['id']);
         $model->questions()->firstOrFail()->answers()->update(['correct' => true]);
-        $this->getJson('/api/v1/quizzes')->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/quizzes')->assertJsonCount(0, 'quizzes');
         $this->getJson('/api/v1/quizzes/'.$quiz['id'])->assertJsonPath('status_code', 404);
         $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/takes')->assertJsonPath('status_code', 404);
         $this->assertDatabaseCount('take', 0);
@@ -238,8 +238,8 @@ final class ApiQuizTest extends TestCase
                 ['quiz_id' => $item->id, 'active' => true, 'correct' => false, 'content' => 'No'],
             ]);
         }
-        $this->getJson('/api/v1/quizzes')->assertJsonCount(20, 'data')->assertJsonPath('meta.current_page', 1)->assertJsonPath('meta.last_page', 2)->assertJsonPath('meta.total', 21);
-        $this->getJson('/api/v1/quizzes?page=2')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $quiz->id);
+        $this->getJson('/api/v1/quizzes')->assertJsonMissingPath('data')->assertJsonCount(20, 'quizzes')->assertJsonPath('meta.current_page', 1)->assertJsonPath('meta.last_page', 2)->assertJsonPath('meta.total', 21);
+        $this->getJson('/api/v1/quizzes?page=2')->assertJsonCount(1, 'quizzes')->assertJsonPath('quizzes.0.id', $quiz->id);
     }
 
     public function test_library_search_preserves_vietnamese_accents_and_literal_special_characters(): void
@@ -251,18 +251,18 @@ final class ApiQuizTest extends TestCase
         $this->createQuiz('Bài khác');
 
         $this->getJson('/api/v1/quizzes?'.http_build_query(['q' => '　Tiếng Việt　']))
-            ->assertJsonCount(2, 'data')->assertJsonPath('meta.total', 2);
+            ->assertJsonCount(2, 'quizzes')->assertJsonPath('meta.total', 2);
         foreach (['100%', '_', '!', '\\', '100%_! \\'] as $term) {
             $this->getJson('/api/v1/quizzes?'.http_build_query(['q' => $term]))
-                ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $quiz['id']);
+                ->assertJsonCount(1, 'quizzes')->assertJsonPath('quizzes.0.id', $quiz['id']);
         }
         $this->getJson('/api/v1/quizzes?'.http_build_query(['q' => '100abc']))
-            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $other['id']);
-        $this->getJson('/api/v1/quizzes?q=0')->assertJsonCount(3, 'data');
+            ->assertJsonCount(1, 'quizzes')->assertJsonPath('quizzes.0.id', $other['id']);
+        $this->getJson('/api/v1/quizzes?q=0')->assertJsonCount(3, 'quizzes');
         $this->getJson('/api/v1/quizzes?'.http_build_query(['q' => 'số 0']))
-            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $zero['id']);
+            ->assertJsonCount(1, 'quizzes')->assertJsonPath('quizzes.0.id', $zero['id']);
         $this->getJson('/api/v1/quizzes?'.http_build_query(['q' => "' OR 1=1 --"]))
-            ->assertJsonCount(0, 'data');
+            ->assertJsonCount(0, 'quizzes');
     }
 
     public function test_history_has_stable_bounded_pagination_and_excludes_other_users(): void
@@ -271,18 +271,18 @@ final class ApiQuizTest extends TestCase
         $quiz = $this->createQuiz();
         $ids = [];
         for ($i = 0; $i < 21; $i++) {
-            $ids[] = $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/takes')->assertCreated()->json('data.id');
+            $ids[] = $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/takes')->assertCreated()->json('take.id');
         }
         $this->loginUser();
         $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/takes')->assertCreated();
         $this->loginUser($owner);
 
-        $this->getJson('/api/v1/takes')->assertJsonCount(20, 'data')
+        $this->getJson('/api/v1/takes')->assertJsonMissingPath('data')->assertJsonCount(20, 'takes')
             ->assertJsonPath('meta.current_page', 1)->assertJsonPath('meta.last_page', 2)
-            ->assertJsonPath('meta.total', 21)->assertJsonPath('data.0.id', $ids[20]);
-        $this->getJson('/api/v1/takes?page=2')->assertJsonCount(1, 'data')
-            ->assertJsonPath('meta.current_page', 2)->assertJsonPath('data.0.id', $ids[0]);
-        $this->getJson('/api/v1/takes?page=3')->assertJsonCount(0, 'data');
+            ->assertJsonPath('meta.total', 21)->assertJsonPath('takes.0.id', $ids[20]);
+        $this->getJson('/api/v1/takes?page=2')->assertJsonCount(1, 'takes')
+            ->assertJsonPath('meta.current_page', 2)->assertJsonPath('takes.0.id', $ids[0]);
+        $this->getJson('/api/v1/takes?page=3')->assertJsonCount(0, 'takes');
         $this->getJson('/api/v1/takes?page=0')->assertUnprocessable()->assertJsonValidationErrors('page');
     }
 }

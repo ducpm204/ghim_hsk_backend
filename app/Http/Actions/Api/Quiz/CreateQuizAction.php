@@ -7,12 +7,22 @@ namespace App\Http\Actions\Api\Quiz;
 use App\Domain\Quiz\UseCase\CreateQuizUseCase;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\API\Quiz\CreateQuizRequest;
-use App\Http\Resources\Api\Quiz\QuizResource;
-use Illuminate\Http\JsonResponse;
+use App\Http\Resources\Api\Quiz\CreateQuizActionResource;
+use App\Http\Responders\Api\Quiz\CreateQuizActionResponder;
 
-final class CreateQuizAction extends BaseController
+class CreateQuizAction extends BaseController
 {
-    public function __construct(private readonly CreateQuizUseCase $useCase) {}
+    private CreateQuizUseCase $createQuizUseCase;
+
+    private CreateQuizActionResponder $responder;
+
+    public function __construct(
+        CreateQuizUseCase $createQuizUseCase,
+        CreateQuizActionResponder $responder
+    ) {
+        $this->createQuizUseCase = $createQuizUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Post(
@@ -52,8 +62,10 @@ final class CreateQuizAction extends BaseController
      *     @OA\Response(response=422, ref="#/components/responses/ValidationError")
      * )
      */
-    public function __invoke(CreateQuizRequest $request): JsonResponse
+    public function __invoke(CreateQuizRequest $request): CreateQuizActionResource
     {
-        return (new QuizResource(($this->useCase)($request->validated())))->response()->setStatusCode(201);
+        $quizEntity = $this->createQuizUseCase->__invoke($request);
+
+        return $this->responder->__invoke(quizEntity: $quizEntity);
     }
 }

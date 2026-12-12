@@ -11,7 +11,7 @@ namespace App\Http\Actions\Api;
  *
  * @OA\Info(
  *     title="HSK Quiz API",
- *     description="Sign in with POST /auth/login and paste data.token into Authorize. The API can return HTTP 200 for errors. Check the top-level status_code and message when present.",
+ *     description="Sign in with POST /auth/login and paste token into Authorize. The API can return HTTP 200 for errors. Check the top-level status_code and message when present.",
  *     version="1.0"
  * )
  *
@@ -20,6 +20,7 @@ namespace App\Http\Actions\Api;
  * @OA\Tag(name="Auth")
  * @OA\Tag(name="Quizzes")
  * @OA\Tag(name="Takes")
+ * @OA\Tag(name="Dialogues")
  *
  * @OA\SecurityScheme(securityScheme="bearerAuth", type="http", bearerFormat="JWT", scheme="bearer")
  *
@@ -79,13 +80,7 @@ namespace App\Http\Actions\Api;
  *     @OA\JsonContent(
  *         oneOf={
  *
- *             @OA\Schema(
- *                 required={"data"},
- *                 type="object",
- *
- *                 @OA\Property(property="data", ref="#/components/schemas/Token")
- *             ),
- *
+ *             @OA\Schema(ref="#/components/schemas/Token"),
  *             @OA\Schema(ref="#/components/schemas/ApiError")
  *         }
  *     )
@@ -99,10 +94,11 @@ namespace App\Http\Actions\Api;
  *         oneOf={
  *
  *             @OA\Schema(
- *                 required={"data"},
+ *                 required={"take", "status_code"},
  *                 type="object",
  *
- *                 @OA\Property(property="data", ref="#/components/schemas/TakeDetail")
+ *                 @OA\Property(property="status_code", type="integer"),
+ *                 @OA\Property(property="take", ref="#/components/schemas/TakeDetail")
  *             ),
  *
  *             @OA\Schema(ref="#/components/schemas/ApiError")
@@ -155,45 +151,34 @@ namespace App\Http\Actions\Api;
  *
  * @OA\Schema(
  *     schema="UserResponse",
- *     required={"data"},
+ *     required={"user", "status_code"},
  *     type="object",
  *
  *     @OA\Property(
- *         property="data",
+ *         property="user",
  *         type="object",
- *         @OA\Property(
- *             property="user",
- *             type="object",
- *             nullable=true,
- *             @OA\Property(property="id", type="integer"),
- *             @OA\Property(property="user_name", type="string"),
- *             @OA\Property(property="email", type="string", format="email"),
- *             @OA\Property(property="host", type="boolean"),
- *             @OA\Property(property="first_name", type="string", nullable=true),
- *             @OA\Property(property="middle_name", type="string", nullable=true),
- *             @OA\Property(property="last_name", type="string", nullable=true),
- *             @OA\Property(property="mobile", type="string", nullable=true),
- *             @OA\Property(property="intro", type="string", nullable=true),
- *             @OA\Property(property="profile", type="string", nullable=true),
- *             @OA\Property(property="last_login", type="string", example="16/11/2026 12:00:00", nullable=true),
- *             @OA\Property(property="created_at", type="string", format="date-time", nullable=true),
- *             @OA\Property(property="updated_at", type="string", format="date-time", nullable=true),
- *             @OA\Property(property="deleted_at", type="string", format="date-time", nullable=true)
- *         ),
- *         @OA\Property(
- *             property="users",
- *             type="array",
- *             nullable=true,
- *
- *             @OA\Items(ref="#/components/schemas/UserIdentity")
- *         ),
- *
- *         @OA\Property(property="status_code", type="integer")
- *     )
+ *         nullable=true,
+ *         @OA\Property(property="id", type="integer"),
+ *         @OA\Property(property="user_name", type="string"),
+ *         @OA\Property(property="email", type="string", format="email"),
+ *         @OA\Property(property="host", type="boolean"),
+ *         @OA\Property(property="first_name", type="string", nullable=true),
+ *         @OA\Property(property="middle_name", type="string", nullable=true),
+ *         @OA\Property(property="last_name", type="string", nullable=true),
+ *         @OA\Property(property="mobile", type="string", nullable=true),
+ *         @OA\Property(property="intro", type="string", nullable=true),
+ *         @OA\Property(property="profile", type="string", nullable=true),
+ *         @OA\Property(property="last_login", type="string", example="16/11/2026 12:00:00", nullable=true),
+ *         @OA\Property(property="created_at", type="string", format="date-time", nullable=true),
+ *         @OA\Property(property="updated_at", type="string", format="date-time", nullable=true),
+ *         @OA\Property(property="deleted_at", type="string", format="date-time", nullable=true)
+ *     ),
+ *     @OA\Property(property="status_code", type="integer")
  * )
  *
  * @OA\Schema(
  *     schema="Token",
+ *     required={"token", "userInfo", "status_code"},
  *     type="object",
  *
  *     @OA\Property(property="token", type="string"),
@@ -280,10 +265,11 @@ namespace App\Http\Actions\Api;
  *
  * @OA\Schema(
  *     schema="QuizResponse",
- *     required={"data"},
+ *     required={"quiz", "status_code"},
  *     type="object",
  *
- *     @OA\Property(property="data", ref="#/components/schemas/Quiz")
+ *     @OA\Property(property="status_code", type="integer"),
+ *     @OA\Property(property="quiz", ref="#/components/schemas/Quiz")
  * )
  *
  * @OA\Schema(
@@ -401,6 +387,54 @@ namespace App\Http\Actions\Api;
  *     @OA\Property(property="question_id", type="integer"),
  *     @OA\Property(property="answer_id", type="integer"),
  *     @OA\Property(property="active", type="boolean")
+ * )
+ *
+ * @OA\Schema(
+ *     schema="Dialogue",
+ *     type="object",
+ *
+ *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="slug", type="string"),
+ *     @OA\Property(property="title", type="string"),
+ *     @OA\Property(property="description", type="string"),
+ *     @OA\Property(property="hsk_level", type="integer"),
+ *     @OA\Property(property="hsk_version", type="string"),
+ *     @OA\Property(property="image_url", type="string", format="uri", nullable=true),
+ *     @OA\Property(property="thumbnail_url", type="string", format="uri", nullable=true),
+ *     @OA\Property(property="topic", type="object", nullable=true, allOf={@OA\Schema(ref="#/components/schemas/Topic")}),
+ *     @OA\Property(property="lines_count", type="integer"),
+ *     @OA\Property(property="ready_lines_count", type="integer"),
+ *     @OA\Property(property="preview", type="boolean"),
+ *     @OA\Property(property="learning_objectives", type="array", @OA\Items(type="string"))
+ * )
+ *
+ * @OA\Schema(
+ *     schema="DialogueDetail",
+ *     allOf={
+ *         @OA\Schema(ref="#/components/schemas/Dialogue"),
+ *         @OA\Schema(
+ *             type="object",
+ *
+ *             @OA\Property(property="speakers", type="array", @OA\Items(
+ *                 type="object",
+ *                 @OA\Property(property="id", type="integer"),
+ *                 @OA\Property(property="code", type="string"),
+ *                 @OA\Property(property="name", type="string"),
+ *                 @OA\Property(property="role_vi", type="string")
+ *             )),
+ *             @OA\Property(property="lines", type="array", @OA\Items(
+ *                 type="object",
+ *                 @OA\Property(property="id", type="integer"),
+ *                 @OA\Property(property="speaker_id", type="integer"),
+ *                 @OA\Property(property="position", type="integer"),
+ *                 @OA\Property(property="text", type="string"),
+ *                 @OA\Property(property="pinyin", type="string"),
+ *                 @OA\Property(property="translation_vi", type="string"),
+ *                 @OA\Property(property="pronunciation_note_vi", type="string", nullable=true),
+ *                 @OA\Property(property="audio_url", type="string", format="uri", nullable=true)
+ *             ))
+ *         )
+ *     }
  * )
  */
 final class ApiDocumentation {}

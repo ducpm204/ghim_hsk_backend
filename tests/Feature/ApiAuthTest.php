@@ -27,11 +27,11 @@ final class ApiAuthTest extends TestCase
         ]);
 
         $response->assertCreated()
-            ->assertJsonPath('data.status_code', 201)
-            ->assertJsonPath('data.user.user_name', 'new_student')
-            ->assertJsonPath('data.user.host', false)
-            ->assertJsonStructure(['data' => ['user' => ['created_at']]])
-            ->assertJsonMissingPath('data.user.password_hash');
+            ->assertJsonPath('status_code', 201)
+            ->assertJsonPath('user.user_name', 'new_student')
+            ->assertJsonPath('user.host', false)
+            ->assertJsonMissingPath('data')->assertJsonStructure(['user' => ['created_at']])
+            ->assertJsonMissingPath('user.password_hash');
 
         $user = User::query()->where('user_name', 'new_student')->firstOrFail();
         $this->assertTrue(Hash::check('secret123', $user->password_hash));
@@ -41,7 +41,7 @@ final class ApiAuthTest extends TestCase
         $this->postJson('/api/v1/auth/login', [
             'user_name' => 'new_student',
             'password' => 'secret123',
-        ])->assertOk()->assertJsonStructure(['data' => ['token', 'userInfo']]);
+        ])->assertOk()->assertJsonMissingPath('data')->assertJsonStructure(['token', 'userInfo', 'status_code']);
     }
 
     public function test_registration_requires_valid_fields(): void
@@ -88,9 +88,9 @@ final class ApiAuthTest extends TestCase
 
         $this->withToken($token)->getJson('/api/v1/auth/profile?id='.$other->id)
             ->assertOk()
-            ->assertJsonPath('data.user.id', $user->id)
-            ->assertJsonPath('data.user.email', $user->email)
-            ->assertJsonMissingPath('data.user.password_hash');
+            ->assertJsonPath('user.id', $user->id)
+            ->assertJsonMissingPath('data')->assertJsonPath('user.email', $user->email)
+            ->assertJsonMissingPath('user.password_hash');
     }
 
     public function test_profile_requires_a_token(): void
@@ -115,19 +115,44 @@ final class ApiAuthTest extends TestCase
             ->assertJsonPath('status_code', 500)->assertJsonPath('message', 'Unauthenticated.');
     }
 
+    public function test_login_profile_and_logout_share_the_unwrapped_auth_contract(): void
+    {
+        $user = User::factory()->create(['password_hash' => Hash::make('secret123')]);
+        $login = $this->postJson('/api/v1/auth/login', [
+            'user_name' => $user->user_name,
+            'password' => 'secret123',
+        ])->assertOk()->assertJsonMissingPath('data')
+            ->assertJsonPath('userInfo.id', $user->id)
+            ->assertJsonMissingPath('userInfo.password_hash')
+            ->assertJsonPath('status_code', 200);
+
+        $token = $login->json('token');
+        $this->resetAuthentication();
+        $this->withToken($token)->getJson('/api/v1/auth/profile')
+            ->assertOk()->assertJsonMissingPath('data')->assertJsonPath('user.id', $user->id);
+
+        $this->resetAuthentication();
+        $this->withToken($token)->postJson('/api/v1/auth/logout')
+            ->assertOk()->assertExactJson(['message' => 'Successfully logged out', 'status_code' => 200]);
+
+        $this->resetAuthentication();
+        $this->withToken($token)->getJson('/api/v1/auth/profile')
+            ->assertJsonMissingPath('user')->assertJsonPath('message', 'Unauthenticated.');
+    }
+
     public function test_refresh_rotates_the_token_and_the_new_token_can_access_profile(): void
     {
         $user = User::factory()->create();
         $token = JWTAuth::fromUser($user);
 
         $response = $this->withToken($token)->postJson('/api/v1/refresh');
-        $response->assertOk()->assertJsonPath('data.userInfo.id', $user->id);
-        $newToken = $response->json('data.token');
+        $response->assertOk()->assertJsonMissingPath('data')->assertJsonPath('userInfo.id', $user->id);
+        $newToken = $response->json('token');
         $this->assertNotSame($token, $newToken);
 
         $this->resetAuthentication();
         $this->withToken($newToken)->getJson('/api/v1/auth/profile')
-            ->assertOk()->assertJsonPath('data.user.id', $user->id);
+            ->assertOk()->assertJsonPath('user.id', $user->id);
 
         $this->resetAuthentication();
         $this->withToken($token)->getJson('/api/v1/auth/profile')->assertOk()
@@ -145,11 +170,11 @@ final class ApiAuthTest extends TestCase
         $this->travel(2)->minutes();
 
         $response = $this->withToken($token)->postJson('/api/v1/refresh');
-        $response->assertOk()->assertJsonPath('data.userInfo.id', $user->id);
+        $response->assertOk()->assertJsonMissingPath('data')->assertJsonPath('userInfo.id', $user->id);
 
         $this->resetAuthentication();
-        $this->withToken($response->json('data.token'))->getJson('/api/v1/auth/profile')
-            ->assertOk()->assertJsonPath('data.user.id', $user->id);
+        $this->withToken($response->json('token'))->getJson('/api/v1/auth/profile')
+            ->assertOk()->assertJsonPath('user.id', $user->id);
     }
 
     public function test_refresh_rejects_a_token_outside_the_refresh_window(): void

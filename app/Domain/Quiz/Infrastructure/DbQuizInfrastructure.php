@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quiz\Infrastructure;
 
 use App\Components\CommonComponent;
-use App\Domain\Quiz\Repository\QuizRepository;
+use App\Domain\Quiz\Domain\Repository\QuizRepository;
 use App\Enums\TakeStatus;
 use App\Models\Quiz;
 use App\Models\QuizAnswer;

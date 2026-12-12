@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\API\Quiz;
 
-use App\Http\Requests\ApiFormRequest;
+use App\Http\Requests\API\ApiFormRequest;
 use Illuminate\Validation\Rule;
 
 final class ListQuizzesRequest extends ApiFormRequest

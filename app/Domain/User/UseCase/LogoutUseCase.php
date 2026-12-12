@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\User\UseCase;
 
-use App\Domain\User\Entity\AuthEntity;
-use App\Domain\User\Repository\UserRepository;
+use App\Domain\User\Domain\Entity\AuthEntity;
+use App\Domain\User\Domain\Repository\UserRepository;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 
 final class LogoutUseCase

@@ -1,8 +1,9 @@
 <?php
 
+use App\Providers\ApiResponseServiceProvider;
+use App\Providers\AppServiceProvider;
+
 return [
-    App\Providers\ApiResponseServiceProvider::class,
-    App\Providers\AppServiceProvider::class,
-    App\Providers\UserProvider\InfrastructureServiceProvider::class,
-    App\Providers\UserProvider\UserServiceProvider::class,
+    ApiResponseServiceProvider::class,
+    AppServiceProvider::class,
 ];

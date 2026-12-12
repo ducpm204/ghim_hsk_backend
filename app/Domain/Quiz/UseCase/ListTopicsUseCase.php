@@ -4,15 +4,32 @@ declare(strict_types=1);
 
 namespace App\Domain\Quiz\UseCase;
 
-use App\Domain\Quiz\Entity\TopicsEntity;
-use App\Domain\Quiz\Repository\QuizRepository;
+use App\Domain\Quiz\Domain\Entity\TopicsEntity;
+use App\Domain\Quiz\Domain\Repository\QuizRepository;
+use App\Enums\StatusCode;
+use Illuminate\Database\Eloquent\Collection;
 
 final class ListTopicsUseCase
 {
-    public function __construct(private readonly QuizRepository $repository) {}
+    private QuizRepository $quizRepository;
+
+    public function __construct(QuizRepository $quizRepository)
+    {
+        $this->quizRepository = $quizRepository;
+    }
 
     public function __invoke(): TopicsEntity
     {
-        return new TopicsEntity($this->repository->listTopics());
+        $topics = $this->quizRepository->listTopics();
+
+        return $this->makeEntity($topics, StatusCode::OK);
+    }
+
+    private function makeEntity(Collection $topics, int $statusCode): TopicsEntity
+    {
+        return new TopicsEntity(
+            topics: $topics,
+            statusCode: $statusCode
+        );
     }
 }

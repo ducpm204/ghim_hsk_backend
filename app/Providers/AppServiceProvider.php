@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Providers\Domain\DialogueDomainProvider;
+use App\Providers\Domain\QuizDomainProvider;
+use App\Providers\Domain\UserDomainProvider;
 use App\Repositories\Admin\AdminInterface;
 use App\Repositories\Admin\AdminRepository;
 use App\Repositories\Quiz\QuizInterface;
@@ -13,6 +16,7 @@ use App\Repositories\User\UserRepository;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -24,6 +28,10 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->register(UserDomainProvider::class);
+        $this->app->register(QuizDomainProvider::class);
+        $this->app->register(DialogueDomainProvider::class);
+
         $this->app->bind(
             UserInterface::class,
             UserRepository::class
@@ -42,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        JsonResource::withoutWrapping();
         $this->configureDefaults();
         $this->loadTranslationsFrom(resource_path('lang'), 'admin');
         RateLimiter::for('admin-login', function (Request $request): array {

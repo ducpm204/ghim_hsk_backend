@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\API\Quiz;
 
-use App\Http\Requests\ApiFormRequest;
+use App\Http\Requests\API\ApiFormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;

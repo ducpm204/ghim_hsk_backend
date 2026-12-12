@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\API\User;
 
-use App\Http\Requests\ApiFormRequest;
+use App\Http\Requests\API\ApiFormRequest;
 
 class LoginRequest extends ApiFormRequest
 {

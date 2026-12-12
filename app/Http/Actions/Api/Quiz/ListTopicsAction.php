@@ -6,15 +6,22 @@ namespace App\Http\Actions\Api\Quiz;
 
 use App\Domain\Quiz\UseCase\ListTopicsUseCase;
 use App\Http\Controllers\BaseController;
-use App\Http\Responders\Api\Quiz\ListTopicsResponder;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Http\Resources\Api\Quiz\ListTopicsActionResource;
+use App\Http\Responders\Api\Quiz\ListTopicsActionResponder;
 
-final class ListTopicsAction extends BaseController
+class ListTopicsAction extends BaseController
 {
+    private ListTopicsUseCase $listTopicsUseCase;
+
+    private ListTopicsActionResponder $responder;
+
     public function __construct(
-        private readonly ListTopicsUseCase $useCase,
-        private readonly ListTopicsResponder $responder,
-    ) {}
+        ListTopicsUseCase $listTopicsUseCase,
+        ListTopicsActionResponder $responder
+    ) {
+        $this->listTopicsUseCase = $listTopicsUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Get(
@@ -31,10 +38,11 @@ final class ListTopicsAction extends BaseController
      *             oneOf={
      *
      *                 @OA\Schema(
-     *                     required={"data"},
+     *                     required={"topics", "status_code"},
      *                     type="object",
      *
-     *                     @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/Topic"))
+     *                     @OA\Property(property="status_code", type="integer"),
+     *                     @OA\Property(property="topics", type="array", @OA\Items(ref="#/components/schemas/Topic"))
      *                 ),
      *
      *                 @OA\Schema(ref="#/components/schemas/ApiError")
@@ -45,8 +53,10 @@ final class ListTopicsAction extends BaseController
      *     @OA\Response(response=401, ref="#/components/responses/Unauthorized")
      * )
      */
-    public function __invoke(): AnonymousResourceCollection
+    public function __invoke(): ListTopicsActionResource
     {
-        return ($this->responder)(($this->useCase)());
+        $topicsEntity = $this->listTopicsUseCase->__invoke();
+
+        return $this->responder->__invoke(topicsEntity: $topicsEntity);
     }
 }

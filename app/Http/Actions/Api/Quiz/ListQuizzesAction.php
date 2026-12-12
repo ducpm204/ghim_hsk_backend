@@ -7,11 +7,22 @@ namespace App\Http\Actions\Api\Quiz;
 use App\Domain\Quiz\UseCase\ListQuizzesUseCase;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\API\Quiz\ListQuizzesRequest;
-use App\Http\Resources\Api\Quiz\QuizCollection;
+use App\Http\Resources\Api\Quiz\ListQuizzesActionResource;
+use App\Http\Responders\Api\Quiz\ListQuizzesActionResponder;
 
-final class ListQuizzesAction extends BaseController
+class ListQuizzesAction extends BaseController
 {
-    public function __construct(private readonly ListQuizzesUseCase $useCase) {}
+    private ListQuizzesUseCase $listQuizzesUseCase;
+
+    private ListQuizzesActionResponder $responder;
+
+    public function __construct(
+        ListQuizzesUseCase $listQuizzesUseCase,
+        ListQuizzesActionResponder $responder
+    ) {
+        $this->listQuizzesUseCase = $listQuizzesUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Get(
@@ -57,10 +68,11 @@ final class ListQuizzesAction extends BaseController
      *             oneOf={
      *
      *                 @OA\Schema(
-     *                     required={"data", "meta"},
+     *                     required={"quizzes", "status_code", "meta"},
      *                     type="object",
      *
-     *                     @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/Quiz")),
+     *                     @OA\Property(property="status_code", type="integer"),
+     *                     @OA\Property(property="quizzes", type="array", @OA\Items(ref="#/components/schemas/Quiz")),
      *                     @OA\Property(property="meta", ref="#/components/schemas/Pagination")
      *                 ),
      *
@@ -73,8 +85,10 @@ final class ListQuizzesAction extends BaseController
      *     @OA\Response(response=422, ref="#/components/responses/ValidationError")
      * )
      */
-    public function __invoke(ListQuizzesRequest $request): QuizCollection
+    public function __invoke(ListQuizzesRequest $request): ListQuizzesActionResource
     {
-        return new QuizCollection(($this->useCase)($request->validated()));
+        $quizzesEntity = $this->listQuizzesUseCase->__invoke($request);
+
+        return $this->responder->__invoke(quizzesEntity: $quizzesEntity);
     }
 }

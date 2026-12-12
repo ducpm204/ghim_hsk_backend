@@ -180,7 +180,7 @@ class AdminQuizManagementTest extends TestCase
         $this->patch("/admin/quizzes/$quiz->id/archive")->assertRedirect();
         $this->withToken(JWTAuth::fromUser(User::findOrFail($data['host_id'])));
 
-        $this->getJson('/api/v1/quizzes?hsk_version=2026')->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/quizzes?hsk_version=2026')->assertJsonCount(0, 'quizzes');
         $this->getJson("/api/v1/quizzes/$quiz->id")->assertJsonPath('status_code', 404);
         $this->assertDatabaseCount('quiz_question', 2);
         $this->assertDatabaseCount('quiz_answer', 4);

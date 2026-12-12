@@ -7,11 +7,22 @@ namespace App\Http\Actions\Api\Quiz;
 use App\Domain\Quiz\UseCase\ListTakesUseCase;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\API\Quiz\ListTakesRequest;
-use App\Http\Resources\Api\Quiz\TakeCollection;
+use App\Http\Resources\Api\Quiz\ListTakesActionResource;
+use App\Http\Responders\Api\Quiz\ListTakesActionResponder;
 
-final class ListTakesAction extends BaseController
+class ListTakesAction extends BaseController
 {
-    public function __construct(private readonly ListTakesUseCase $useCase) {}
+    private ListTakesUseCase $listTakesUseCase;
+
+    private ListTakesActionResponder $responder;
+
+    public function __construct(
+        ListTakesUseCase $listTakesUseCase,
+        ListTakesActionResponder $responder
+    ) {
+        $this->listTakesUseCase = $listTakesUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Get(
@@ -30,10 +41,11 @@ final class ListTakesAction extends BaseController
      *             oneOf={
      *
      *                 @OA\Schema(
-     *                     required={"data", "meta"},
+     *                     required={"takes", "status_code", "meta"},
      *                     type="object",
      *
-     *                     @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/TakeDetail")),
+     *                     @OA\Property(property="status_code", type="integer"),
+     *                     @OA\Property(property="takes", type="array", @OA\Items(ref="#/components/schemas/TakeDetail")),
      *                     @OA\Property(property="meta", ref="#/components/schemas/Pagination")
      *                 ),
      *
@@ -46,8 +58,10 @@ final class ListTakesAction extends BaseController
      *     @OA\Response(response=422, ref="#/components/responses/ValidationError")
      * )
      */
-    public function __invoke(ListTakesRequest $request): TakeCollection
+    public function __invoke(ListTakesRequest $request): ListTakesActionResource
     {
-        return new TakeCollection(($this->useCase)($request->integer('page', 1)));
+        $takesEntity = $this->listTakesUseCase->__invoke($request);
+
+        return $this->responder->__invoke(takesEntity: $takesEntity);
     }
 }

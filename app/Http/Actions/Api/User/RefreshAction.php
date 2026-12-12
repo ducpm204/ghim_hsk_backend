@@ -6,15 +6,22 @@ namespace App\Http\Actions\Api\User;
 
 use App\Domain\User\UseCase\RefreshTokenUseCase;
 use App\Http\Controllers\BaseController;
-use App\Http\Resources\Api\User\LoginActionResource;
-use App\Http\Responders\Api\User\LoginActionResponder;
+use App\Http\Resources\Api\User\RefreshActionResource;
+use App\Http\Responders\Api\User\RefreshActionResponder;
 
-final class RefreshAction extends BaseController
+class RefreshAction extends BaseController
 {
+    private RefreshTokenUseCase $refreshTokenUseCase;
+
+    private RefreshActionResponder $responder;
+
     public function __construct(
-        private readonly RefreshTokenUseCase $useCase,
-        private readonly LoginActionResponder $responder,
-    ) {}
+        RefreshTokenUseCase $refreshTokenUseCase,
+        RefreshActionResponder $responder
+    ) {
+        $this->refreshTokenUseCase = $refreshTokenUseCase;
+        $this->responder = $responder;
+    }
 
     /**
      * @OA\Post(
@@ -27,8 +34,10 @@ final class RefreshAction extends BaseController
      *     @OA\Response(response=200, ref="#/components/responses/TokenResult")
      * )
      */
-    public function __invoke(): LoginActionResource
+    public function __invoke(): RefreshActionResource
     {
-        return ($this->responder)(($this->useCase)());
+        $authEntity = $this->refreshTokenUseCase->__invoke();
+
+        return $this->responder->__invoke(authEntity: $authEntity);
     }
 }

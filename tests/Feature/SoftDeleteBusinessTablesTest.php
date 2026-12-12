@@ -76,21 +76,21 @@ class SoftDeleteBusinessTablesTest extends TestCase
         $this->withToken(JWTAuth::fromUser($user));
         $quiz = $this->postJson('/api/v1/quizzes', ['title' => 'Practice', 'questions' => [
             ['content' => 'Question', 'answers' => [['content' => 'Yes'], ['content' => 'No']], 'correct_answer_index' => 0],
-        ]])->assertCreated()->json('data');
+        ]])->assertCreated()->json('quiz');
         $question = $quiz['questions'][0];
-        $take = $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/takes')->assertCreated()->json('data');
+        $take = $this->postJson('/api/v1/quizzes/'.$quiz['id'].'/takes')->assertCreated()->json('take');
         $input = ['question_id' => $question['id'], 'answer_id' => $question['answers'][0]['id']];
-        $this->postJson('/api/v1/takes/'.$take['id'].'/answers', $input)->assertJsonPath('data.answer_id', $input['answer_id']);
+        $this->postJson('/api/v1/takes/'.$take['id'].'/answers', $input)->assertJsonPath('take_answer.answer_id', $input['answer_id']);
         $selection = TakeAnswer::query()->sole();
         $selection->delete();
         $input['answer_id'] = $question['answers'][1]['id'];
 
-        $this->postJson('/api/v1/takes/'.$take['id'].'/answers', $input)->assertJsonPath('data.answer_id', $input['answer_id']);
+        $this->postJson('/api/v1/takes/'.$take['id'].'/answers', $input)->assertJsonPath('take_answer.answer_id', $input['answer_id']);
 
         $this->assertDatabaseCount('take_answer', 1);
         $this->assertDatabaseHas('take_answer', ['id' => $selection->id, 'answer_id' => $input['answer_id'], 'deleted_at' => null]);
         Take::findOrFail($take['id'])->delete();
-        $this->getJson('/api/v1/takes')->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/takes')->assertJsonCount(0, 'takes');
         $this->getJson('/api/v1/takes/'.$take['id'])->assertJsonPath('status_code', 404);
     }
 
@@ -137,10 +137,10 @@ class SoftDeleteBusinessTablesTest extends TestCase
         $question->delete();
         $quiz->delete();
 
-        $this->getJson('/api/v1/takes/'.$take->id)->assertJsonPath('data.quiz.id', $quiz->id)
-            ->assertJsonPath('data.questions.0.content', 'Question')
-            ->assertJsonPath('data.questions.0.selected_answer_id', $answer->id)
-            ->assertJsonPath('data.questions.0.correct_answer_id', $answer->id);
+        $this->getJson('/api/v1/takes/'.$take->id)->assertJsonPath('take.quiz.id', $quiz->id)
+            ->assertJsonPath('take.questions.0.content', 'Question')
+            ->assertJsonPath('take.questions.0.selected_answer_id', $answer->id)
+            ->assertJsonPath('take.questions.0.correct_answer_id', $answer->id);
     }
 
     public function test_deleted_topics_cannot_be_assigned_to_new_quizzes(): void
@@ -153,7 +153,7 @@ class SoftDeleteBusinessTablesTest extends TestCase
         $this->postJson('/api/v1/quizzes', ['title' => 'Practice', 'topic_id' => $topic->id, 'questions' => [
             ['content' => 'Question', 'answers' => [['content' => 'Yes'], ['content' => 'No']], 'correct_answer_index' => 0],
         ]])->assertUnprocessable()->assertJsonValidationErrors('topic_id');
-        $this->getJson('/api/v1/topics')->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/topics')->assertJsonCount(0, 'topics');
         $this->getJson('/api/v1/quizzes?topic_id='.$topic->id)->assertUnprocessable()->assertJsonValidationErrors('topic_id');
     }
 

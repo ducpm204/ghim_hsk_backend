@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace App\Domain\User\UseCase;
 
-use App\Domain\User\Entity\UserEntity;
-use App\Domain\User\Repository\UserRepository;
+use App\Domain\User\Domain\Entity\UserEntity;
 use App\Enums\StatusCode;
+use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 
 final class GetUserUseCase
 {
-    public function __construct(private readonly UserRepository $repository) {}
-
-    public function __invoke(int $id): UserEntity
+    public function __invoke(): UserEntity
     {
-        $user = $this->repository->findById($id);
-
-        return new UserEntity($user, $user ? StatusCode::OK : StatusCode::NOT_FOUND);
+        return new UserEntity(
+            user: JWTAuth::user(),
+            statusCode: StatusCode::OK
+        );
     }
 }
