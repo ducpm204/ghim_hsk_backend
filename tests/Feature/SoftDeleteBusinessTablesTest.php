@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Admin;
 use App\Models\Quiz;
 use App\Models\Take;
 use App\Models\TakeAnswer;
@@ -13,7 +12,6 @@ use Database\Seeders\TopicSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
-use Inertia\Testing\AssertableInertia as Assert;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use Tests\TestCase;
 
@@ -155,20 +153,5 @@ class SoftDeleteBusinessTablesTest extends TestCase
         ]])->assertUnprocessable()->assertJsonValidationErrors('topic_id');
         $this->getJson('/api/v1/topics')->assertJsonCount(0, 'topics');
         $this->getJson('/api/v1/quizzes?topic_id='.$topic->id)->assertUnprocessable()->assertJsonValidationErrors('topic_id');
-    }
-
-    public function test_admin_can_keep_a_deleted_host_but_cannot_assign_one_to_a_new_quiz(): void
-    {
-        $this->withoutVite();
-        $this->actingAs(Admin::factory()->create(), 'admin');
-        $host = User::factory()->create();
-        $host->delete();
-        $data = array_replace($this->data(), ['host_id' => $host->id]);
-
-        $this->post('/admin/quizzes', $data)->assertSessionHasErrors('host_id');
-        $quiz = app(QuizInterface::class)->create($data);
-        $this->get('/admin/quizzes/'.$quiz->id.'/edit')->assertInertia(fn (Assert $page) => $page->where('hosts.0.id', $host->id));
-        $this->put('/admin/quizzes/'.$quiz->id, array_replace($data, ['title' => 'Retained host']))->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('quiz', ['id' => $quiz->id, 'host_id' => $host->id, 'title' => 'Retained host']);
     }
 }

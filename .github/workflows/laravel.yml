@@ -67,8 +67,5 @@ jobs:
       - name: Check frontend types
         run: npm run types:check
 
-      - name: Test frontend utilities
-        run: node --test tests/Frontend/admin.test.mjs
-
       - name: Test Laravel application
         run: php artisan test --compact

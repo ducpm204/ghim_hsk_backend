@@ -7,22 +7,23 @@ use App\Http\Middleware\CustomRateLimit;
 use App\Http\Middleware\JwtVerify;
 use App\Http\Middleware\SiteAdmin;
 use Illuminate\Auth\Middleware\Authenticate;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Exceptions\ThrottleRequestsException;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         using: function () {
-            Route::middleware(['web', 'siteAdmin'])
+            Route::middleware('siteAdmin')
                 ->prefix('admin')
                 ->group(base_path('routes/admin.php'));
 
@@ -35,10 +36,13 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->encryptCookies(except: ['locale', 'appearance']);
         $middleware->appendToGroup('siteAdmin', [
             SiteAdmin::class,
             AdminHandleInertiaRequests::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            ShareErrorsFromSession::class,
+            SubstituteBindings::class,
         ]);
 
         $middleware->appendToGroup('apiMiddleware', [
@@ -55,19 +59,6 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['old_password']);
-
-        $exceptions->render(function (ThrottleRequestsException $exception, Request $request): ?RedirectResponse {
-            if (! $request->routeIs('admin.login.store') || ! $request->header('X-Inertia')) {
-                return null;
-            }
-
-            $seconds = (int) ($exception->getHeaders()['Retry-After'] ?? 60);
-
-            return redirect()->route('admin.login.index')
-                ->withErrors(['email' => __('admin::auth.throttle', ['seconds' => $seconds])])
-                ->withInput($request->only('email'));
-        });
 
         $exceptions->render(function (Exception $e, Request $request) {
             if ($request->is('api/*')) {
