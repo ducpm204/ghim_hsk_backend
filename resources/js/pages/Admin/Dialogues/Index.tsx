@@ -106,11 +106,11 @@ async function upload(file: File, target: Target) {
 }
 
 const panel =
-  'rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900';
+  'rounded-lg border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900';
 const button =
-  'inline-flex cursor-pointer items-center justify-center rounded-lg border border-zinc-200 px-3 py-2 text-sm font-semibold hover:border-brand disabled:cursor-default disabled:opacity-50 dark:border-zinc-700';
+  'inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md border border-zinc-200 px-3 py-1.5 text-sm font-semibold hover:border-brand disabled:cursor-default disabled:opacity-50 sm:min-h-9 dark:border-zinc-700';
 const primary =
-  'rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer';
+  'min-h-10 rounded-md bg-brand px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer sm:min-h-9';
 const muted = 'text-sm text-zinc-500 dark:text-zinc-400';
 
 function Index({ lessons, lesson }: { lessons: Summary[]; lesson: Lesson | null }) {
@@ -276,7 +276,7 @@ function Index({ lessons, lesson }: { lessons: Summary[]; lesson: Lesson | null 
             placeholder={tr('search')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="mb-3 w-full rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm focus:outline-brand dark:border-zinc-700"
+            className="mb-3 w-full rounded-md border border-zinc-200 bg-transparent px-3 py-[9px] sm:py-[7px] text-sm focus:outline-brand dark:border-zinc-700"
           />
           <div className="max-h-52 space-y-1 overflow-y-auto lg:max-h-[calc(100vh-190px)]">
             {!filtered.length && <p className={muted}>{tr('empty')}</p>}
@@ -292,7 +292,7 @@ function Index({ lessons, lesson }: { lessons: Summary[]; lesson: Lesson | null 
                   }
                 }}
                 className={
-                  'flex w-full cursor-pointer items-center gap-3 rounded-lg p-2 text-left ' +
+                  'flex w-full cursor-pointer items-center gap-3 rounded-md p-2 text-left ' +
                   (l.id === current?.id
                     ? 'bg-brand/10 text-brand'
                     : 'hover:bg-zinc-100 dark:hover:bg-zinc-800')
@@ -351,7 +351,7 @@ function Index({ lessons, lesson }: { lessons: Summary[]; lesson: Lesson | null 
             />
             <div
               className={
-                'rounded-xl border border-dashed border-brand/70 p-5 text-center ' +
+                'rounded-lg border border-dashed border-brand/70 p-5 text-center ' +
                 (drag ? 'bg-brand/20' : 'bg-brand/5')
               }
               onDragOver={(e) => {
@@ -407,7 +407,7 @@ function Index({ lessons, lesson }: { lessons: Summary[]; lesson: Lesson | null 
                       </span>
                       {!busy && (
                         <button
-                          className="px-2 text-lg"
+                          className="size-8 rounded text-lg"
                           aria-label={tr('remove') + ' ' + x.file.name}
                           onClick={() => setQueue(queue.filter((y) => x !== y))}
                         >

@@ -51,7 +51,7 @@ export default function Index({
           aria-label={t('activity.action')}
           value={filters.action ?? ''}
           onChange={(event) => visit({ action: event.target.value })}
-          className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+          className="h-10 sm:h-9 rounded-md border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
         >
           <option value="">{t('activity.allActions')}</option>
           {[

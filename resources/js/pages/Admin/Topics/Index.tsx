@@ -44,7 +44,7 @@ export default function Index({ topics, filters }: Props) {
           aria-label={t('common.status')}
           value={filters.active}
           onChange={(event) => visit({ active: event.target.value })}
-          className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+          className="h-10 sm:h-9 rounded-md border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
         >
           <option value="">{t('quizzes.allStatuses')}</option>
           <option value="1">{t('topics.active')}</option>
@@ -60,7 +60,7 @@ export default function Index({ topics, filters }: Props) {
         >
           <Link
             href={topicsRoutes.create.url()}
-            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover"
+            className="inline-flex h-10 sm:h-9 cursor-pointer items-center gap-1.5 rounded-md bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover"
           >
             {t('topics.createTitle')}
           </Link>
@@ -124,7 +124,7 @@ export default function Index({ topics, filters }: Props) {
                   <button
                     disabled={processing}
                     onClick={() => setSelectedTopic(topic)}
-                    className="text-red-600 hover:underline disabled:opacity-40 dark:text-red-400"
+                    className="rounded text-red-600 hover:underline disabled:opacity-40 dark:text-red-400"
                   >
                     {t('common.delete')}
                   </button>

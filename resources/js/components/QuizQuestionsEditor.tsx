@@ -137,7 +137,7 @@ export default function QuizQuestionsEditor({
                     ),
                   })
                 }
-                className="pt-3 text-sm text-red-600 disabled:opacity-40 dark:text-red-400"
+                className="rounded pt-3 text-sm text-red-600 disabled:opacity-40 dark:text-red-400"
               >
                 {t('common.delete')}
               </button>
@@ -160,7 +160,7 @@ export default function QuizQuestionsEditor({
                   ],
                 })
               }
-              className="text-brand disabled:opacity-40"
+              className="rounded text-brand disabled:opacity-40"
             >
               {t('quizzes.addAnswer')}
             </button>
@@ -169,7 +169,7 @@ export default function QuizQuestionsEditor({
               onClick={() =>
                 onChange(questions.filter((_, position) => position !== index))
               }
-              className="text-red-600 dark:text-red-400"
+              className="rounded text-red-600 dark:text-red-400"
             >
               {t('quizzes.removeQuestion')}
             </button>
@@ -193,7 +193,7 @@ export default function QuizQuestionsEditor({
             },
           ])
         }
-        className="rounded-lg border border-brand px-4 py-2 text-sm font-semibold text-brand disabled:opacity-40"
+        className="rounded-md border border-brand px-4 py-[9px] sm:py-[7px] text-sm font-semibold text-brand disabled:opacity-40"
       >
         {t('quizzes.addQuestion')}
       </button>

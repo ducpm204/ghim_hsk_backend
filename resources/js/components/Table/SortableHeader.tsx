@@ -60,7 +60,7 @@ export default function SortableHeader({
     <th className="px-3 py-3">
       <div
         onClick={() => onSort(field)}
-        className="flex cursor-pointer items-center gap-1 select-none"
+        className="flex cursor-pointer items-center gap-1 rounded select-none"
       >
         {label}
         <SortIcon isActive={isActive} direction={currentDirection} />

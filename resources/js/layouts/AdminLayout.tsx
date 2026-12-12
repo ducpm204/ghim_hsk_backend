@@ -337,7 +337,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         />
 
         {/* Main Content Area */}
-        <main className="p-6 transition-all duration-500">{children}</main>
+        <main className="p-4 sm:p-5 transition-all duration-500">{children}</main>
       </div>
 
       {/* Success Toast Notification */}
@@ -351,7 +351,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Page Loading Transition Overlay */}
       {isProcessing && (
         <div className="fixed inset-0 z-55 flex items-center justify-center bg-zinc-950/20 backdrop-blur-sm transition-all duration-300">
-          <div className="flex flex-col items-center gap-3 rounded-2xl bg-white/80 p-6 shadow-xl dark:bg-zinc-900/80">
+          <div className="flex flex-col items-center gap-3 rounded-lg bg-white/80 p-6 shadow-xl dark:bg-zinc-900/80">
             <div className="h-10 w-10 animate-spin rounded-full border-4 border-zinc-200 border-t-brand" />
             <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">
               {t('common.loading')}

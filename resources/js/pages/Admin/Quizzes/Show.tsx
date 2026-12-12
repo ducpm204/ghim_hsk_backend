@@ -29,7 +29,7 @@ export default function Show({
         </h1>
         <div className="flex flex-wrap gap-3">
           <Link
-            className="rounded-lg border border-brand px-4 py-2 text-sm font-semibold text-brand"
+            className="rounded-md border border-brand px-4 py-[9px] sm:py-[7px] text-sm font-semibold text-brand"
             href={takesRoutes.index.url({ query: { quiz_id: quiz.id } })}
           >
             {t('quizzes.takes')}
@@ -43,19 +43,19 @@ export default function Show({
                   : quizzesRoutes.archive.url(quiz.id),
               )
             }
-            className="rounded-lg border border-brand px-4 py-2 text-sm font-semibold text-brand disabled:opacity-40"
+            className="rounded-md border border-brand px-4 py-[9px] sm:py-[7px] text-sm font-semibold text-brand disabled:opacity-40"
           >
             {t(quiz.archived_at ? 'quizzes.restore' : 'quizzes.archive')}
           </button>
           <Link
             href={quizzesRoutes.edit.url(quiz.id)}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover"
+            className="rounded-md bg-brand px-4 py-2.5 sm:py-2 text-sm font-semibold text-white hover:bg-brand-hover"
           >
             {t('common.edit')}
           </Link>
           <button
             onClick={() => setConfirmDelete(true)}
-            className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500"
+            className="cursor-pointer rounded-md bg-red-600 px-4 py-2.5 sm:py-2 text-sm font-semibold text-white hover:bg-red-500"
           >
             {t('common.delete')}
           </button>
@@ -67,7 +67,7 @@ export default function Show({
       >
         {t('quizzes.backToList')}
       </Link>
-      <dl className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+      <dl className="space-y-4 rounded-lg border border-zinc-200 bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900">
         {[
           [t('quizzes.host'), quiz.host?.user_name ?? t('quizzes.commonQuiz')],
           [t('topics.singular'), quiz.topic?.name ?? t('topics.unassigned')],
@@ -127,7 +127,7 @@ export default function Show({
       {quiz.questions?.map((question, index) => (
         <section
           key={question.id}
-          className="space-y-3 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
+          className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900"
         >
           <h3 className="whitespace-pre-wrap break-words font-semibold">
             {index + 1}. {question.content}

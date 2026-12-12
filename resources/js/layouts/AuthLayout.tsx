@@ -189,7 +189,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
         <div className="flex items-center gap-2">
           {/* Logo & title */}
           <Link href={loginIndex.url()} className="flex items-center gap-2 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-brand to-amber-500 shadow-md transition-all group-hover:scale-105 duration-300">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-tr from-brand to-amber-500 shadow-md transition-all group-hover:scale-105 duration-300">
               <svg className="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
                 <polyline points="10 17 15 12 10 7" />
@@ -207,7 +207,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
           <div className="relative">
             <button
               onClick={() => setIsLangOpen(!isLangOpen)}
-              className="flex cursor-pointer items-center gap-1.5 rounded-lg p-2 text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+              className="flex cursor-pointer items-center gap-1.5 rounded-md p-2 text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
               title="Language"
             >
               <span className="text-base leading-none">{activeLang.flag}</span>
@@ -258,7 +258,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
           {/* Theme Switch */}
           <button
             onClick={toggleTheme}
-            className="cursor-pointer rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+            className="cursor-pointer rounded-md p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
           >
             {theme === 'dark' ? (
               <svg
@@ -288,7 +288,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
           <div className="relative">
             <button
               onClick={() => setIsThemeCustomizerOpen(!isThemeCustomizerOpen)}
-              className="cursor-pointer rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+              className="cursor-pointer rounded-md p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
               title={t('common.themeSettings')}
             >
               <svg
@@ -326,7 +326,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
                         style={{
                           backgroundColor: preset.value,
                         }}
-                        className={`h-7 w-7 cursor-pointer rounded-full ring-offset-2 transition-all dark:ring-offset-zinc-900 ${
+                        className={`h-7 w-7 cursor-pointer rounded-md ring-offset-2 transition-all dark:ring-offset-zinc-900 ${
                           brandColor === preset.value
                             ? 'scale-110 ring-2 ring-zinc-800 dark:ring-zinc-200'
                             : 'hover:scale-105'
@@ -368,7 +368,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex items-center justify-center p-6 relative z-10">
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-5 relative z-10">
         {children}
       </main>
 
@@ -383,7 +383,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
       {/* Page Loading Transition Overlay */}
       {isProcessing && (
         <div className="fixed inset-0 z-55 flex items-center justify-center bg-zinc-950/20 backdrop-blur-sm transition-all duration-300">
-          <div className="flex flex-col items-center gap-3 rounded-2xl bg-white/80 p-6 shadow-xl dark:bg-zinc-900/80">
+          <div className="flex flex-col items-center gap-3 rounded-lg bg-white/80 p-6 shadow-xl dark:bg-zinc-900/80">
             <div className="h-10 w-10 animate-spin rounded-full border-4 border-zinc-200/85 border-t-brand" />
             <span className="text-xs font-semibold text-zinc-650 dark:text-zinc-400">
               {t('common.loading')}

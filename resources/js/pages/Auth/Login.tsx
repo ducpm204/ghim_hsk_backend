@@ -80,8 +80,8 @@ export default function Login() {
 
       {/* Brand Header */}
       <div className="mb-8 text-center flex flex-col items-center">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-brand to-amber-500 shadow-lg relative group">
-          <span className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-brand to-amber-500 opacity-20 blur-md animate-pulse" />
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-lg bg-gradient-to-tr from-brand to-amber-500 shadow-lg relative group">
+          <span className="absolute -inset-1 rounded-lg bg-gradient-to-tr from-brand to-amber-500 opacity-20 blur-md animate-pulse" />
           <svg className="h-9 w-9 text-white relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
             <polyline points="10 17 15 12 10 7" />
@@ -97,7 +97,7 @@ export default function Login() {
       </div>
 
       {/* Card */}
-      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/50 dark:bg-zinc-900/50 p-8 shadow-2xl backdrop-blur-xl">
+      <div className="rounded-lg border border-zinc-200/80 dark:border-zinc-800/80 bg-white/50 dark:bg-zinc-900/50 p-5 sm:p-6 shadow-2xl backdrop-blur-xl">
         <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
           {(errors.email || errors.password) && (
             <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
@@ -163,7 +163,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={processing}
-            className="w-full rounded-xl bg-brand hover:bg-brand-hover py-3 text-sm font-bold text-white shadow-md shadow-brand/20 transition-all hover:scale-[1.01] active:scale-95 disabled:scale-100 disabled:opacity-40 cursor-pointer"
+            className="w-full rounded-md bg-brand hover:bg-brand-hover py-2.5 sm:py-2 text-sm font-bold text-white shadow-md shadow-brand/20 transition-all hover:scale-[1.01] active:scale-95 disabled:scale-100 disabled:opacity-40 cursor-pointer"
           >
             {processing ? t('auth.authenticating') : t('auth.loginTitle')}
           </button>

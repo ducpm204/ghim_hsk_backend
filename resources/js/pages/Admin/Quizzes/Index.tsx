@@ -61,7 +61,7 @@ export default function Index({ quizzes, filters, topics }: Props) {
             aria-label={t('topics.singular')}
             value={filters.topic_id ?? ''}
             onChange={(event) => visit({ topic_id: event.target.value })}
-            className="h-10 max-w-xs rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+            className="h-10 sm:h-9 max-w-xs rounded-md border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
           >
             <option value="">{t('topics.allTopics')}</option>
             {topics.map((topic) => (
@@ -75,7 +75,7 @@ export default function Index({ quizzes, filters, topics }: Props) {
             aria-label={t('common.status')}
             value={filters.published ?? ''}
             onChange={(event) => visit({ published: event.target.value })}
-            className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+            className="h-10 sm:h-9 rounded-md border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
           >
             <option value="">{t('quizzes.allStatuses')}</option>
             <option value="0">{t('quizzes.draft')}</option>
@@ -85,7 +85,7 @@ export default function Index({ quizzes, filters, topics }: Props) {
             aria-label={t('quizzes.archiveFilter')}
             value={filters.archived}
             onChange={(event) => visit({ archived: event.target.value })}
-            className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+            className="h-10 sm:h-9 rounded-md border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
           >
             <option value="0">{t('quizzes.current')}</option>
             <option value="1">{t('quizzes.archived')}</option>
@@ -94,7 +94,7 @@ export default function Index({ quizzes, filters, topics }: Props) {
             aria-label={t('quizzes.level')}
             value={filters.level ?? ''}
             onChange={(event) => visit({ level: event.target.value })}
-            className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+            className="h-10 sm:h-9 rounded-md border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
           >
             <option value="">{t('quizzes.allLevels')}</option>
             {['HSK0', 'HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6'].map(
@@ -109,7 +109,7 @@ export default function Index({ quizzes, filters, topics }: Props) {
             aria-label={t('quizzes.hsk_version')}
             value={filters.hsk_version ?? ''}
             onChange={(event) => visit({ hsk_version: event.target.value })}
-            className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+            className="h-10 sm:h-9 rounded-md border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
           >
             <option value="">{t('quizzes.allVersions')}</option>
             {['2.0', '2026'].map((version) => (
@@ -130,7 +130,7 @@ export default function Index({ quizzes, filters, topics }: Props) {
         >
           <Link
             href={quizzesRoutes.create.url()}
-            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover"
+            className="inline-flex h-10 sm:h-9 cursor-pointer items-center gap-1.5 rounded-md bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover"
           >
             {t('quizzes.createTitle')}
           </Link>
@@ -245,7 +245,7 @@ export default function Index({ quizzes, filters, topics }: Props) {
                   </Link>
                   <button
                     disabled={processing}
-                    className="text-brand disabled:opacity-40"
+                    className="rounded text-brand disabled:opacity-40"
                     onClick={() =>
                       patch(
                         quiz.archived_at
@@ -259,7 +259,7 @@ export default function Index({ quizzes, filters, topics }: Props) {
                     )}
                   </button>
                   <button
-                    className="cursor-pointer text-red-600 hover:underline dark:text-red-400"
+                    className="cursor-pointer rounded text-red-600 hover:underline dark:text-red-400"
                     onClick={() => setSelectedQuiz(quiz)}
                   >
                     {t('common.delete')}

@@ -32,7 +32,7 @@ export default function FormRow({
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-start">
-      <label className="text-zinc-850 flex w-full pr-6 text-sm font-bold sm:h-10 sm:w-1/4 sm:items-center sm:justify-end dark:text-zinc-200">
+      <label className="text-zinc-850 flex w-full pr-4 text-sm font-bold sm:h-9 sm:w-1/4 sm:items-center sm:justify-end dark:text-zinc-200">
         {label}
         {required && <span className="ml-1 font-bold text-red-500">*</span>}
       </label>

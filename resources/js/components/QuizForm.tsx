@@ -45,7 +45,7 @@ export default function QuizForm({
     <form
       ref={formRef}
       onSubmit={onSubmit}
-      className="space-y-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+      className="space-y-5 rounded-lg border border-zinc-200 bg-white p-4 sm:p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
     >
       {Object.keys(errors).length > 0 && (
         <ul
@@ -173,7 +173,7 @@ export default function QuizForm({
             maxLength={field === 'summary' ? 255 : 16000}
             rows={field === 'summary' ? 3 : 6}
             onChange={(event) => setData(field, event.target.value)}
-            className="w-full rounded-lg border border-zinc-200 bg-white p-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+            className="w-full rounded-md border border-zinc-200 bg-white p-3 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
           />
         </FormRow>
       ))}

@@ -16,7 +16,7 @@ export default function Toast({ message, visible, onClose, type = 'success' }: T
 
   return (
     <div
-      className={`animate-in fade-in slide-in-from-top-4 fixed top-20 right-6 z-55 flex w-80 items-center justify-between gap-3 rounded-lg border-l-4 p-4 shadow-lg duration-300 ${
+      className={`animate-in fade-in slide-in-from-top-4 fixed top-20 right-6 z-55 flex w-80 max-w-[calc(100vw-3rem)] items-center justify-between gap-3 rounded-lg border-l-4 p-4 shadow-lg duration-300 ${
         isSuccess
           ? 'border-brand bg-emerald-50 dark:bg-emerald-950/20'
           : 'border-red-500 bg-red-50 dark:bg-red-955/20'
@@ -62,7 +62,7 @@ export default function Toast({ message, visible, onClose, type = 'success' }: T
       </div>
       <button
         onClick={onClose}
-        className={`cursor-pointer ${
+        className={`cursor-pointer rounded p-2 ${
           isSuccess
             ? 'text-emerald-600 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-white'
             : 'text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-white'

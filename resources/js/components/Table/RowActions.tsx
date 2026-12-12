@@ -29,7 +29,7 @@ export default function RowActions({ children }: { children: ReactNode }) {
         type="button"
         popoverTarget={id}
         onClick={positionMenu}
-        className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover"
+        className="inline-flex h-10 sm:h-9 cursor-pointer items-center gap-1.5 rounded-md bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover"
       >
         {t('common.actions')}
         <svg

@@ -37,7 +37,7 @@ export default function Sidebar({
           href={admin.dashboard.index.url()}
           className="flex cursor-pointer items-center gap-3 overflow-hidden"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-lg shadow-brand/10">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md shadow-lg shadow-brand/10">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -60,7 +60,7 @@ export default function Sidebar({
         {isSidebarOpen && (
           <button
             onClick={() => setIsSidebarOpen(false)}
-            className="cursor-pointer rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
+            className="cursor-pointer rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
           >
             <svg
               className="h-5 w-5"
@@ -88,7 +88,7 @@ export default function Sidebar({
               <Link
                 key={item.name}
                 href={item.href}
-                className={`group flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
+                className={`group flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-all ${
                   active
                     ? 'bg-brand-light font-semibold text-brand shadow-[inset_3px_0_0_0_var(--brand-color)] dark:bg-brand-light dark:text-brand'
                     : 'text-zinc-600 hover:bg-zinc-100/50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/40 dark:hover:text-white'
@@ -104,7 +104,7 @@ export default function Sidebar({
         <div className="border-t border-zinc-200/80 pt-4 dark:border-zinc-800/80">
           <div className="flex items-center gap-3">
             <img
-              className="h-9 w-9 rounded-full object-cover ring-2 ring-brand/20"
+              className="h-9 w-9 rounded-md object-cover ring-2 ring-brand/20"
               src={user.avatarUrl}
               alt={user.name}
             />

@@ -184,12 +184,12 @@ export default function UserForm({
   };
 
   return (
-    <div className="w-full rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="w-full rounded-lg border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
       <h2 className="mb-6 border-b border-zinc-100 pb-3 text-lg font-bold text-zinc-900 dark:border-zinc-800 dark:text-white">
         {isEdit ? t('users.editTitle') : t('users.createTitle')}
       </h2>
 
-      <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-5">
         <div className="space-y-4">
           {/* Username */}
           <InputField
@@ -268,7 +268,7 @@ export default function UserForm({
             <label htmlFor="profile" className="block text-sm font-medium">{t('users.profile')}</label>
             <textarea id="profile" name="profile" maxLength={65535} value={data.profile}
               onChange={(e) => handleFieldChange('profile', e.target.value)}
-              className="mt-2 w-full rounded-lg border border-zinc-300 p-3 dark:border-zinc-700 dark:bg-zinc-900" />
+              className="mt-2 w-full rounded-md border border-zinc-300 p-3 dark:border-zinc-700 dark:bg-zinc-900" />
             {(clientErrors.profile || (!touchedFields.profile && errors.profile)) && <p className="text-sm text-red-600">{clientErrors.profile || errors.profile}</p>}
           </div>
         </div>

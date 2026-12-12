@@ -19,10 +19,10 @@ export default function FormActions({
   const displayCancelText = cancelText ?? t('common.cancel');
 
   return (
-    <div className="flex justify-center gap-4 border-t border-zinc-100 pt-6 dark:border-zinc-800">
+    <div className="flex justify-center gap-3 border-t border-zinc-100 pt-5 dark:border-zinc-800">
       <Link
         href={cancelUrl}
-        className="inline-flex h-10 cursor-pointer items-center justify-center gap-1 rounded-lg bg-brand px-8 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none"
+        className="inline-flex h-10 sm:h-9 cursor-pointer items-center justify-center gap-1 rounded-md bg-brand px-5 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none"
       >
         <svg
           className="h-4 w-4"
@@ -43,7 +43,7 @@ export default function FormActions({
       <button
         type="submit"
         disabled={processing}
-        className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-brand px-8 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none disabled:opacity-50"
+        className="inline-flex h-10 sm:h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-brand px-5 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none disabled:opacity-50"
       >
         <svg
           className="h-4.5 w-4.5"

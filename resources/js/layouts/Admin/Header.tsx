@@ -68,7 +68,7 @@ export default function Header({
       <div className="flex items-center gap-3">
         <button
           onClick={() => setIsMobileMenuOpen(true)}
-          className="cursor-pointer rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 md:hidden dark:text-zinc-400 dark:hover:bg-zinc-800"
+          className="cursor-pointer rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 md:hidden dark:text-zinc-400 dark:hover:bg-zinc-800"
         >
           <svg
             className="h-6 w-6"
@@ -87,7 +87,7 @@ export default function Header({
         {!isSidebarOpen && (
           <button
             onClick={() => setIsSidebarOpen(true)}
-            className="hidden cursor-pointer rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 md:block dark:text-zinc-400 dark:hover:bg-zinc-800"
+            className="hidden cursor-pointer rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 md:block dark:text-zinc-400 dark:hover:bg-zinc-800"
           >
             <svg
               className="h-5 w-5"
@@ -146,7 +146,7 @@ export default function Header({
         <div className="relative">
           <button
             onClick={() => setIsLangOpen(!isLangOpen)}
-            className="flex cursor-pointer items-center gap-1.5 rounded-lg p-2 text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+            className="flex cursor-pointer items-center gap-1.5 rounded-md p-2 text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
             title="Language"
           >
             <span className="text-base leading-none">{activeLang.flag}</span>
@@ -197,7 +197,7 @@ export default function Header({
         {/* Theme switch */}
         <button
           onClick={toggleTheme}
-          className="cursor-pointer rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+          className="cursor-pointer rounded-md p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
         >
           {theme === 'dark' ? (
             <svg
@@ -227,7 +227,7 @@ export default function Header({
         <div className="relative">
           <button
             onClick={() => setIsThemeCustomizerOpen(!isThemeCustomizerOpen)}
-            className="cursor-pointer rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+            className="cursor-pointer rounded-md p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
             title={t('common.themeSettings')}
           >
             <svg
@@ -265,7 +265,7 @@ export default function Header({
                       style={{
                         backgroundColor: preset.value,
                       }}
-                      className={`h-7 w-7 cursor-pointer rounded-full ring-offset-2 transition-all dark:ring-offset-zinc-900 ${
+                      className={`h-7 w-7 cursor-pointer rounded-md ring-offset-2 transition-all dark:ring-offset-zinc-900 ${
                         brandColor === preset.value
                           ? 'scale-110 ring-2 ring-zinc-800 dark:ring-zinc-200'
                           : 'hover:scale-105'
@@ -308,10 +308,10 @@ export default function Header({
         <div className="relative">
           <button
             onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className="flex cursor-pointer items-center gap-2 rounded-full focus:outline-none"
+            className="flex cursor-pointer items-center gap-2 rounded-md focus:outline-none"
           >
             <img
-              className="h-8 w-8 rounded-full object-cover ring-2 ring-brand/10"
+              className="h-8 w-8 rounded-md object-cover ring-2 ring-brand/10"
               src={user.avatarUrl}
               alt={user.name}
             />

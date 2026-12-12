@@ -60,7 +60,7 @@ export default function Show({ user }: ShowProps) {
             {/* Edit Button */}
             <Link
               href={usersRoutes.edit.url(user.id)}
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none"
+              className="inline-flex h-10 sm:h-9 cursor-pointer items-center gap-1.5 rounded-md bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none"
             >
               <svg
                 className="h-4 w-4"
@@ -81,7 +81,7 @@ export default function Show({ user }: ShowProps) {
             {/* Delete Button */}
             <button
               onClick={() => setIsDeleteModalOpen(true)}
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-red-500 focus:outline-none"
+              className="inline-flex h-10 sm:h-9 cursor-pointer items-center gap-1.5 rounded-md bg-red-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-red-500 focus:outline-none"
             >
               <svg
                 className="h-4 w-4"
@@ -124,7 +124,7 @@ export default function Show({ user }: ShowProps) {
         </div>
 
         {/* Detail Card */}
-        <div className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <div className="space-y-6">
             {/* Row 1: Username */}
             <div className="flex flex-col border-b border-zinc-100 pb-4 sm:flex-row dark:border-zinc-800">

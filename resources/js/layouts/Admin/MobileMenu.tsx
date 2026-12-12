@@ -55,7 +55,7 @@ export default function MobileMenu({
           </Link>
           <button
             onClick={() => setIsMobileMenuOpen(false)}
-            className="cursor-pointer rounded-lg p-1 text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            className="cursor-pointer rounded-md p-1 text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
           >
             <svg
               className="h-6 w-6"
@@ -81,7 +81,7 @@ export default function MobileMenu({
                 key={item.name}
                 href={item.href}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
                   active
                     ? 'bg-brand-light text-brand dark:bg-brand-light dark:text-brand'
                     : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800'

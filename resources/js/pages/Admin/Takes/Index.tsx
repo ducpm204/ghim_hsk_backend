@@ -48,7 +48,7 @@ export default function Index({ takes, filters, quizzes, statuses }: Props) {
           aria-label={t('quizzes.title')}
           value={filters.quiz_id ?? ''}
           onChange={(event) => visit({ quiz_id: event.target.value })}
-          className="h-10 max-w-xs rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+          className="h-10 sm:h-9 max-w-xs rounded-md border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
         >
           <option value="">{t('takes.allQuizzes')}</option>
           {quizzes.map((quiz) => (
@@ -61,7 +61,7 @@ export default function Index({ takes, filters, quizzes, statuses }: Props) {
           aria-label={t('common.status')}
           value={filters.status}
           onChange={(event) => visit({ status: event.target.value })}
-          className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+          className="h-10 sm:h-9 rounded-md border border-zinc-200 bg-white px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
         >
           <option value="">{t('quizzes.allStatuses')}</option>
           {statuses.map((status) => (

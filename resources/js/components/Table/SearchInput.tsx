@@ -23,7 +23,7 @@ export default function SearchInput({
   return (
     <form
       onSubmit={onSubmit}
-      className="flex flex-col gap-2 sm:flex-row sm:items-center"
+      className="flex max-w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center"
     >
       <div className="relative">
         <input
@@ -31,14 +31,14 @@ export default function SearchInput({
           placeholder={displayPlaceholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm transition-all outline-none placeholder:text-zinc-400 focus:border-brand focus:ring-1 focus:ring-brand sm:w-64 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+          className="h-10 sm:h-9 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm transition-all outline-none placeholder:text-zinc-400 focus:border-brand focus:ring-1 focus:ring-brand sm:w-64 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
         />
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button
           type="submit"
-          className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none"
+          className="inline-flex h-10 sm:h-9 cursor-pointer items-center gap-1.5 rounded-md bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none"
         >
           <svg
             className="h-4 w-4"

@@ -30,12 +30,12 @@ export default function Pagination({
   }
 
   return (
-    <div className="inline-flex items-center divide-x divide-zinc-200 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="inline-flex max-w-full items-center divide-x divide-zinc-200 overflow-hidden rounded-md border border-zinc-200 bg-white shadow-sm dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
       {/* First page << */}
       {currentPage > 1 && (
         <button
           onClick={() => onPageChange(1)}
-          className="flex h-10 w-10 cursor-pointer items-center justify-center text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          className="flex h-10 w-10 sm:size-9 rounded cursor-pointer items-center justify-center text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800"
           title={t('common.firstPage')}
         >
           &lt;&lt;
@@ -46,7 +46,7 @@ export default function Pagination({
       {currentPage > 1 && (
         <button
           onClick={() => onPageChange(currentPage - 1)}
-          className="flex h-10 w-10 cursor-pointer items-center justify-center text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          className="flex h-10 w-10 sm:size-9 rounded cursor-pointer items-center justify-center text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800"
           title={t('common.prevPage')}
         >
           &lt;
@@ -62,7 +62,7 @@ export default function Pagination({
             key={p}
             onClick={() => !isActive && onPageChange(p)}
             disabled={isActive}
-            className={`flex h-10 w-10 items-center justify-center text-sm font-semibold transition-colors ${
+            className={`flex h-10 w-10 sm:size-9 rounded items-center justify-center text-sm font-semibold transition-colors ${
               isActive
                 ? 'pointer-events-none bg-brand text-white'
                 : 'cursor-pointer bg-white text-zinc-700 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
@@ -77,7 +77,7 @@ export default function Pagination({
       {currentPage < lastPage && (
         <button
           onClick={() => onPageChange(currentPage + 1)}
-          className="flex h-10 w-10 cursor-pointer items-center justify-center text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          className="flex h-10 w-10 sm:size-9 rounded cursor-pointer items-center justify-center text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800"
           title={t('common.nextPage')}
         >
           &gt;
@@ -88,7 +88,7 @@ export default function Pagination({
       {currentPage < lastPage && (
         <button
           onClick={() => onPageChange(lastPage)}
-          className="flex h-10 w-10 cursor-pointer items-center justify-center text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          className="flex h-10 w-10 sm:size-9 rounded cursor-pointer items-center justify-center text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800"
           title={t('common.lastPage')}
         >
           &gt;&gt;

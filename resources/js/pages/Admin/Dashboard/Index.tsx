@@ -50,19 +50,19 @@ export default function Index({
       : monthlyGrowth.map((row) => ({ ...row, period: row.month }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <Head title={t('dashboard.title')} />
       <h1 className="text-2xl font-bold">{t('dashboard.title')}</h1>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {Object.entries(stats).map(([key, value]) => (
           <div
             key={key}
-            className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+            className="rounded-lg border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900"
           >
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
               {t(`dashboard.${key}`)}
             </p>
-            <p className="mt-2 text-3xl font-bold">
+            <p className="mt-1 text-2xl font-bold">
               {value?.toLocaleString(locale) ?? '—'}
             </p>
           </div>
@@ -78,20 +78,20 @@ export default function Index({
                 type="button"
                 onClick={() => setPeriod(value)}
                 aria-pressed={period === value}
-                className={`rounded-lg border px-3 py-2 text-sm ${period === value ? 'border-brand text-brand' : 'border-zinc-200 dark:border-zinc-800'}`}
+                className={`rounded-md border px-3 py-[9px] sm:py-[7px] text-sm ${period === value ? 'border-brand text-brand' : 'border-zinc-200 dark:border-zinc-800'}`}
               >
                 {t(`dashboard.${value}`)}
               </button>
             ))}
           </div>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
           <table className="w-full text-left text-sm">
             <thead>
               <tr>
-                <th className="px-4 py-3">{t('dashboard.period')}</th>
+                <th className="px-4 py-2.5">{t('dashboard.period')}</th>
                 {['users', 'quizzes', 'takes', 'completedTakes'].map((key) => (
-                  <th key={key} className="px-4 py-3">
+                  <th key={key} className="px-4 py-2.5">
                     {t(`dashboard.${key}`)}
                   </th>
                 ))}
@@ -100,11 +100,11 @@ export default function Index({
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {trend.map((row) => (
                 <tr key={row.period}>
-                  <td className="px-4 py-3">{row.period}</td>
+                  <td className="px-4 py-2.5">{row.period}</td>
                   {(
                     ['users', 'quizzes', 'takes', 'completedTakes'] as const
                   ).map((key) => (
-                    <td key={key} className="px-4 py-3">
+                    <td key={key} className="px-4 py-2.5">
                       {row[key]}
                     </td>
                   ))}
@@ -119,12 +119,12 @@ export default function Index({
           {t('dashboard.missedQuestions')}
         </h2>
         <p className="text-sm text-zinc-500">{t('dashboard.missedHint')}</p>
-        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
           <table className="w-full text-left text-sm">
             <thead>
               <tr>
                 {['question', 'attempts', 'misses', 'missRate'].map((key) => (
-                  <th key={key} className="px-4 py-3">
+                  <th key={key} className="px-4 py-2.5">
                     {t(`dashboard.${key}`)}
                   </th>
                 ))}
@@ -140,7 +140,7 @@ export default function Index({
               )}
               {missedQuestions.map((question) => (
                 <tr key={question.id}>
-                  <td className="max-w-lg px-4 py-3">
+                  <td className="max-w-lg px-4 py-2.5">
                     <Link
                       className="text-brand hover:underline"
                       href={quizzesRoutes.show.url(question.quiz_id)}
@@ -149,9 +149,9 @@ export default function Index({
                     </Link>
                     <p className="break-words">{question.content}</p>
                   </td>
-                  <td className="px-4 py-3">{question.attempts}</td>
-                  <td className="px-4 py-3">{question.misses}</td>
-                  <td className="px-4 py-3">{question.missRate}%</td>
+                  <td className="px-4 py-2.5">{question.attempts}</td>
+                  <td className="px-4 py-2.5">{question.misses}</td>
+                  <td className="px-4 py-2.5">{question.missRate}%</td>
                 </tr>
               ))}
             </tbody>
@@ -160,7 +160,7 @@ export default function Index({
       </section>
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t('dashboard.recentUsers')}</h2>
-        <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
           {recentUsers.length === 0 && (
             <p className="p-4 text-sm text-zinc-500">{t('common.noData')}</p>
           )}

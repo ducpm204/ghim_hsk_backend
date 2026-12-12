@@ -59,7 +59,7 @@ export default function ConfirmModal({
         className="fixed inset-0 bg-zinc-950/60 backdrop-blur-sm"
       />
       {/* Content */}
-      <div className="animate-in fade-in zoom-in-95 relative w-full max-w-md rounded-xl border border-zinc-200 bg-white p-6 shadow-xl duration-150 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="animate-in fade-in zoom-in-95 relative w-full max-w-md rounded-lg border border-zinc-200 bg-white p-6 shadow-xl duration-150 dark:border-zinc-800 dark:bg-zinc-900">
         <div className="flex items-center gap-3">
           <div
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${iconColor}`}
@@ -112,14 +112,14 @@ export default function ConfirmModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className="inline-flex h-10 sm:h-9 cursor-pointer items-center justify-center rounded-md border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             {resolvedCancelLabel}
           </button>
           <button
             type="submit"
             disabled={processing}
-            className={`inline-flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 text-xs font-semibold disabled:opacity-50 ${confirmBtnColor}`}
+            className={`inline-flex h-10 sm:h-9 cursor-pointer items-center justify-center rounded-md px-4 text-xs font-semibold disabled:opacity-50 ${confirmBtnColor}`}
           >
             {processing ? resolvedProcessingLabel : resolvedConfirmLabel}
           </button>

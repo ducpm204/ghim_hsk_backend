@@ -191,8 +191,8 @@ export default function Settings({ user }: SettingsProps) {
           </h1>
         </div>
 
-        <div className="w-full rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <form ref={formRef} onSubmit={handleSubmit} className="space-y-8">
+        <div className="w-full rounded-lg border border-zinc-200 bg-white p-4 sm:p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
             {/* Avatar Upload Section */}
             <div className="flex flex-col items-center sm:flex-row sm:items-start gap-6 border-b border-zinc-150 pb-6 dark:border-zinc-800">
               <div
@@ -205,9 +205,9 @@ export default function Settings({ user }: SettingsProps) {
                     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=256&h=256'
                   }
                   alt={data.name}
-                  className="h-28 w-28 rounded-full object-cover border-4 border-zinc-100 dark:border-zinc-800 shadow-md ring-2 ring-brand/10 transition-transform duration-300 group-hover:scale-105"
+                  className="h-24 w-24 rounded-lg object-cover border border-zinc-100 dark:border-zinc-800 shadow-md ring-2 ring-brand/10 transition-transform duration-300 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-zinc-950/40 rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-300">
+                <div className="absolute inset-0 bg-zinc-950/40 rounded-lg opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-300">
                   <svg
                     className="h-6 w-6 text-white"
                     fill="none"
@@ -240,7 +240,7 @@ export default function Settings({ user }: SettingsProps) {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-300 transition-colors"
+                    className="min-h-10 sm:min-h-9 px-3 py-1.5 text-xs font-semibold rounded-md bg-zinc-100 hover:bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-300 transition-colors"
                   >
                     {t('common.edit')}
                   </button>
@@ -248,7 +248,7 @@ export default function Settings({ user }: SettingsProps) {
                     <button
                       type="button"
                       onClick={handleRemoveAvatar}
-                      className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/20 dark:hover:bg-red-950/30 dark:text-red-400 transition-colors"
+                      className="min-h-10 sm:min-h-9 px-3 py-1.5 text-xs font-semibold rounded-md bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/20 dark:hover:bg-red-950/30 dark:text-red-400 transition-colors"
                     >
                       {t('common.cancel')}
                     </button>
@@ -348,7 +348,7 @@ export default function Settings({ user }: SettingsProps) {
               <button
                 type="submit"
                 disabled={processing}
-                className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:opacity-50 transition-colors"
+                className="cursor-pointer rounded-md bg-brand px-4 py-2.5 sm:py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:opacity-50 transition-colors"
               >
                 {processing ? t('common.processing') : t('common.save')}
               </button>

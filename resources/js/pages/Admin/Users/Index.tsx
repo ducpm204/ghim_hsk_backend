@@ -190,7 +190,7 @@ export default function Index({ users, filters }: UsersProps) {
         </div>
 
         {/* Filters & Actions Header */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
           {/* Display Limit Left side */}
           <PerPageSelector value={perPage} onChange={handlePerPageChange} />
 
@@ -203,7 +203,7 @@ export default function Index({ users, filters }: UsersProps) {
             {/* New Registration Button - Links to dedicated create page */}
             <Link
               href={getPreservedUrl(usersRoutes.create.url())}
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none"
+              className="inline-flex h-10 sm:h-9 cursor-pointer items-center gap-1.5 rounded-md bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-hover focus:outline-none"
             >
               <svg
                 className="h-4 w-4"

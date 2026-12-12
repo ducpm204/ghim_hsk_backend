@@ -20,7 +20,7 @@ export default function PerPageSelector({
         <select
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="h-10 cursor-pointer appearance-none rounded-lg border border-zinc-200 bg-white pr-10 pl-3 text-sm transition-all outline-none focus:border-brand focus:ring-1 focus:ring-brand dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+          className="h-10 sm:h-9 cursor-pointer appearance-none rounded-md border border-zinc-200 bg-white pr-10 pl-3 text-sm transition-all outline-none focus:border-brand focus:ring-1 focus:ring-brand dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
         >
           {options.map((opt) => (
             <option key={opt} value={opt}>

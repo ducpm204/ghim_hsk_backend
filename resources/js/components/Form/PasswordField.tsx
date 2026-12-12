@@ -26,12 +26,12 @@ export default function PasswordField({
         <input
           type={showPassword ? 'text' : 'password'}
           {...props}
-          className="dark:bg-zinc-955 h-10 w-full rounded-lg border border-zinc-200 bg-white pr-10 pl-3 text-sm outline-none placeholder:text-zinc-400 focus:border-brand focus:ring-1 focus:ring-brand dark:border-zinc-800 dark:text-zinc-200"
+          className="dark:bg-zinc-955 h-10 sm:h-9 w-full rounded-md border border-zinc-200 bg-white pr-10 pl-3 text-sm outline-none placeholder:text-zinc-400 focus:border-brand focus:ring-1 focus:ring-brand dark:border-zinc-800 dark:text-zinc-200"
         />
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+          className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer rounded p-1.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
         >
           {showPassword ? (
             <svg
